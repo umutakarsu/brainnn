@@ -484,10 +484,11 @@ with col_right:
     st.markdown(f"- gamma range: `[{gamma.min():.3f}, {gamma.max():.3f}]`")
     st.markdown(f"- beta range: `[{beta.min():.3f}, {beta.max():.3f}]`")
 
-# Note about untrained FiLM
-if not (_root / "checkpoints" / "eeg_transformer_subj1-8.pt").exists():
-    st.warning("⚠️ FiLM head is untrained and zero-initialized — conditioned prediction will "
-                "match baseline. This demonstrates the *architecture* only.")
+# Note about untrained FiLM. The checkpoint holds base-model weights only, so this
+# applies whether or not a checkpoint was loaded.
+st.warning("⚠️ FiLM head is untrained and zero-initialized — the conditioned prediction is "
+           "identical to baseline for every neuromodulator state. This demonstrates the "
+           "*architecture* only.")
 
 
 # ----------------------------------------------------------------------------
@@ -506,7 +507,8 @@ The same EEG trial, decoded under two different inferred neuromodulator states:
 <b>focused</b> (high ACh, balanced NE, moderate DA) vs <b>tired</b> (low everything + high fatigue).
 This is the falsifiability test suggested to Peter Dayan — a cholinergic vs dopaminergic
 manipulation should produce distinct decoder outputs on identical neural input.
-Watch how the prediction shifts as adaptation state changes.
+<b>The FiLM head has not been trained yet, so both panels currently show the same prediction</b>;
+this section shows where the comparison will appear once it is.
 </div>
 """, unsafe_allow_html=True)
 

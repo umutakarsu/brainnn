@@ -179,15 +179,23 @@ class NeuromodConditionedDecoder(nn.Module):
         else:
             nm = neuromod
 
-        # FiLM
-        gamma, beta = self.film(nm)
-        conditioned = cls_feat * (1.0 + gamma) + beta
-
-        logits = self.head(conditioned)
+        logits, gamma, beta = self.condition(cls_feat, nm)
 
         if return_gamma_beta:
             return logits, gamma, beta
         return logits
+
+    def condition(
+        self, cls_feat: torch.Tensor, neuromod: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Apply FiLM and the classifier head to precomputed CLS features.
+
+        Split out from ``forward`` so the FiLM head can be trained on cached
+        features of a frozen base model (see :func:`fit_film_head`).
+        """
+        gamma, beta = self.film(neuromod)
+        logits = self.head(cls_feat * (1.0 + gamma) + beta)
+        return logits, gamma, beta
 
     def freeze_base_model(self) -> None:
         """Freeze the base transformer weights — useful for training only the FiLM head."""
@@ -260,11 +268,15 @@ def infer_neuromod_from_signal(x: torch.Tensor) -> BrainState:
 
         # NE proxy (DISTAL — alpha power is arousal-related but not
         # specifically LC-NE; pupillometry is the validated marker)
-        fft = torch.fft.rfft(x[-8:], dim=-1)  # posterior-ish channels
+        # Alpha is taken *relative* to 4-40 Hz power. The earlier version used
+        # raw FFT magnitude, which scales with epoch length and sat far above
+        # its divisor on real data, pinning NE at the clip floor for every trial.
+        power = torch.fft.rfft(x[-8:], dim=-1).abs() ** 2  # posterior-ish channels
         freqs = torch.fft.rfftfreq(x.shape[-1], d=1/250.0)
         alpha_mask = (freqs >= 8) & (freqs <= 12)
-        alpha_power = float(fft[..., alpha_mask].abs().mean().item())
-        norepinephrine = float(np.clip(1.0 - alpha_power / 3.0, 0.2, 0.8))
+        band_mask = (freqs >= 4) & (freqs <= 40)
+        rel_alpha = float(power[..., alpha_mask].sum() / (power[..., band_mask].sum() + 1e-12))
+        norepinephrine = float(np.clip(1.0 - rel_alpha, 0.05, 0.95))
 
         # DA (NOT INFERRED — no validated real-time marker)
         # Default = 0.5. In experiments, set this via pharmacological arm
@@ -276,6 +288,65 @@ def infer_neuromod_from_signal(x: torch.Tensor) -> BrainState:
         norepinephrine=norepinephrine,
         dopamine=dopamine,
     )
+
+
+def neuromod_features(X: np.ndarray | torch.Tensor, use_derived_features: bool = True) -> torch.Tensor:
+    """Per-trial conditioning vectors for a batch of epochs.
+
+    Args:
+        X: (n_trials, channels, timepoints)
+    Returns:
+        (n_trials, 5) tensor [ACh, NE, DA, precision, value_gate], or
+        (n_trials, 3) without the derived features.
+    """
+    rows = []
+    for x in X:
+        s = infer_neuromod_from_signal(x)
+        row = [s.acetylcholine, s.norepinephrine, s.dopamine]
+        if use_derived_features:
+            row += [s.precision, s.value_gate]
+        rows.append(row)
+    return torch.tensor(rows, dtype=torch.float32)
+
+
+def fit_film_head(
+    decoder: "NeuromodConditionedDecoder",
+    cls_feat: torch.Tensor,
+    neuromod: torch.Tensor,
+    y: torch.Tensor,
+    n_epochs: int = 40,
+    lr: float = 1e-3,
+    weight_decay: float = 1e-2,
+    batch_size: int = 128,
+    seed: int = 0,
+) -> list[float]:
+    """Train the FiLM generator and classifier head on cached CLS features.
+
+    The base model stays frozen: ``cls_feat`` is its output, computed once.
+    Returns the per-epoch mean training loss.
+    """
+    g = torch.Generator().manual_seed(seed)
+    params = list(decoder.film.parameters()) + list(decoder.head.parameters())
+    optim = torch.optim.AdamW(params, lr=lr, weight_decay=weight_decay)
+    n = cls_feat.shape[0]
+    losses = []
+    decoder.film.train()
+    decoder.head.train()
+    for _ in range(n_epochs):
+        perm = torch.randperm(n, generator=g)
+        total = 0.0
+        for i in range(0, n, batch_size):
+            idx = perm[i:i + batch_size]
+            logits, _, _ = decoder.condition(cls_feat[idx], neuromod[idx])
+            loss = F.cross_entropy(logits, y[idx])
+            optim.zero_grad()
+            loss.backward()
+            optim.step()
+            total += loss.item() * idx.numel()
+        losses.append(total / n)
+    decoder.film.eval()
+    decoder.head.eval()
+    return losses
 
 
 # ---------------------------------------------------------------------------
