@@ -1,20 +1,27 @@
 """Synesthesia Engine — parametric cross-modal signal transformer.
 
-Converts input from one sensory channel (e.g., microphone audio) into
-electrical spike-train patterns that a target brain region can interpret
-as a different modality (e.g., visual cortex perceives colors).
+Splits an input signal (microphone audio) into frequency bands and turns each
+band's level into stimulation for a group of electrodes.
 
-Primary use case: Audio → Visual Cortex RGB mapping ("chromesthesia")
+Pipeline:
     1. Audio → FFT → frequency bands
-    2. Frequency bands → parametric mapping → RGB triplets
-    3. RGB triplets → spike-train encoder → electrode stimulation pattern
+    2. Frequency bands → parametric mapping → one level in [0, 1] per band
+    3. Band levels → biphasic pulse-train parameters per electrode
 
-The mapping is fully parametric so the same engine can be reused for:
-    - Audio → Tactile (vibrotactile frequency coding)
-    - Visual → Auditory (sonification for hearing restoration)
-    - Any N-to-M sensory remapping
+About "RGB" and colour: the three output channels were originally called red,
+green and blue and described as colours the visual cortex would perceive. That
+is not supportable. Intracortical stimulation of visual cortex evokes small,
+essentially colourless phosphenes (Fernandez et al. 2021, J Clin Invest: "the
+subject usually reported that the evoked perceptions were colorless (white)"),
+and there is no known way to choose a phosphene's colour. What stimulation can
+control is where a phosphene appears (which electrode), and how bright and how
+large it is (current, pulse rate). So the three channels are just three band
+levels; the sandbox maps them to three groups of electrodes, i.e. to three
+regions of the visual field whose phosphenes brighten with the band's level.
+``audio_to_rgb`` survives as an alias of ``audio_to_bands`` for old callers.
 
-All parameters are exposed through the config system for real-time tuning.
+Whether a person could learn to use sound delivered as phosphenes this way is
+untested; the mapping is an engineering choice, not a model of synesthesia.
 """
 
 from __future__ import annotations
@@ -43,7 +50,7 @@ class SynesthesiaMapping:
     # Frequency band edges (Hz)
     freq_low: float
     freq_high: float
-    # Output channel index (e.g., 0=R, 1=G, 2=B for visual)
+    # Output channel index (0, 1, 2 = low, mid, high band)
     output_channel: int
     # Gain multiplier for this band [0, ∞)
     gain: float = 1.0
@@ -65,25 +72,27 @@ class SynesthesiaConfig:
     fft_window: int = 2048
     # Hop size for STFT (samples)
     hop_size: int = 512
-    # Number of output channels (3 for RGB, 1 for mono tactile, etc.)
+    # Number of output channels (band levels)
     n_output_channels: int = 3
     # Per-band mappings
     mappings: list[SynesthesiaMapping] = field(default_factory=lambda: [
-        # Low frequencies → Red (bass = warm colors)
+        # Low band → channel 0
         SynesthesiaMapping(freq_low=20, freq_high=250, output_channel=0,
                            gain=1.2, transfer_function="log"),
-        # Mid frequencies → Green (vocals/melody = balanced)
+        # Mid band → channel 1
         SynesthesiaMapping(freq_low=250, freq_high=4000, output_channel=1,
                            gain=1.0, transfer_function="log"),
-        # High frequencies → Blue (treble/harmonics = cool colors)
+        # High band → channel 2
         SynesthesiaMapping(freq_low=4000, freq_high=20000, output_channel=2,
                            gain=0.8, transfer_function="log"),
     ])
     # Global output gain
     master_gain: float = 1.0
-    # Maximum latency budget (ms) — must stay under 10ms for perceptual binding
+    # Processing-latency budget (ms). An engineering target for this project:
+    # the 10 ms default has no perceptual source (it was once described as a
+    # "perceptual binding" limit; no such figure was found in the literature).
     max_latency_ms: float = 10.0
-    # Neuroplasticity onboarding intensity [0, 1]
+    # Output scale [0, 1] applied after normalisation
     intensity: float = 1.0
 
 
@@ -110,18 +119,15 @@ def _apply_transfer(values: np.ndarray, func_name: str) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 class SynesthesiaEngine:
-    """Transforms audio frequency data into visual-cortex RGB stimulation values.
-
-    This is the parametric "translator" between sensory domains.
+    """Transforms audio into per-band levels that drive electrode groups.
 
     Usage:
         engine = SynesthesiaEngine(config)
-        rgb_frames = engine.audio_to_rgb(audio_waveform)
+        levels = engine.audio_to_bands(audio_waveform)   # (N_frames, 3) in [0, 1]
 
         # Or for real-time streaming:
         for chunk in audio_stream:
-            rgb = engine.process_chunk(chunk)
-            stimulator.send(rgb)
+            levels = engine.process_chunk(chunk)
     """
 
     def __init__(self, config: SynesthesiaConfig | None = None) -> None:
@@ -141,13 +147,18 @@ class SynesthesiaEngine:
             )
 
     def audio_to_rgb(self, audio: np.ndarray) -> np.ndarray:
-        """Convert a full audio waveform to RGB frame sequence.
+        """Deprecated name for ``audio_to_bands``. The output is not a colour."""
+        return self.audio_to_bands(audio)
+
+    def audio_to_bands(self, audio: np.ndarray) -> np.ndarray:
+        """Convert an audio waveform to a sequence of band levels.
 
         Args:
             audio: (N_samples,) mono audio waveform, normalized to [-1, 1].
 
         Returns:
-            (N_frames, 3) array of RGB values in [0, 1].
+            (N_frames, n_output_channels) band levels in [0, 1], one frame per
+            STFT hop.
         """
         # Compute STFT magnitude
         spectrogram = self._stft_magnitude(audio)  # (N_frames, N_freq_bins)
@@ -177,7 +188,7 @@ class SynesthesiaEngine:
             chunk: (fft_window,) audio samples.
 
         Returns:
-            (n_output_channels,) single RGB frame.
+            (n_output_channels,) band levels for this frame.
         """
         if len(chunk) < self.config.fft_window:
             chunk = np.pad(chunk, (0, self.config.fft_window - len(chunk)))
@@ -200,16 +211,16 @@ class SynesthesiaEngine:
         return np.clip(output * self.config.master_gain * self.config.intensity, 0.0, 1.0)
 
     def frequency_to_rgb(self, frequency_hz: float, amplitude: float = 1.0) -> tuple[float, float, float]:
-        """Map a single pure tone to an RGB color.
+        """Map a single pure tone to three band levels.
 
-        Useful for visualization and debugging.
+        Kept under its old name; the values are band levels, not a colour.
 
         Args:
             frequency_hz: Tone frequency in Hz.
             amplitude: Tone amplitude [0, 1].
 
         Returns:
-            (R, G, B) tuple in [0, 1].
+            Three band levels in [0, 1].
         """
         rgb = [0.0, 0.0, 0.0]
         for mapping in self.config.mappings:
@@ -256,14 +267,93 @@ class SynesthesiaEngine:
 
 
 # ---------------------------------------------------------------------------
-# Spike Train Encoder — converts RGB to electrode stimulation patterns
+# Pulse-train encoder — band levels to electrode stimulation parameters
 # ---------------------------------------------------------------------------
 
-class SpikeTrainEncoder:
-    """Converts continuous RGB values into discrete spike trains for electrode stimulation.
+class PulseTrainEncoder:
+    """Turns levels in [0, 1] into explicit biphasic pulse-train parameters.
 
-    Uses rate coding: higher RGB value → higher spike rate.
-    Each output channel drives a group of electrodes in the target cortical zone.
+    Level codes amplitude at a fixed pulse rate, phase duration and train
+    duration, which is how Fernandez et al. 2021 varied their stimulation
+    (1-128 uA at 300 Hz, 170 us/phase). A level at or below ``min_level`` means
+    no stimulation; above it, level maps linearly onto the range from the
+    electrode's threshold to its ceiling.
+
+    The linear level-to-current map is a design choice. The ceiling is the
+    largest amplitude the safety limits for the electrode size allow, so no
+    returned train exceeds them.
+    """
+
+    def __init__(
+        self,
+        electrode=None,
+        limits=None,
+        pulse_width_us: float | None = None,
+        frequency_hz: float | None = None,
+        interphase_us: float | None = None,
+        min_level: float = 0.02,
+    ) -> None:
+        from brainnn.calibration import stimulation as stim
+
+        self._stim = stim
+        self.electrode = electrode or stim.UTAH_MICROELECTRODE
+        self.limits = limits or stim.default_limits(self.electrode)
+        self.pulse_width_us = pulse_width_us or stim.FERNANDEZ_PHASE_US
+        self.frequency_hz = frequency_hz or stim.FERNANDEZ_FREQUENCY_HZ
+        self.interphase_us = (
+            stim.FERNANDEZ_INTERPHASE_US if interphase_us is None else interphase_us
+        )
+        self.min_level = min_level
+
+    @property
+    def ceiling_uA(self) -> float:
+        """Largest amplitude the safety limits allow at this phase duration."""
+        return self._stim.max_safe_amplitude_uA(self.pulse_width_us, self.electrode, self.limits)
+
+    def amplitudes(self, levels, thresholds_uA, range_fraction: float = 1.0) -> np.ndarray:
+        """Amplitude (uA) for each electrode.
+
+        Args:
+            levels: (N,) levels in [0, 1].
+            thresholds_uA: (N,) or scalar phosphene threshold per electrode.
+            range_fraction: Fraction of the threshold-to-ceiling range in use.
+
+        Returns:
+            (N,) amplitudes, never above ``ceiling_uA``. Electrodes whose
+            threshold is at or above the ceiling get zero: they cannot evoke a
+            phosphene within the limits.
+        """
+        levels = np.clip(np.asarray(levels, float), 0.0, 1.0)
+        thr = np.broadcast_to(np.asarray(thresholds_uA, float), levels.shape)
+        ceiling = self.ceiling_uA
+        usable = thr < ceiling
+        thr = np.where(usable, thr, 0.0)
+        amp = thr + levels * float(range_fraction) * (ceiling - thr)
+        amp = np.where((levels > self.min_level) & usable, amp, 0.0)
+        return np.minimum(amp, ceiling)
+
+    def encode(self, levels, thresholds_uA, duration_ms: float = 20.0,
+               range_fraction: float = 1.0) -> list:
+        """One ``BiphasicPulseTrain`` per electrode."""
+        return [
+            self._stim.BiphasicPulseTrain(
+                amplitude_uA=float(a), pulse_width_us=self.pulse_width_us,
+                frequency_hz=self.frequency_hz, train_duration_ms=duration_ms,
+                interphase_us=self.interphase_us,
+            )
+            for a in self.amplitudes(levels, thresholds_uA, range_fraction)
+        ]
+
+
+class SpikeTrainEncoder:
+    """Compatibility wrapper: returns a binary pulse-onset raster.
+
+    Earlier versions drew Poisson "spikes". A stimulator does not do that; it
+    delivers regular pulse trains. This class keeps the old signature and
+    output shape, but the pulses are now evenly spaced and deterministic. Rate
+    still follows the value, as before. New code should use
+    ``PulseTrainEncoder``, which returns amplitude, phase duration, frequency
+    and train duration explicitly and stays within the safety limits.
     """
 
     def __init__(
@@ -277,14 +367,14 @@ class SpikeTrainEncoder:
         self.dt = dt_ms / 1000.0  # convert to seconds
 
     def encode(self, values: np.ndarray, duration_ms: float = 20.0) -> np.ndarray:
-        """Convert continuous values to spike train.
+        """Convert continuous values to a regular pulse raster.
 
         Args:
             values: (N_channels,) continuous values in [0, 1].
-            duration_ms: Duration of the spike train window.
+            duration_ms: Duration of the window.
 
         Returns:
-            (N_channels, N_timesteps) binary spike array.
+            (N_channels, N_timesteps) binary array, 1 at each pulse onset.
         """
         n_channels = len(values)
         n_steps = int(duration_ms / (self.dt * 1000))
@@ -292,7 +382,8 @@ class SpikeTrainEncoder:
 
         for ch in range(n_channels):
             rate = self.min_rate + values[ch] * (self.max_rate - self.min_rate)
-            spike_prob = rate * self.dt
-            spikes[ch] = (np.random.rand(n_steps) < spike_prob).astype(np.int8)
+            onsets = np.arange(0.0, duration_ms / 1000.0, 1.0 / rate)
+            idx = np.floor(onsets / self.dt + 1e-9).astype(int)
+            spikes[ch, idx[idx < n_steps]] = 1
 
         return spikes

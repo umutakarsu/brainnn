@@ -9,9 +9,20 @@ Pipeline:
     2. Deliver test pulses at varying amplitudes / frequencies
     3. Measure evoked responses (spike sorting + LFP analysis)
     4. Build a ResponseMap: electrode → (optimal_amplitude, optimal_frequency, latency, selectivity)
-    5. Cluster electrodes into functional zones (sensory, motor, associative)
 
 This calibration must run before any cross-modal mapping or closed-loop control.
+
+Scope and status: the engine describes ONE array in early visual cortex (V1).
+An earlier version split a single grid across V1, V4, A1, S1, M1 and prefrontal
+cortex; no device spans those areas, so every electrode is now labelled V1.
+
+The electrophysiology sweep here (impedance, evoked-response SNR, selectivity)
+runs on synthetic data and is illustrative. It is not how stimulation levels
+are set: in the visual-prosthesis literature amplitude is set from each
+electrode's perceptual (phosphene) threshold. The sandbox fills
+``ElectrodeProfile.phosphene_threshold_uA`` from the phosphene model in
+``brainnn.calibration.phosphene`` and uses that, not ``optimal_amplitude_uA``.
+Safety limits live in ``brainnn.calibration.stimulation``.
 """
 
 from __future__ import annotations
@@ -35,7 +46,11 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 class CorticalZone(Enum):
-    """Functional brain region an electrode maps to."""
+    """Cortical area an electrode sits in.
+
+    Only ``VISUAL_V1`` and ``UNKNOWN`` are assigned. The other members are kept
+    so existing imports keep working; nothing in the pipeline models them.
+    """
     VISUAL_V1 = "visual_v1"
     VISUAL_V4 = "visual_v4"
     AUDITORY_A1 = "auditory_a1"
@@ -63,8 +78,11 @@ class ElectrodeProfile:
     selectivity: float
     # Which cortical zone this electrode primarily activates
     zone: CorticalZone = CorticalZone.UNKNOWN
-    # Charge density safety limit (µC/cm²) — must stay below 30 for Pt electrodes
-    charge_density_limit: float = 30.0
+    # Phosphene threshold for the standard pulse train (µA), from the phosphene
+    # model; None until the sandbox fills it in, inf if no phosphene is evoked.
+    phosphene_threshold_uA: Optional[float] = None
+    # Phosphene centre in the visual field (deg), from the retinotopic map.
+    phosphene_xy_deg: Optional[tuple[float, float]] = None
 
 
 @dataclass
@@ -72,7 +90,7 @@ class CalibrationResult:
     """Full calibration output for one user."""
     user_id: str
     electrode_profiles: list[ElectrodeProfile] = field(default_factory=list)
-    grid_shape: tuple[int, int] = (32, 32)
+    grid_shape: tuple[int, int] = (10, 10)
     timestamp: str = ""
     # Global quality metric [0, 1]
     overall_quality: float = 0.0
@@ -99,7 +117,7 @@ class CalibrationEngine:
     """Runs the full calibration pipeline on raw electrode recordings.
 
     Usage:
-        engine = CalibrationEngine(grid_shape=(32, 32))
+        engine = CalibrationEngine(grid_shape=(10, 10))
         result = engine.calibrate(
             user_id="patient_001",
             impedance_data=impedance_array,      # (N_electrodes,)
@@ -117,7 +135,7 @@ class CalibrationEngine:
     # Minimum evoked response SNR to consider electrode responsive
     MIN_RESPONSE_SNR = 3.0
 
-    def __init__(self, grid_shape: tuple[int, int] = (32, 32)) -> None:
+    def __init__(self, grid_shape: tuple[int, int] = (10, 10)) -> None:
         self.grid_shape = grid_shape
         self.n_electrodes = grid_shape[0] * grid_shape[1]
 
@@ -185,7 +203,7 @@ class CalibrationEngine:
                 grid_position=(row, col),
                 impedance_ohm=impedance,
                 optimal_amplitude_uA=best_amp,
-                optimal_frequency_hz=200.0,  # default; refined in frequency sweep
+                optimal_frequency_hz=300.0,  # pulse rate used by Fernandez et al. 2021
                 response_latency_ms=best_latency,
                 selectivity=selectivity,
                 zone=zone,
@@ -227,26 +245,13 @@ class CalibrationEngine:
         return min(1.0, this_peak / (this_peak + mean_neighbour))
 
     def _classify_zone(self, row: int, col: int) -> CorticalZone:
-        """Simplified zone classification from electrode grid position.
+        """Every electrode of the array is in V1.
 
-        In a real system this would use MRI co-registration data.
-        Here we use a spatial partition of the 32×32 grid.
+        The array is a single patch of a few millimetres placed in early visual
+        cortex. Where each electrode falls in the visual field comes from the
+        retinotopic map in ``brainnn.calibration.phosphene``, not from here.
         """
-        r_norm = row / self.grid_shape[0]
-        c_norm = col / self.grid_shape[1]
-
-        if r_norm < 0.3 and c_norm < 0.5:
-            return CorticalZone.VISUAL_V1
-        elif r_norm < 0.3 and c_norm >= 0.5:
-            return CorticalZone.VISUAL_V4
-        elif 0.3 <= r_norm < 0.5:
-            return CorticalZone.AUDITORY_A1
-        elif 0.5 <= r_norm < 0.7 and c_norm < 0.5:
-            return CorticalZone.SOMATOSENSORY_S1
-        elif 0.5 <= r_norm < 0.7 and c_norm >= 0.5:
-            return CorticalZone.MOTOR_M1
-        else:
-            return CorticalZone.PREFRONTAL
+        return CorticalZone.VISUAL_V1
 
     def _compute_quality(self, result: CalibrationResult) -> float:
         """Global calibration quality: fraction of electrodes that are active & selective."""
