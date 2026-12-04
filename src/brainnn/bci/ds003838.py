@@ -97,6 +97,33 @@ def parse_sequences(codes: list[str], times: list[float]) -> list[Sequence]:
     return seqs
 
 
+def align_sequences(a: list[Sequence], b: list[Sequence], tol_s: float = 1.0) -> list[tuple[int, int]]:
+    """Pair up the sequences of two recordings of the same session by time.
+
+    The EEG and eye-tracker event files normally list the same sequences, but
+    one device can miss part of the session. Their clocks differ by a constant
+    offset (plus slow drift), which is estimated as the most common pairwise
+    difference between first-digit onsets; sequences are then paired when
+    their onsets agree within ``tol_s`` and task and length match. Returns
+    index pairs ``(i_a, i_b)`` in order.
+    """
+    if not a or not b:
+        return []
+    ta = np.array([s.onsets[0] for s in a])
+    tb = np.array([s.onsets[0] for s in b])
+    diff = (tb[None, :] - ta[:, None]).ravel()
+    bins = np.round(diff / tol_s).astype(np.int64)
+    vals, counts = np.unique(bins, return_counts=True)
+    centre = vals[np.argmax(counts)] * tol_s
+    offset = float(np.median(diff[np.abs(diff - centre) <= tol_s]))
+    pairs = []
+    for i, s in enumerate(a):
+        j = int(np.argmin(np.abs(tb - (ta[i] + offset))))
+        if abs(tb[j] - ta[i] - offset) <= tol_s and b[j].task == s.task and b[j].length == s.length:
+            pairs.append((i, j))
+    return pairs
+
+
 def read_events_tsv(text: str, time_column: str, code_column: str) -> tuple[list[str], list[float]]:
     """Read (codes, times) from a BIDS events TSV given as text."""
     lines = [ln for ln in text.splitlines() if ln.strip()]
@@ -128,26 +155,34 @@ def _pool():
     with _POOL_LOCK:
         if _POOL is None:
             import urllib3
-            _POOL = urllib3.PoolManager(maxsize=64, block=False, headers={"User-Agent": USER_AGENT},
+            _POOL = urllib3.PoolManager(maxsize=256, block=False, headers={"User-Agent": USER_AGENT},
                                         timeout=urllib3.Timeout(connect=20, read=60), retries=False)
         return _POOL
 
 
-def http_get(url: str, start: int | None = None, stop: int | None = None, retries: int = 6) -> bytes:
-    """GET a URL, or the byte range [start, stop) of it, with retries."""
+def http_get(url: str, start: int | None = None, stop: int | None = None, retries: int = 10) -> bytes:
+    """GET a URL, or the byte range [start, stop) of it, with retries.
+
+    Small requests get short timeouts so that a stalled connection is retried
+    quickly instead of blocking a sequential reader.
+    """
+    import urllib3
+
     headers = {"User-Agent": USER_AGENT}
+    small = start is not None and stop - start <= 32 * 1024
     if start is not None:
         headers["Range"] = f"bytes={start}-{stop - 1}"
+    timeout = urllib3.Timeout(connect=4, read=6) if small else urllib3.Timeout(connect=6, read=30)
     last: object = None
     for attempt in range(retries):
         try:
-            r = _pool().request("GET", url, headers=headers)
+            r = _pool().request("GET", url, headers=headers, timeout=timeout)
             if r.status in (200, 206):
                 return r.data
             last = f"HTTP {r.status}"
         except Exception as e:  # noqa: BLE001 - network errors are retried
             last = e
-        time.sleep(0.5 * attempt)
+        time.sleep(min(0.2 * attempt, 2.0))
     raise OSError(f"failed to fetch {url} [{start}:{stop}]: {last}")
 
 
@@ -160,15 +195,17 @@ class RangeFile(io.RawIOBase):
     """Read-only seekable file over a ``fetch(start, stop) -> bytes`` function.
 
     Blocks are cached, and :meth:`prefetch` fills the cache for a list of byte
-    ranges with many parallel requests, which is what makes reading scattered
-    HDF5 chunks over a slow per-connection link practical.
+    ranges with many parallel requests. The public bucket is throttled per
+    connection (tens of kB/s) but not in total, so small blocks keep the
+    sequential metadata reads quick and parallel pieces carry the bulk.
     """
 
-    def __init__(self, fetch, size: int, block_size: int = 32 * 1024) -> None:
+    def __init__(self, fetch, size: int, block_size: int = 4096, readahead: int = 4) -> None:
         super().__init__()
         self._fetch = fetch
         self.size = size
         self.block_size = block_size
+        self.readahead = readahead
         self._cache: dict[int, bytes] = {}
         self._lock = threading.Lock()
         self._pos = 0
@@ -196,21 +233,46 @@ class RangeFile(io.RawIOBase):
         with self._lock:
             blk = self._cache.get(i)
         if blk is None:
-            a = i * self.block_size
-            blk = self._fetch(a, min(self.size, a + self.block_size))
+            # cache miss: fetch this block and a few after it in one request
+            bs = self.block_size
+            n = 1
             with self._lock:
-                if i not in self._cache:
-                    self._cache[i] = blk
-                    self.bytes_fetched += len(blk)
+                while n < self.readahead and (i + n) * bs < self.size and (i + n) not in self._cache:
+                    n += 1
+            data = self._fetch(i * bs, min(self.size, (i + n) * bs))
+            with self._lock:
+                for k in range(n):
+                    if i + k not in self._cache:
+                        self._cache[i + k] = data[k * bs:(k + 1) * bs]
+                        self.bytes_fetched += len(self._cache[i + k])
+                blk = self._cache[i]
         return blk
 
-    def prefetch(self, ranges: list[tuple[int, int]], threads: int = 32) -> None:
+    def prefetch(self, ranges: list[tuple[int, int]], threads: int = 32, piece: int = 256 * 1024) -> None:
+        """Fill the cache for byte ranges, fetching ``piece``-sized requests in parallel."""
         bs = self.block_size
+        piece = max(piece // bs, 1)                      # blocks per request
         blocks = sorted({i for a, b in ranges for i in range(max(a, 0) // bs, (min(b, self.size) - 1) // bs + 1)
                          if i not in self._cache})
-        if blocks:
+        runs: list[tuple[int, int]] = []                 # (first block, n blocks), contiguous, <= piece long
+        for i in blocks:
+            if runs and runs[-1][0] + runs[-1][1] == i and runs[-1][1] < piece:
+                runs[-1] = (runs[-1][0], runs[-1][1] + 1)
+            else:
+                runs.append((i, 1))
+
+        def one(run: tuple[int, int]) -> None:
+            first, n = run
+            data = self._fetch(first * bs, min(self.size, (first + n) * bs))
+            with self._lock:
+                for k in range(n):
+                    if first + k not in self._cache:
+                        self._cache[first + k] = data[k * bs:(k + 1) * bs]
+                        self.bytes_fetched += len(self._cache[first + k])
+
+        if runs:
             with ThreadPoolExecutor(max_workers=threads) as pool:
-                list(pool.map(self._block, blocks))
+                list(pool.map(one, runs))
 
     def read_range(self, start: int, stop: int) -> bytes:
         start, stop = max(start, 0), min(stop, self.size)
@@ -377,10 +439,10 @@ def parse_pupil_rows(raw: bytes) -> dict[str, np.ndarray]:
 
 
 def read_pupil_windows(f: RangeFile, windows: list[tuple[float, float]], threads: int = 32,
-                       margin: int = 8192) -> list[dict[str, np.ndarray]]:
+                       margin: int = 8192, piece: int = 256 * 1024) -> list[dict[str, np.ndarray]]:
     """Rows of the pupil TSV inside each time window [t0, t1)."""
 
-    def one(win: tuple[float, float]) -> dict[str, np.ndarray]:
+    def locate(win: tuple[float, float]) -> tuple[int, int]:
         t0, t1 = win
         # rows from the two eyes / two detectors interleave with a few ms of
         # jitter, so search slightly wide and filter exactly afterwards
@@ -390,12 +452,22 @@ def read_pupil_windows(f: RangeFile, windows: list[tuple[float, float]], threads
         while hi < f.size and _first_timestamp_after(f, hi) < t1 + 0.1:
             hi = min(f.size, hi + int(1e6))
         b = find_offset(f, t1 + 0.1, lo=a, hi=hi)
-        rows = parse_pupil_rows(http_get_range(f, a, min(f.size, b + margin)))
-        keep = (rows["t"] >= t0) & (rows["t"] < t1)
-        return {k: v[keep] for k, v in rows.items()}
+        return a, min(f.size, b + margin)
 
     with ThreadPoolExecutor(max_workers=threads) as pool:
-        return list(pool.map(one, windows))
+        spans = list(pool.map(locate, windows))
+        # the data itself goes through many parallel requests (per-connection throttling)
+        pieces = [(i, p, min(p + piece, b)) for i, (a, b) in enumerate(spans) for p in range(a, b, piece)]
+        chunks = list(pool.map(lambda q: http_get_range(f, q[1], q[2]), pieces))
+    raw: list[list[bytes]] = [[] for _ in windows]
+    for (i, _, _), c in zip(pieces, chunks):
+        raw[i].append(c)
+    out = []
+    for (t0, t1), parts in zip(windows, raw):
+        rows = parse_pupil_rows(b"".join(parts))
+        keep = (rows["t"] >= t0) & (rows["t"] < t1)
+        out.append({k: v[keep] for k, v in rows.items()})
+    return out
 
 
 def subject_urls(sub: str) -> dict[str, str]:

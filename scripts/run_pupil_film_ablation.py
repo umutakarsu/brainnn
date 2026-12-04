@@ -50,6 +50,7 @@ import copy
 import json
 import sys
 import time
+import warnings
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -63,6 +64,8 @@ from scipy import stats
 
 from brainnn.bci.film_eegnet import FiLMEEGNet
 from brainnn.bci.pupil import permute_states, state_vector, zscore_within_subject
+
+warnings.filterwarnings("ignore", message="Using padding='same'")
 
 TRAINED = ["none", "const", "true", "shuf", "class_shuf", "concat"]
 CONDITIONS = ["none", "const", "true", "true>shuf", "shuf", "class_shuf", "concat"]
@@ -219,51 +222,45 @@ def train_one(mode: str, train, val, n_ch: int, n_t: int, epochs: int, seed: int
 
 
 def run_job(job: tuple) -> dict:
-    """One (fold, seed): train all conditions. Runs in a worker process."""
-    data_dir, subjects, fold, seed, epochs, threads, n_eval_perm, n_channels = job
+    """One (fold, seed, condition): train one model. Runs in a worker process."""
+    data_dir, subjects, fold, seed, cond, epochs, threads, n_eval_perm, n_channels = job
     torch.set_num_threads(threads)
     data = load_all(Path(data_dir), subjects, n_channels)
     tr, va, te = fold["train"], fold["val"], fold["test"]
     every = tr + va + te
     n_ch, n_t = data[tr[0]]["X"].shape[1:]
-    rng = np.random.default_rng(10_000 * fold["fold"] + seed)
+    rng = np.random.default_rng([fold["fold"], seed, TRAINED.index(cond)])
 
-    true = {s: data[s]["state_seq"] for s in every}
-    const = {s: np.zeros_like(data[s]["state_seq"]) for s in every}
-    shuf = shuffled_states(data, every, rng, within_class=False)
-    cshuf = shuffled_states(data, every, rng, within_class=True)
-    setup = {"none": ("none", true), "const": ("film", const), "true": ("film", true),
-             "shuf": ("film", shuf), "class_shuf": ("film", cshuf), "concat": ("concat", true)}
+    if cond == "const":
+        st = {s: np.zeros_like(data[s]["state_seq"]) for s in every}
+    elif cond in ("shuf", "class_shuf"):
+        st = shuffled_states(data, every, rng, within_class=(cond == "class_shuf"))
+    else:
+        st = {s: data[s]["state_seq"] for s in every}
+    mode = {"none": "none", "concat": "concat"}.get(cond, "film")
 
-    out = {"fold": fold["fold"], "seed": seed, "test_subjects": te, "acc": {}, "val": {}, "epoch": {}}
     t0 = time.time()
-    for cond in TRAINED:
-        mode, st = setup[cond]
-        model, v, ep = train_one(mode, stack(data, tr, st), stack(data, va, st), n_ch, n_t, epochs, seed)
+    model, v, ep = train_one(mode, stack(data, tr, st), stack(data, va, st), n_ch, n_t, epochs, seed)
+    out = {"fold": fold["fold"], "seed": seed, "cond": cond, "test_subjects": te, "acc": {}, "val": v, "epoch": ep}
+
+    def permuted_test_acc(within_class: bool) -> list:
+        """Average over fresh permutations of the test subjects' states."""
+        accs = [per_subject_bacc(model, *stack(data, te, shuffled_states(data, te, rng, within_class)))
+                for _ in range(n_eval_perm)]
+        return np.mean(accs, axis=0).tolist()
+
+    if cond in ("shuf", "class_shuf"):
+        out["acc"][cond] = permuted_test_acc(cond == "class_shuf")
+    else:
         Xte, yte, Ste, ste = stack(data, te, st)
-        if cond in ("shuf", "class_shuf"):
-            # average over fresh permutations of the test states
-            accs = []
-            for _ in range(n_eval_perm):
-                st_te = shuffled_states(data, te, rng, within_class=(cond == "class_shuf"))
-                accs.append(per_subject_bacc(model, *stack(data, te, st_te)))
-            acc = np.mean(accs, axis=0)
-        else:
-            acc = per_subject_bacc(model, Xte, yte, Ste, ste)
-        out["acc"][cond] = acc.tolist()
-        out["val"][cond], out["epoch"][cond] = v, ep
-        if cond == "true":
-            accs = []
-            for _ in range(n_eval_perm):
-                st_te = shuffled_states(data, te, rng, within_class=False)
-                accs.append(per_subject_bacc(model, *stack(data, te, st_te)))
-            out["acc"]["true>shuf"] = np.mean(accs, axis=0).tolist()
-            Ste_t = Ste
-            with torch.no_grad():
-                gamma, beta = model.film_params(Ste_t)
-            # how much the fitted FiLM actually varies with the state
-            out["film_gamma_sd"] = float(gamma.std(0).mean())
-            out["film_beta_sd"] = float(beta.std(0).mean())
+        out["acc"][cond] = per_subject_bacc(model, Xte, yte, Ste, ste).tolist()
+    if cond == "true":
+        out["acc"]["true>shuf"] = permuted_test_acc(False)
+        with torch.no_grad():
+            gamma, beta = model.film_params(Ste)
+        # how much the fitted FiLM actually varies with the state
+        out["film_gamma_sd"] = float(gamma.std(0).mean())
+        out["film_beta_sd"] = float(beta.std(0).mean())
     out["seconds"] = time.time() - t0
     return out
 
@@ -364,7 +361,7 @@ def sanity(data: dict) -> dict:
         ra = alpha[ok] - D @ np.linalg.lstsq(D, alpha[ok], rcond=None)[0]
         rows["alpha_posterior_detrended"].append(stats.spearmanr(rz, ra)[0])
     return {"spearman_r_across_sequences_within_subject": {k: mean_ci(v) for k, v in rows.items()},
-            "window": "2 s before the first digit, same window as the pupil state",
+            "window": "EEG power in the 1 s before the first digit; pupil state from the 2 s before it",
             "posterior_channels": POSTERIOR, "frontal_channels": FRONTAL}
 
 
@@ -378,9 +375,9 @@ def summarise(jobs_out: list[dict], folds: list[dict]) -> dict:
     subj = {c: {} for c in CONDITIONS}
     fold_acc = {c: np.zeros((len(folds), len(seeds))) for c in CONDITIONS}
     for j in jobs_out:
-        for c in CONDITIONS:
-            fold_acc[c][j["fold"], seeds.index(j["seed"])] = np.mean(j["acc"][c])
-            for s, a in zip(j["test_subjects"], j["acc"][c]):
+        for c, acc in j["acc"].items():
+            fold_acc[c][j["fold"], seeds.index(j["seed"])] = np.mean(acc)
+            for s, a in zip(j["test_subjects"], acc):
                 subj[c].setdefault(s, []).append(a)
     subj_mean = {c: {s: float(np.mean(v)) for s, v in subj[c].items()} for c in CONDITIONS}
     order = sorted(subj_mean["none"])
@@ -399,10 +396,12 @@ def summarise(jobs_out: list[dict], folds: list[dict]) -> dict:
         "contrasts": {f"{a}_minus_{b}": contrast(a, b) for a, b in CONTRASTS},
         "per_fold_seed": {c: fold_acc[c].tolist() for c in CONDITIONS},
         "per_subject": subj_mean,
-        "stopping_epoch_mean": {c: float(np.mean([j["epoch"][c] for j in jobs_out])) for c in TRAINED},
-        "val_balanced_accuracy_mean": {c: float(np.mean([j["val"][c] for j in jobs_out])) for c in TRAINED},
-        "film_gamma_sd_mean": float(np.mean([j["film_gamma_sd"] for j in jobs_out])),
-        "film_beta_sd_mean": float(np.mean([j["film_beta_sd"] for j in jobs_out])),
+        "stopping_epoch_mean": {c: float(np.mean([j["epoch"] for j in jobs_out if j["cond"] == c]))
+                                for c in TRAINED},
+        "val_balanced_accuracy_mean": {c: float(np.mean([j["val"] for j in jobs_out if j["cond"] == c]))
+                                       for c in TRAINED},
+        "film_gamma_sd_mean": float(np.mean([j["film_gamma_sd"] for j in jobs_out if j["cond"] == "true"])),
+        "film_beta_sd_mean": float(np.mean([j["film_beta_sd"] for j in jobs_out if j["cond"] == "true"])),
     }
 
 
@@ -416,8 +415,9 @@ def main() -> None:
     ap.add_argument("--channels", type=int, default=32,
                     help="use the first N EEG channels (32 = standard 10-20 subset; 63 = all)")
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--threads", type=int, default=2, help="torch threads per worker")
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--threads", type=int, default=1,
+                    help="torch threads per worker (1 is fastest for this small model)")
     ap.add_argument("--eval-perms", type=int, default=5)
     ap.add_argument("--analysis-only", action="store_true", help="skip network training")
     ap.add_argument("--out", type=Path, default=ROOT / "checkpoints" / "pupil_film_ablation.json")
@@ -454,14 +454,15 @@ def main() -> None:
 
     if not args.analysis_only:
         t0 = time.time()
-        jobs = [(str(args.data), subjects, f, seed, args.epochs, args.threads, args.eval_perms, args.channels)
-                for seed in range(args.seeds) for f in folds]
+        jobs = [(str(args.data), subjects, f, seed, cond, args.epochs, args.threads, args.eval_perms, args.channels)
+                for seed in range(args.seeds) for f in folds for cond in TRAINED]
         results = []
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             for r in pool.map(run_job, jobs):
                 results.append(r)
-                print(f"fold {r['fold']} seed {r['seed']} ({r['seconds'] / 60:.1f} min): " +
-                      "  ".join(f"{c}={np.mean(r['acc'][c]):.3f}" for c in CONDITIONS), flush=True)
+                print(f"fold {r['fold']} seed {r['seed']} {r['cond']:10s} ({r['seconds'] / 60:.1f} min, "
+                      f"epoch {r['epoch']}, val {r['val']:.3f}): " +
+                      "  ".join(f"{c}={np.mean(a):.3f}" for c, a in r["acc"].items()), flush=True)
         summary.update(summarise(results, folds))
         summary["total_time_s"] = time.time() - t0
         print("\nmean balanced accuracy over held-out subjects:")

@@ -209,6 +209,20 @@ def test_parse_sequences_groups_digits_and_flags_incomplete():
     assert seqs[1].correct == [1, 0, 1]
 
 
+def test_align_sequences_handles_a_device_missing_part_of_the_session():
+    kinds = [("control", 5), ("memory", 9), ("memory", 13), ("control", 9), ("memory", 5), ("memory", 9)] * 5
+    eeg = [ds.Sequence(task=k, length=n, onsets=[100.0 + 30.0 * i + 2 * p for p in range(n)])
+           for i, (k, n) in enumerate(kinds)]
+    # the eye tracker runs on another clock, drifts slightly, and missed sequences 6..11
+    pup = [ds.Sequence(task=s.task, length=s.length, onsets=[t + 5e8 + 1e-4 * t for t in s.onsets])
+           for i, s in enumerate(eeg) if not 6 <= i < 12]
+    pairs = ds.align_sequences(eeg, pup)
+    assert [i for i, _ in pairs] == [i for i in range(30) if not 6 <= i < 12]
+    assert [j for _, j in pairs] == list(range(24))
+    assert ds.align_sequences(eeg, eeg) == [(i, i) for i in range(30)]
+    assert ds.align_sequences(eeg, []) == []
+
+
 def test_read_events_tsv():
     text = "onset\tduration\tvalue\n0.0\tn/a\tboundary\n1.5\t1.0\t500105\n"
     codes, times = ds.read_events_tsv(text, "onset", "value")

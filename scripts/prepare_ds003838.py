@@ -7,9 +7,9 @@ and writes one small ``sub-XXX.npz`` per subject:
     EEG epochs      two 2 s epochs per sequence, locked to the onsets of digits
                     4 and 5 (positions that exist in every sequence length),
                     1-40 Hz, 125 Hz, 63 channels
-    pre-trial EEG   alpha / theta / broadband power per channel in the 2 s
+    pre-trial EEG   alpha / theta / broadband power per channel in the 1 s
                     before the first digit (for the pupil-EEG sanity check)
-    pre-trial pupil mean diameter in the same 2 s, per eye and per detector
+    pre-trial pupil mean diameter in the 2 s before the first digit, per eye and per detector
                     (2D pixels, 3D model mm), with the valid-sample fraction
 
 The 2 s before the first digit lie inside the 3 s baseline that follows the
@@ -42,6 +42,7 @@ EPOCH_S = 2.0
 PAD_S = 0.5
 DECIM = 8
 PUPIL_WINDOW_S = 2.0
+BASE_EEG_S = 1.0          # pre-trial EEG kept for the pupil-EEG sanity check
 BANDS = {"theta": (4.0, 7.0), "alpha": (8.0, 12.0), "broad": (1.0, 40.0)}
 
 
@@ -58,15 +59,16 @@ def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
     pup_seqs = ds.parse_sequences(p_codes, p_times)
     channels = [ln.split("\t")[0] for ln in ds.http_get(urls["eeg_channels"]).decode().splitlines()[1:] if ln.strip()]
 
-    # The two event files must describe the same sequences in the same order.
-    same = len(eeg_seqs) == len(pup_seqs) and all(
-        a.task == b.task and a.length == b.length for a, b in zip(eeg_seqs, pup_seqs))
-    if not same:
-        return {"subject": sub, "status": "event_mismatch",
-                "n_eeg_sequences": len(eeg_seqs), "n_pupil_sequences": len(pup_seqs)}
-    keep = [i for i, (a, b) in enumerate(zip(eeg_seqs, pup_seqs)) if a.complete and b.complete]
-    eeg_seqs = [eeg_seqs[i] for i in keep]
-    pup_seqs = [pup_seqs[i] for i in keep]
+    # Pair the sequences of the two devices by time (one device can miss part of the session).
+    n_eeg_all, n_pup_all = len(eeg_seqs), len(pup_seqs)
+    eeg_seqs = [s for s in eeg_seqs if s.complete]
+    pup_seqs = [s for s in pup_seqs if s.complete]
+    pairs = ds.align_sequences(eeg_seqs, pup_seqs)
+    if len(pairs) < 100:
+        return {"subject": sub, "status": "too_few_matched_sequences", "n_matched": len(pairs),
+                "n_eeg_sequences": n_eeg_all, "n_pupil_sequences": n_pup_all}
+    eeg_seqs = [eeg_seqs[i] for i, _ in pairs]
+    pup_seqs = [pup_seqs[j] for _, j in pairs]
 
     # Clock check: digit 1 -> digit 5 interval must agree between EEG and eye tracker.
     drift = np.array([(a.onsets[4] - a.onsets[0]) - (b.onsets[4] - b.onsets[0])
@@ -81,7 +83,7 @@ def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
         b = int(round(s.onsets[last] * fs)) + ep + pad
         task_windows.append((a, b))
         o1 = int(round(s.onsets[0] * fs))
-        base_windows.append((o1 - int(PUPIL_WINDOW_S * fs), o1))
+        base_windows.append((o1 - int(BASE_EEG_S * fs), o1))
 
     f_eeg = ds.RangeFile.from_url(urls["eeg"])
     segs = ds.read_eeg_windows(f_eeg, task_windows + base_windows, threads=threads)
@@ -135,7 +137,8 @@ def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
         channels=np.array(channels), sfreq=fs / DECIM,
     )
     return {
-        "subject": sub, "status": "ok", "n_sequences": len(eeg_seqs), "n_epochs": int(len(X)),
+        "subject": sub, "status": "ok", "n_sequences": len(eeg_seqs),
+        "n_eeg_sequences": n_eeg_all, "n_pupil_sequences": n_pup_all, "n_epochs": int(len(X)),
         "n_channels": int(X.shape[1]), "n_memory": int(sum(s.task == "memory" for s in eeg_seqs)),
         "pupil_valid_fraction_2d": float(np.isfinite(level[:, :, 0]).any(axis=1).mean()),
         "clock_drift_ms_max_abs": float(np.abs(drift).max() * 1000),
