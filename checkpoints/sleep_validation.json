@@ -1,0 +1,157 @@
+{
+  "literature": {
+    "source": "Basner & Dinges 2011, Sleep 34:581-591 (33 h TSD, N = 31, paired)",
+    "sensitive_metrics": [
+      "lapses",
+      "mean_speed",
+      "slowest10_speed"
+    ],
+    "sensitive_band": [
+      1.59,
+      1.94
+    ],
+    "insensitive_metrics": [
+      "mean_rt",
+      "median_rt"
+    ],
+    "insensitive_note": "low to moderate effect sizes, influenced by extreme values"
+  },
+  "n_studies": 20,
+  "n_participants": 31,
+  "metrics": {
+    "lapses": {
+      "rested": 0.01733870967741935,
+      "deprived": 3.773790322580645,
+      "effect_size_median": 0.5750127116193791,
+      "effect_size_min": 0.45764309870379094,
+      "effect_size_max": 0.8671023066356673
+    },
+    "mean_speed": {
+      "rested": 3.7053374445704796,
+      "deprived": 3.3523954760336068,
+      "effect_size_median": 1.4230051924993017,
+      "effect_size_min": 1.0750046681423713,
+      "effect_size_max": 1.9237406142619375
+    },
+    "slowest10_speed": {
+      "rested": 2.9992406788702066,
+      "deprived": 2.351005387435425,
+      "effect_size_median": 1.4797121883031603,
+      "effect_size_min": 1.1503979304409175,
+      "effect_size_max": 1.7942568335991984
+    },
+    "mean_rt": {
+      "rested": 274.0898079075123,
+      "deprived": 324.19974962379695,
+      "effect_size_median": 0.82601463421267,
+      "effect_size_min": 0.4149418633825929,
+      "effect_size_max": 1.4888564988530735
+    },
+    "median_rt": {
+      "rested": 270.44373822942055,
+      "deprived": 299.22971160686717,
+      "effect_size_median": 1.1169225316153182,
+      "effect_size_min": 0.5813402686236685,
+      "effect_size_max": 1.7498097238950494
+    },
+    "fastest10_rt": {
+      "rested": 227.2282467453947,
+      "deprived": 237.9818574402481,
+      "effect_size_median": 1.4348652029786666,
+      "effect_size_min": 0.9112216830966912,
+      "effect_size_max": 2.1824724372175432
+    }
+  },
+  "fraction_beating_mean_and_median_rt": {
+    "lapses": 0.0,
+    "mean_speed": 1.0,
+    "slowest10_speed": 0.9
+  },
+  "fraction_full_ordering": 0.0,
+  "time_course_group_average": {
+    "2": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "4": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "6": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "8": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "10": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "12": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "14": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "16": {
+      "excess_pressure": 0.0,
+      "lapses": 0.0,
+      "mean_speed": 3.729191111162144
+    },
+    "18": {
+      "excess_pressure": 0.1007794712367972,
+      "lapses": 0.08,
+      "mean_speed": 3.591110162881979
+    },
+    "20": {
+      "excess_pressure": 0.1851753252573607,
+      "lapses": 0.575,
+      "mean_speed": 3.4557653056695865
+    },
+    "22": {
+      "excess_pressure": 0.24040739714588866,
+      "lapses": 1.51,
+      "mean_speed": 3.356623454975005
+    },
+    "24": {
+      "excess_pressure": 0.2604865727674517,
+      "lapses": 2.02,
+      "mean_speed": 3.319249185723702
+    },
+    "26": {
+      "excess_pressure": 0.24792606560804054,
+      "lapses": 1.735,
+      "mean_speed": 3.3426673450182967
+    },
+    "28": {
+      "excess_pressure": 0.2131634187665027,
+      "lapses": 0.985,
+      "mean_speed": 3.407232277952413
+    },
+    "30": {
+      "excess_pressure": 0.1718492595799691,
+      "lapses": 0.46,
+      "mean_speed": 3.4782051158019054
+    },
+    "32": {
+      "excess_pressure": 0.14073031624399135,
+      "lapses": 0.29,
+      "mean_speed": 3.5290195139749385
+    }
+  },
+  "caffeine_lapses_deprived": {
+    "none": 4.040322580645161,
+    "caffeine": 0.842741935483871
+  }
+}
