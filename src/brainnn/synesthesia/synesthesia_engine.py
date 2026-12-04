@@ -162,15 +162,13 @@ class SynesthesiaEngine:
             transformed = _apply_transfer(band_energy, mapping.transfer_function)
             rgb[:, mapping.output_channel] += transformed * mapping.gain
 
-        # Apply master gain and intensity (neuroplasticity onboarding)
-        rgb *= self.config.master_gain * self.config.intensity
-
-        # Normalize to [0, 1]
+        # Normalize to [0, 1] first, then apply master gain and intensity
+        # (neuroplasticity onboarding). Scaling before normalising cancelled both.
         max_val = np.max(rgb)
         if max_val > 0:
             rgb /= max_val
 
-        return rgb
+        return np.clip(rgb * self.config.master_gain * self.config.intensity, 0.0, 1.0)
 
     def process_chunk(self, chunk: np.ndarray) -> np.ndarray:
         """Process a single audio chunk for real-time streaming.
@@ -194,14 +192,12 @@ class SynesthesiaEngine:
             transformed = _apply_transfer(np.array([band_energy]), mapping.transfer_function)[0]
             output[mapping.output_channel] += transformed * mapping.gain
 
-        output *= self.config.master_gain * self.config.intensity
-
-        # Clamp to [0, 1]
+        # Normalize, then apply master gain and intensity (see audio_to_rgb)
         max_val = np.max(output)
         if max_val > 0:
             output /= max_val
 
-        return output
+        return np.clip(output * self.config.master_gain * self.config.intensity, 0.0, 1.0)
 
     def frequency_to_rgb(self, frequency_hz: float, amplitude: float = 1.0) -> tuple[float, float, float]:
         """Map a single pure tone to an RGB color.

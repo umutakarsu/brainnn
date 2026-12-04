@@ -239,13 +239,14 @@ class SimulationSandbox:
             spikes = self.spike_encoder.encode(frame, duration_ms=20.0)
             spike_trains.append(spikes)
 
-        # 5. Simulate cortical response (simplified: response = f(spike_rate, calibration_quality))
+        # 5. Simulate cortical response. This is a placeholder product, not a
+        #    cortical model: delivered pulse rate scaled by calibration quality.
+        #    Onboarding intensity already acts through the RGB values that set
+        #    the pulse rate, so it is not applied a second time here.
         cortical_response = np.zeros(len(rgb_frames))
         for i, spikes in enumerate(spike_trains):
-            mean_rate = np.mean(spikes) * 1000 / 20.0  # spikes/sec
-            cortical_response[i] = (
-                mean_rate * calibration.overall_quality * intensity
-            )
+            mean_rate = np.mean(spikes) / self.spike_encoder.dt  # pulses/sec per channel
+            cortical_response[i] = mean_rate * calibration.overall_quality
 
         t1 = time.perf_counter()
         total_ms = (t1 - t0) * 1000

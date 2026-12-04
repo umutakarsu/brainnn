@@ -180,8 +180,8 @@ if not run_sim:
     st.markdown("""
     <div class="explanation">
     <b>Tip:</b> Try changing the <b>adaptation day</b> — on Day 1 the brain barely perceives the new colors
-    (10% intensity). By Day 14, it's fully adapted (100%). This models real neuroplasticity:
-    the brain needs time to learn a new sense.
+    (10% intensity). By Day 14, it's at full intensity (100%). The 14-day ramp is an illustrative
+    placeholder for the idea that the brain needs time to learn a new sense, not a measured timeline.
     </div>
     """, unsafe_allow_html=True)
 

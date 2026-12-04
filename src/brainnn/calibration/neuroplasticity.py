@@ -4,18 +4,25 @@ The brain cannot instantly interpret new artificial sensory input.
 If you activate a synesthesia module at 100% intensity on day one,
 the cortex perceives it as meaningless noise and actively suppresses it.
 
-This controller implements a Hebbian-inspired onboarding schedule:
-    - Day 1:  10% intensity — brain registers faint, novel patterns
-    - Day 3:  20% — cortical maps begin forming (orientation columns adapt)
-    - Day 7:  60% — cross-modal associations stabilize
-    - Day 14: 100% — full integration, user perceives new modality as "natural"
+This controller implements a gradual onboarding schedule, a logistic ramp:
+    - Days 1-4:  10% intensity
+    - Day 7:     about 50%
+    - Day 10:    about 90%
+    - Day 14:    100%
 
 The schedule is adaptive: if the user's neural response quality drops
 (measured via evoked potential consistency), the controller pauses or
 reduces intensity until the cortex catches up.
 
-Critical constraint: intensity must NEVER jump more than 15% in a single
-session. Larger jumps cause cortical confusion → headaches, phantom percepts.
+Design constraint: intensity never rises by more than 15% of full scale in a
+single step, in the schedule or in the controller.
+
+Status of these numbers: the 14-day duration, the 10% floor, the logistic shape
+and the 15% step limit are design placeholders, not values taken from the
+literature. Published adaptation to sensory prostheses and substitution devices
+runs over weeks to months, and stimulation amplitude is in practice set from
+per-electrode perceptual thresholds rather than ramped on a calendar. Treat
+the schedule as an illustration of a conservative ramp, not a clinical protocol.
 """
 
 from __future__ import annotations
@@ -97,9 +104,13 @@ class NeuroplasticityController:
             intensity = 1.0 / (1.0 + math.exp(-x))
             # Ensure day 1 starts at 10% minimum, day N ends at 100%
             intensity = max(0.10, min(1.0, intensity))
-            schedule[day] = round(intensity, 3)
+            schedule[day] = intensity
         schedule[total_days] = 1.0
-        return schedule
+        # Enforce the per-step limit on the schedule itself. Walking back from
+        # the final day keeps the endpoint at 100% and starts the ramp earlier.
+        for day in range(total_days - 1, 0, -1):
+            schedule[day] = max(schedule[day], schedule[day + 1] - NeuroplasticityController.MAX_JUMP)
+        return {day: round(v, 3) for day, v in schedule.items()}
 
     def __init__(
         self,
