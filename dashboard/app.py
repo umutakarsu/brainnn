@@ -2,17 +2,93 @@
 """
 IC-LEM Dashboard — In Silico Closed-Loop Emotional Modulation
 ==============================================================
-"Beyond the Pill" — Interactive comparison: Drugs vs Neural Implant
+"Beyond the Pill": three drug conditions and one closed-loop implant
+condition in the same toy LIF circuit.
 
-Designed for non-expert readers: select a treatment, see results,
-compare with IC-LEM. No parameter tuning required.
+The reader picks a condition and sees the run. Parameters are fixed.
+What is simulated and what is a hand-set assumption is stated on the page.
 """
 
-import streamlit as st
+import os
+import sys
+import types
+
 import numpy as np
 import plotly.graph_objects as go
+import streamlit as st
 from plotly.subplots import make_subplots
-from translations import T, t
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:  # `streamlit run` adds it; other launchers may not
+    sys.path.insert(0, _HERE)
+
+from translations import t  # noqa: E402
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  SHARED THEME
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _fallback_ui():
+    """Minimal stand-in for ``brainnn.ui`` when the package is not available.
+
+    Same palette and helper names, built from native Streamlit elements only,
+    so a standalone deployment of this folder still runs.
+    """
+    palette = {
+        "accent": "#264653", "ink": "#1f2933", "muted": "#5b6770", "faint": "#9aa7ad",
+        "rule": "#e3e6e8", "grid": "#eeeeee", "surface": "#fafafa",
+    }
+    series = ["#264653", "#2a9d8f", "#e9a23b", "#e76f51", "#6d597a", "#8d99ae"]
+    semantic = {"reference": "#2a9d8f", "contrast": "#e63946", "good": "#2a9d8f",
+                "bad": "#c8553d", "neutral": "#aab4ba"}
+    sequential = [[0.0, "#f6f8f8"], [0.5, "#8fb3ad"], [1.0, "#264653"]]
+
+    def apply_theme():
+        import plotly.io as pio
+
+        axis = dict(gridcolor=palette["grid"], linecolor=palette["rule"],
+                    zerolinecolor=palette["rule"])
+        pio.templates["brainnn"] = go.layout.Template(layout=dict(
+            font=dict(size=13, color=palette["ink"]),
+            title=dict(font=dict(size=14), x=0, xanchor="left"),
+            paper_bgcolor="white", plot_bgcolor="white", colorway=series,
+            xaxis=axis, yaxis=axis,
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+            margin=dict(l=48, r=16, t=48, b=44),
+            colorscale=dict(sequential=sequential),
+        ))
+        pio.templates.default = "brainnn"
+
+    def layout(**overrides):
+        return dict(template="brainnn", **overrides)
+
+    def section(title, caption=None, step=None):
+        st.header(f"{step}  {title}" if step else title)
+        if caption:
+            st.caption(caption)
+
+    def state_card(title, *lines):
+        st.markdown(f"**{title}**")
+        for line in lines:
+            st.caption(line)
+
+    return types.SimpleNamespace(
+        PALETTE=palette, SERIES=series, SEMANTIC=semantic, SEQUENTIAL=sequential,
+        apply_theme=apply_theme, layout=layout, section=section,
+        state_card=state_card, footnote=st.caption,
+    )
+
+
+# The dashboard may be deployed on its own, without the brainnn package.
+_SRC = os.path.join(_HERE, os.pardir, "src")
+if os.path.isdir(_SRC):
+    sys.path.insert(0, os.path.abspath(_SRC))
+try:
+    from brainnn import ui
+except Exception:  # package or module missing: use the local copy of the theme
+    ui = _fallback_ui()
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  PAGE CONFIG
@@ -20,22 +96,27 @@ from translations import T, t
 
 st.set_page_config(
     page_title="IC-LEM | Beyond the Pill",
-    page_icon="🧠",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded",
 )
+ui.apply_theme()
+
+# Chart colours. Each one stands for the same thing on every chart.
+C_BLA = ui.SERIES[3]
+C_MPFC = ui.SERIES[0]
+C_NAC = ui.SERIES[4]
+C_STIM = ui.SERIES[1]
+C_REF = ui.PALETTE["muted"]
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  LANGUAGE SELECTOR (top of page)
+#  LANGUAGE SELECTOR (sidebar)
 # ══════════════════════════════════════════════════════════════════════════════
 
 LANG_OPTIONS = {"Türkçe": "tr", "English": "en", "Deutsch": "de"}
 
-lang_col1, lang_col2 = st.columns([4, 1])
-with lang_col2:
-    lang_name = st.selectbox(
-        "🌐", list(LANG_OPTIONS.keys()), index=0, label_visibility="collapsed"
-    )
+lang_name = st.sidebar.selectbox(
+    "Dil / Language / Sprache", list(LANG_OPTIONS.keys()), index=0, key="lang"
+)
 L = LANG_OPTIONS[lang_name]
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -339,27 +420,31 @@ def compute_efield(grid_size=100, sigma=0.3):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  TREATMENT MODES — user-facing labels
+#  TREATMENT MODES — user-facing labels live in translations.py
 # ══════════════════════════════════════════════════════════════════════════════
 
-MODES = {
-    "ssri": {
-        "label": {"tr": "💊 SSRI (Prozac / Fluoxetine)", "en": "💊 SSRI (Prozac / Fluoxetine)", "de": "💊 SSRI (Prozac / Fluoxetin)"},
-        "desc": "desc_ssri",
-    },
-    "benzo": {
-        "label": {"tr": "💉 Benzodiazepin (Xanax)", "en": "💉 Benzodiazepine (Xanax)", "de": "💉 Benzodiazepin (Xanax)"},
-        "desc": "desc_benzo",
-    },
-    "ketamine": {
-        "label": {"tr": "⚡ Ketamin (Spravato)", "en": "⚡ Ketamine (Spravato)", "de": "⚡ Ketamin (Spravato)"},
-        "desc": "desc_ketamine",
-    },
-    "iclem": {
-        "label": {"tr": "🎯 Akıllı Beyin İmplantı (IC-LEM)", "en": "🎯 Smart Brain Implant (IC-LEM)", "de": "🎯 Intelligentes Gehirnimplantat (IC-LEM)"},
-        "desc": "desc_iclem",
-    },
-}
+MODE_KEYS = ["ssri", "benzo", "ketamine", "iclem"]
+
+# Hand-set, illustrative values. Not outputs of the simulation.
+ONSET_KEY = {"ssri": "onset_ssri", "benzo": "onset_benzo",
+             "ketamine": "onset_ketamine", "iclem": "onset_iclem"}
+ASSUMED_SELECTIVITY = {"ssri": "~10%", "benzo": "~5%", "ketamine": "~45%", "iclem": "98%"}
+ASSUMED_SCORE = {"ssri": 35, "benzo": 20, "ketamine": 55, "iclem": 95}
+TABLE_PREFIX = {"ssri": "ssri", "benzo": "benzo", "ketamine": "ket", "iclem": "iclem"}
+TABLE_ROWS = ["onset", "spatial", "bla", "blunting", "cognitive", "addiction",
+              "targeting", "dosing", "reversibility", "longterm"]
+TABLE_ROW_LABEL = {"onset": "tbl_onset", "spatial": "tbl_spatial", "bla": "tbl_bla_ctrl",
+                   "blunting": "tbl_blunting", "cognitive": "tbl_cognitive",
+                   "addiction": "tbl_addiction", "targeting": "tbl_targeting",
+                   "dosing": "tbl_dosing", "reversibility": "tbl_reversibility",
+                   "longterm": "tbl_longterm"}
+
+
+def _subsample(n, max_pts):
+    """Indices of at most ``max_pts`` of ``n`` points, for the raster."""
+    if n > max_pts:
+        return np.random.choice(n, max_pts, replace=False)
+    return np.arange(n)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -367,74 +452,39 @@ MODES = {
 # ══════════════════════════════════════════════════════════════════════════════
 
 def main():
-    # ── Header ──
-    st.markdown(f"""
-    <div style="text-align: center; padding: 1.5rem 0 0.5rem 0;">
-        <h1 style="margin-bottom: 0.2rem;">🧠 {t('page_title', L)}</h1>
-        <h4 style="color: #6B7280; margin-top: 0;">{t('page_subtitle', L)}</h4>
-        <p style="color: #9CA3AF; font-size: 0.9rem;">{t('page_desc', L)}</p>
-    </div>
-    """, unsafe_allow_html=True)
+    # ── Header and scope ──
+    st.title(t("page_title", L))
+    st.caption(t("page_subtitle", L))
+    st.markdown(t("scope_note", L))
 
-    st.divider()
+    # ── Condition selector ──
+    st.sidebar.header(t("sidebar_title", L))
+    selected_key = st.sidebar.radio(
+        t("mode_label", L), MODE_KEYS,
+        format_func=lambda k: t(f"label_{k}", L), key="selected_mode",
+    )
+    label = t(f"label_{selected_key}", L)
 
-    # ── Treatment selector — simple buttons ──
-    st.markdown(f"### {t('mode_label', L)}")
-
-    mode_keys = list(MODES.keys())
-    cols = st.columns(4)
-    selected_key = st.session_state.get("selected_mode", None)
-
-    for i, key in enumerate(mode_keys):
-        with cols[i]:
-            label = MODES[key]["label"][L]
-            if st.button(label, use_container_width=True,
-                         type="primary" if selected_key == key else "secondary"):
-                st.session_state["selected_mode"] = key
-                selected_key = key
-
-    if selected_key is None:
-        st.info(t("info_msg", L))
-        return
-
-    # Show description
-    st.caption(t(MODES[selected_key]["desc"], L))
-
-    # ── Run simulation (auto — no button needed) ──
-    with st.spinner(f"🔄 {MODES[selected_key]['label'][L]} {t('running_spinner', L)}"):
+    with st.spinner(t("running_spinner", L)):
         results = run_simulation(selected_key)
+        # The closed-loop run is always needed for the comparison.
+        iclem_results = run_simulation("iclem") if selected_key != "iclem" else results
 
-    # Always run IC-LEM for comparison
-    iclem_results = run_simulation("iclem") if selected_key != "iclem" else results
-
-    st.divider()
+    ui.section(label, t(f"desc_{selected_key}", L))
 
     # ══════════════════════════════════════════════════════════════════════
     #  TOP METRICS
     # ══════════════════════════════════════════════════════════════════════
 
-    onset_map = {"ssri": "onset_ssri", "benzo": "onset_benzo",
-                 "ketamine": "onset_ketamine", "iclem": "onset_iclem"}
-    precision_map = {"ssri": "~10%", "benzo": "~5%", "ketamine": "~45%", "iclem": "98%"}
-
     c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        st.metric(t("metric_bla_reduction", L),
-                  f"{results['bla_reduction']:.1f}%",
-                  delta=f"-{results['bla_reduction']:.0f}%", delta_color="normal")
-    with c2:
-        if selected_key == "iclem":
-            st.metric(t("metric_stim_ratio", L), f"{results['stim_ratio']:.1f}%")
-        else:
-            st.metric(t("metric_nac_blunting", L),
-                      f"{results['nac_reduction']:.1f}%",
-                      delta=f"-{results['nac_reduction']:.0f}%", delta_color="inverse")
-    with c3:
-        st.metric(t("metric_onset", L), t(onset_map[selected_key], L))
-    with c4:
-        st.metric(t("metric_precision", L), precision_map[selected_key])
-
-    st.divider()
+    c1.metric(t("metric_bla_reduction", L), f"{results['bla_reduction']:.1f}%")
+    if selected_key == "iclem":
+        c2.metric(t("metric_stim_ratio", L), f"{results['stim_ratio']:.1f}%")
+    else:
+        c2.metric(t("metric_nac_blunting", L), f"{results['nac_reduction']:.1f}%")
+    c3.metric(t("metric_onset", L), t(ONSET_KEY[selected_key], L))
+    c4.metric(t("metric_precision", L), ASSUMED_SELECTIVITY[selected_key])
+    st.caption(t("metric_note", L))
 
     # ══════════════════════════════════════════════════════════════════════
     #  TABS
@@ -452,6 +502,9 @@ def main():
     # ── TAB: Neural Activity ──
     with tabs[tab_idx]:
         tab_idx += 1
+        st.subheader(t("neural_title", L))
+        st.caption(t("neural_caption", L))
+
         time_arr = results["time"]
         bla_r = results["bla_rates"]
 
@@ -465,48 +518,40 @@ def main():
             vertical_spacing=0.10,
             row_heights=[0.35, 0.35, 0.30]
         )
+        # Left-align the panel titles, like every other heading on the page.
+        fig.update_annotations(x=0, xanchor="left", font_size=13)
 
         # Raster — BLA
         if len(results["bla_spike_t"]) > 0:
-            max_pts = 12000
-            n_sp = len(results["bla_spike_t"])
-            if n_sp > max_pts:
-                idx = np.random.choice(n_sp, max_pts, replace=False)
-            else:
-                idx = np.arange(n_sp)
+            idx = _subsample(len(results["bla_spike_t"]), 12000)
             fig.add_trace(go.Scattergl(
                 x=results["bla_spike_t"][idx], y=results["bla_spike_i"][idx],
-                mode='markers', marker=dict(size=1.5, color='crimson', opacity=0.5),
+                mode='markers', marker=dict(size=1.5, color=C_BLA, opacity=0.5),
                 name=t("legend_bla_spikes", L), showlegend=True
             ), row=1, col=1)
 
         # Raster — mPFC
         if len(results["mpfc_spike_t"]) > 0:
-            max_pts = 6000
-            n_sp = len(results["mpfc_spike_t"])
-            if n_sp > max_pts:
-                idx = np.random.choice(n_sp, max_pts, replace=False)
-            else:
-                idx = np.arange(n_sp)
+            idx = _subsample(len(results["mpfc_spike_t"]), 6000)
             fig.add_trace(go.Scattergl(
                 x=results["mpfc_spike_t"][idx], y=results["mpfc_spike_i"][idx] + 100,
-                mode='markers', marker=dict(size=1.5, color='dodgerblue', opacity=0.5),
+                mode='markers', marker=dict(size=1.5, color=C_MPFC, opacity=0.5),
                 name=t("legend_mpfc_spikes", L), showlegend=True
             ), row=1, col=1)
 
         if selected_key == "iclem":
-            fig.add_vline(x=500, line_dash="dash", line_color="green",
-                         annotation_text=t("legend_cl_on", L), row=1, col=1)
+            fig.add_vline(x=500, line_dash="dash", line_color=C_REF, line_width=1,
+                          annotation_text=t("legend_cl_on", L), row=1, col=1)
 
         # BLA firing rate
         fig.add_trace(go.Scatter(
             x=time_arr, y=bla_r, mode='lines',
-            line=dict(color='crimson', width=2),
+            line=dict(color=C_BLA, width=2),
             name=t("legend_bla_rate", L)
         ), row=2, col=1)
-        fig.add_hline(y=THRESHOLD_HZ, line_dash="dash", line_color="orange",
-                     annotation_text=f"{t('legend_threshold', L)}: {THRESHOLD_HZ:.0f} Hz",
-                     row=2, col=1)
+        fig.add_hline(y=THRESHOLD_HZ, line_dash="dash", line_color=C_REF, line_width=1,
+                      annotation_text=f"{t('legend_threshold', L)}: {THRESHOLD_HZ:.0f} Hz",
+                      row=2, col=1)
 
         if selected_key == "iclem":
             stim = results["stim_log"]
@@ -514,7 +559,7 @@ def main():
             if stim_mask.any():
                 fig.add_trace(go.Scatter(
                     x=time_arr[stim_mask], y=bla_r[stim_mask],
-                    mode='markers', marker=dict(size=3, color='green', opacity=0.3),
+                    mode='markers', marker=dict(size=3, color=C_STIM, opacity=0.3),
                     name=t("legend_stim_active", L)
                 ), row=2, col=1)
 
@@ -522,23 +567,21 @@ def main():
         if selected_key == "iclem":
             fig.add_trace(go.Scatter(
                 x=time_arr, y=results["stim_log"],
-                mode='lines', fill='tozeroy',
-                line=dict(color='#10B981', width=1),
-                fillcolor='rgba(16, 185, 129, 0.3)',
+                mode='lines', line=dict(color=C_STIM, width=1),
                 name=t("legend_stim_onoff", L)
             ), row=3, col=1)
         else:
             fig.add_trace(go.Scatter(
                 x=time_arr, y=results["nac_rates"],
-                mode='lines', line=dict(color='#A78BFA', width=2),
+                mode='lines', line=dict(color=C_NAC, width=2),
                 name=t("legend_nac_rate", L)
             ), row=3, col=1)
 
-        fig.update_layout(
-            height=750, template="plotly_white",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02),
-            margin=dict(t=80, b=40)
-        )
+        fig.update_layout(**ui.layout(
+            height=750,
+            legend=dict(orientation="h", yanchor="bottom", y=1.05, x=0),
+            margin=dict(t=90, b=40),
+        ))
         fig.update_xaxes(title_text=t("axis_time", L), row=3, col=1)
         fig.update_yaxes(title_text=t("axis_neuron", L), row=1, col=1)
         fig.update_yaxes(title_text=t("axis_hz", L), row=2, col=1)
@@ -553,163 +596,138 @@ def main():
     if selected_key == "iclem":
         with tabs[tab_idx]:
             tab_idx += 1
-            st.markdown(f"### {t('efield_title', L)}")
+            st.subheader(t("efield_title", L))
+            st.caption(t("efield_caption", L))
 
             X, Y, V_mono, V_ph, epos = compute_efield()
+            grid = np.linspace(-5, 5, 100)
+            target_marker = dict(symbol='x', size=11, color=ui.SERIES[3],
+                                 line=dict(width=1, color="white"))
             ce1, ce2 = st.columns(2)
 
             with ce1:
                 fig_m = go.Figure(data=go.Heatmap(
-                    z=V_mono, x=np.linspace(-5,5,100), y=np.linspace(-5,5,100),
-                    colorscale='Hot', colorbar=dict(title="mV"),
+                    z=V_mono, x=grid, y=grid,
+                    colorscale=ui.SEQUENTIAL,
+                    colorbar=dict(title=t("efield_colorbar", L)),
                     zmin=0, zmax=np.percentile(V_mono, 98)
                 ))
-                fig_m.add_trace(go.Scatter(x=[0], y=[0], mode='markers',
-                    marker=dict(symbol='cross', size=15, color='white', line=dict(width=2)),
+                fig_m.add_trace(go.Scatter(
+                    x=[0], y=[0], mode='markers', marker=target_marker,
                     name=t("efield_legend_target", L)))
-                fig_m.update_layout(
-                    title=f"{t('efield_mono_title', L)}<br><sub>{t('efield_mono_sub', L)}</sub>",
+                fig_m.update_layout(**ui.layout(
+                    title=t("efield_mono_title", L),
                     xaxis_title="x (mm)", yaxis_title="y (mm)",
-                    width=500, height=500, yaxis=dict(scaleanchor="x"))
+                    height=480, yaxis=dict(scaleanchor="x"), showlegend=True))
                 st.plotly_chart(fig_m, use_container_width=True)
 
             with ce2:
+                # The array potential is negative everywhere on this grid, so
+                # the colour range is taken from the data itself.
                 fig_p = go.Figure(data=go.Heatmap(
-                    z=V_ph, x=np.linspace(-5,5,100), y=np.linspace(-5,5,100),
-                    colorscale='Hot', colorbar=dict(title="mV"),
-                    zmin=0, zmax=np.percentile(V_ph, 98)
+                    z=V_ph, x=grid, y=grid,
+                    colorscale=ui.SEQUENTIAL,
+                    colorbar=dict(title=t("efield_colorbar", L)),
+                    zmin=np.percentile(V_ph, 2), zmax=np.percentile(V_ph, 98)
                 ))
                 fig_p.add_trace(go.Scatter(
                     x=[p[0] for p in epos], y=[p[1] for p in epos], mode='markers',
-                    marker=dict(symbol='triangle-up', size=12, color='cyan',
-                               line=dict(width=1, color='white')),
+                    marker=dict(symbol='triangle-up', size=11, color=ui.SERIES[2],
+                                line=dict(width=1, color="white")),
                     name=t("efield_legend_electrodes", L)))
-                fig_p.add_trace(go.Scatter(x=[0], y=[0], mode='markers',
-                    marker=dict(symbol='star', size=18, color='red'),
+                fig_p.add_trace(go.Scatter(
+                    x=[0], y=[0], mode='markers', marker=target_marker,
                     name=t("efield_legend_target", L)))
-                fig_p.update_layout(
-                    title=f"{t('efield_phased_title', L)}<br><sub>{t('efield_phased_sub', L)}</sub>",
+                fig_p.update_layout(**ui.layout(
+                    title=t("efield_phased_title", L),
                     xaxis_title="x (mm)", yaxis_title="y (mm)",
-                    width=500, height=500, yaxis=dict(scaleanchor="x"))
+                    height=480, yaxis=dict(scaleanchor="x"), showlegend=True))
                 st.plotly_chart(fig_p, use_container_width=True)
 
             # Profile comparison
-            st.markdown(f"### {t('efield_profile_title', L)}")
+            st.subheader(t("efield_profile_title", L))
+            st.caption(t("efield_profile_caption", L))
             mid = 50
-            x_ax = np.linspace(-5, 5, 100)
             fig_pr = go.Figure()
-            fig_pr.add_trace(go.Scatter(x=x_ax, y=V_mono[mid,:]/np.max(V_mono[mid,:]),
-                mode='lines', line=dict(color='red', width=3), name=t("efield_legend_mono", L)))
-            fig_pr.add_trace(go.Scatter(x=x_ax, y=V_ph[mid,:]/np.max(V_ph[mid,:]),
-                mode='lines', line=dict(color='blue', width=3), name=t("efield_legend_phased", L)))
-            fig_pr.add_vline(x=0, line_dash="dash", line_color="gray",
-                            annotation_text=t("efield_legend_target_line", L))
-            fig_pr.update_layout(xaxis_title="x (mm)", yaxis_title=t("efield_axis_norm", L),
-                                height=400, template="plotly_white")
+            fig_pr.add_trace(go.Scatter(
+                x=grid, y=V_mono[mid, :] / np.max(V_mono[mid, :]),
+                mode='lines', line=dict(color=ui.SERIES[0], width=2),
+                name=t("efield_legend_mono", L)))
+            fig_pr.add_trace(go.Scatter(
+                x=grid, y=V_ph[mid, :] / np.max(V_ph[mid, :]),
+                mode='lines', line=dict(color=ui.SERIES[2], width=2),
+                name=t("efield_legend_phased", L)))
+            fig_pr.add_vline(x=0, line_dash="dash", line_color=C_REF, line_width=1,
+                             annotation_text=t("efield_legend_target_line", L))
+            fig_pr.update_layout(**ui.layout(
+                xaxis_title="x (mm)", yaxis_title=t("efield_axis_norm", L), height=380))
             st.plotly_chart(fig_pr, use_container_width=True)
 
     # ── TAB: Comparison Table ──
     with tabs[tab_idx]:
         tab_idx += 1
-        st.markdown(f"### {t('comp_title', L)}")
-        st.markdown(f"*{t('comp_subtitle', L)}*")
+        st.subheader(t("comp_title", L))
+        st.caption(t("comp_subtitle", L))
 
-        # Build table with translated values
-        tbl = {
-            t("tbl_param", L): [
-                t("tbl_onset", L), t("tbl_spatial", L), t("tbl_bla_ctrl", L),
-                t("tbl_blunting", L), t("tbl_cognitive", L), t("tbl_addiction", L),
-                t("tbl_targeting", L), t("tbl_dosing", L),
-                t("tbl_reversibility", L), t("tbl_longterm", L),
-            ],
-            "💊 SSRI": [
-                t("ssri_onset", L), t("ssri_spatial", L), t("ssri_bla", L),
-                t("ssri_blunting", L), t("ssri_cognitive", L), t("ssri_addiction", L),
-                t("ssri_targeting", L), t("ssri_dosing", L),
-                t("ssri_reversibility", L), t("ssri_longterm", L),
-            ],
-            "💉 Benzodiazepin": [
-                t("benzo_onset", L), t("benzo_spatial", L), t("benzo_bla", L),
-                t("benzo_blunting", L), t("benzo_cognitive", L), t("benzo_addiction", L),
-                t("benzo_targeting", L), t("benzo_dosing", L),
-                t("benzo_reversibility", L), t("benzo_longterm", L),
-            ],
-            "⚡ Ketamin": [
-                t("ket_onset", L), t("ket_spatial", L), t("ket_bla", L),
-                t("ket_blunting", L), t("ket_cognitive", L), t("ket_addiction", L),
-                t("ket_targeting", L), t("ket_dosing", L),
-                t("ket_reversibility", L), t("ket_longterm", L),
-            ],
-            "🎯 IC-LEM": [
-                t("iclem_onset", L), t("iclem_spatial", L),
-                f"{t('ket_bla', L).split('(')[0]}({results['bla_reduction']:.0f}%)" if selected_key != "iclem"
-                    else f"{results['bla_reduction']:.0f}%",
-                t("iclem_blunting", L), t("iclem_cognitive", L), t("iclem_addiction", L),
-                t("iclem_targeting", L), t("iclem_dosing", L),
-                t("iclem_reversibility", L), t("iclem_longterm", L),
-            ],
-        }
+        tbl = {t("tbl_param", L): [t(TABLE_ROW_LABEL[r], L) for r in TABLE_ROWS]}
+        for key in MODE_KEYS:
+            column = []
+            for row in TABLE_ROWS:
+                if key == "iclem" and row == "bla":
+                    # The only simulated cell: BLA reduction of the closed-loop run.
+                    column.append(f"{iclem_results['bla_reduction']:.0f}% "
+                                  f"({t('tbl_this_run', L)})")
+                else:
+                    column.append(t(f"{TABLE_PREFIX[key]}_{row}", L))
+            tbl[t(f"short_{key}", L)] = column
 
         st.dataframe(tbl, use_container_width=True, hide_index=True)
 
-        # Score bars
-        st.divider()
-        st.markdown(f"### {t('comp_numerical', L)}")
-        score_cols = st.columns(4)
-        names = ["SSRI", "Benzodiazepin", "Ketamin", "IC-LEM"]
-        scores = [35, 20, 55, 95]
-        for col, name, score in zip(score_cols, names, scores):
-            with col:
-                st.markdown(f"**{name}**")
-                st.progress(score / 100)
-                st.caption(f"{t('comp_score', L)}: {score}/100")
+        # Hand-set scores
+        st.subheader(t("comp_numerical", L))
+        st.caption(t("comp_numerical_caption", L))
+        order = MODE_KEYS[::-1]  # first condition at the top of the chart
+        fig_s = go.Figure(go.Bar(
+            x=[ASSUMED_SCORE[k] for k in order],
+            y=[t(f"short_{k}", L) for k in order],
+            orientation="h",
+            marker_color=[ui.PALETTE["accent"] if k == selected_key
+                          else ui.SEMANTIC["neutral"] for k in order],
+            text=[str(ASSUMED_SCORE[k]) for k in order],
+            textposition="outside", cliponaxis=False,
+        ))
+        fig_s.update_layout(**ui.layout(
+            height=230, showlegend=False, bargap=0.45,
+            xaxis=dict(range=[0, 100], title=t("comp_score", L)),
+            margin=dict(t=10, b=44),
+        ))
+        st.plotly_chart(fig_s, use_container_width=True)
 
-    # ── TAB: Analysis Report ──
+    # ── TAB: Model notes ──
     with tabs[tab_idx]:
-        st.markdown(f"### {t('analysis_title', L)}")
+        st.subheader(t("analysis_title", L))
+        st.markdown(t(f"analysis_{selected_key}", L))
 
-        # Analysis text
-        analysis_map = {"ssri": "analysis_ssri", "benzo": "analysis_benzo",
-                        "ketamine": "analysis_ketamine", "iclem": "analysis_iclem"}
-        st.markdown(t(analysis_map[selected_key], L))
-
-        # Stats line
-        st.markdown("---")
-        st.markdown(
-            f"**{t('metric_bla_reduction', L)}:** {results['bla_reduction']:.1f}%  |  "
-            f"**{t('metric_onset', L)}:** {t(onset_map[selected_key], L)}  |  "
-            f"**{t('metric_precision', L)}:** {precision_map[selected_key]}"
-        )
-
-        # IC-LEM recommendation (for drug modes)
+        # Closed-loop condition, for the drug modes
         if selected_key != "iclem":
-            st.divider()
-            st.markdown(f"**[{t('analysis_iclem_rec', L)}]**")
+            st.subheader(t("analysis_iclem_rec", L))
             st.markdown(t("iclem_recommendation", L))
-            st.markdown(
-                f"*{t('metric_nac_blunting', L)}: "
-                f"{MODES[selected_key]['label'][L]} → {results['nac_reduction']:.1f}% | "
-                f"IC-LEM → ~0%*"
-            )
+            n1, n2 = st.columns(2)
+            n1.metric(f"{t('metric_nac_blunting', L)}: {t(f'short_{selected_key}', L)}",
+                      f"{results['nac_reduction']:.1f}%")
+            n2.metric(f"{t('metric_nac_blunting', L)}: {t('short_iclem', L)}",
+                      f"{iclem_results['nac_reduction']:.1f}%")
 
-        # Drug mechanism details
-        st.divider()
-        st.markdown(f"### {t('analysis_drug_detail_title', L)}")
-
-        detail_map = {"ssri": "detail_ssri", "benzo": "detail_benzo",
-                      "ketamine": "detail_ketamine", "iclem": "detail_iclem"}
-        details = t(detail_map[selected_key], L)
+        # Mechanism details
+        st.subheader(t("analysis_drug_detail_title", L))
+        details = t(f"detail_{selected_key}", L)
         if isinstance(details, dict):
             for key, val in details.items():
                 st.markdown(f"**{key}:** {val}")
 
     # ── Footer ──
     st.divider()
-    st.markdown(f"""
-    <div style="text-align: center; color: #9CA3AF; font-size: 0.8rem; padding: 1rem 0;">
-        {t('footer', L)}
-    </div>
-    """, unsafe_allow_html=True)
+    ui.footnote(t("footer", L))
 
 
 if __name__ == "__main__":

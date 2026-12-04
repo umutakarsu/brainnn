@@ -7,7 +7,11 @@ GBM'in ağaç ağaç nasıl öğrendiğini gözünle görürsün:
 - İlk karar ağaçları nasıl görünüyor
 """
 
+import os
+import sys
 import time
+import types
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -18,10 +22,92 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.tree import plot_tree
 
-st.set_page_config(page_title="GBM canlı eğitim — Alzheimer", layout="wide")
 
-st.title("Gradient Boosting — Ağaç Ağaç Öğrenmeyi İzle")
-st.caption("Her ağaç eklendikçe model nasıl gelişiyor? Nature Comm 2025 sentetik taklidi.")
+def _fallback_ui():
+    """Minimal stand-in for ``brainnn.ui`` when the package is not available."""
+    palette = {
+        "accent": "#264653", "ink": "#1f2933", "muted": "#5b6770", "faint": "#9aa7ad",
+        "rule": "#e3e6e8", "grid": "#eeeeee", "surface": "#fafafa",
+    }
+    series = ["#264653", "#2a9d8f", "#e9a23b", "#e76f51", "#6d597a", "#8d99ae"]
+    semantic = {"reference": "#2a9d8f", "contrast": "#e63946", "good": "#2a9d8f",
+                "bad": "#c8553d", "neutral": "#aab4ba"}
+
+    def section(title, caption=None, step=None):
+        st.header(f"{step}  {title}" if step else title)
+        if caption:
+            st.caption(caption)
+
+    return types.SimpleNamespace(
+        PALETTE=palette, SERIES=series, SEMANTIC=semantic,
+        apply_theme=lambda: None, section=section, footnote=st.caption,
+    )
+
+
+# The demo lives in examples/; the shared theme is in the repo's src/.
+_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "src")
+if os.path.isdir(_SRC):
+    sys.path.insert(0, os.path.abspath(_SRC))
+try:
+    from brainnn import ui
+except Exception:  # package or module missing: use the local copy of the palette
+    ui = _fallback_ui()
+
+st.set_page_config(page_title="GBM canlı eğitim: Alzheimer", layout="wide")
+ui.apply_theme()
+
+# Matplotlib counterpart of the shared Plotly template: white background,
+# light grid, no top/right spines, the same series colours.
+plt.rcParams.update({
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "axes.edgecolor": ui.PALETTE["rule"],
+    "axes.labelcolor": ui.PALETTE["ink"],
+    "axes.titlecolor": ui.PALETTE["ink"],
+    "axes.titlesize": 11,
+    "axes.titleweight": "medium",
+    "axes.titlelocation": "left",
+    "axes.labelsize": 10,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "axes.axisbelow": True,
+    "axes.prop_cycle": plt.cycler(color=ui.SERIES),
+    "grid.color": ui.PALETTE["grid"],
+    "grid.linewidth": 0.8,
+    "xtick.color": ui.PALETTE["muted"],
+    "ytick.color": ui.PALETTE["muted"],
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+    "text.color": ui.PALETTE["ink"],
+    "legend.frameon": False,
+    "legend.fontsize": 9,
+    "lines.linewidth": 1.8,
+})
+
+# Each colour stands for the same thing on every chart.
+C_TRAIN = ui.SERIES[5]
+C_TEST = ui.SERIES[0]
+C_HEALTHY = ui.SEMANTIC["reference"]
+C_PATIENT = ui.SEMANTIC["contrast"]
+C_LINEAR = ui.SERIES[0]
+C_INTERACT = ui.SERIES[2]
+C_NOISE = ui.SEMANTIC["neutral"]
+C_REF = ui.PALETTE["muted"]
+
+st.title("Gradient boosting: ağaç ağaç öğrenme")
+st.caption(
+    "Her ağaç eklendikçe modelin test başarımı, tahmin dağılımı ve SNP önem skorları "
+    "nasıl değişiyor."
+)
+st.markdown(
+    "**Bu sayfa ne gösteriyor.** Veri sentetiktir: SNP'ler ve hastalık etiketi bu sayfada "
+    "rastgele üretilir, gerçek hasta verisi kullanılmaz. Hangi SNP'lerin sinyal taşıdığı "
+    "önceden bilinir, çünkü sinyal veriye elle gömülmüştür. Kurgu, 2025'te Nature "
+    "Communications'ta yayımlanan bir çalışmadaki yaklaşımı küçük ölçekte taklit eder; "
+    "buradaki AUC değerleri o çalışmanın sonuçları değildir ve Alzheimer riski hakkında "
+    "bir şey söylemez."
+)
 
 with st.sidebar:
     st.header("Sentetik evren")
@@ -41,7 +127,7 @@ with st.sidebar:
 
     st.header("Animasyon")
     delay = st.slider("Her kare arası bekleme (sn)", 0.0, 0.3, 0.05)
-    train_btn = st.button("▶️  Eğitimi başlat", type="primary", use_container_width=True)
+    train_btn = st.button("Eğitimi başlat", type="primary", use_container_width=True)
 
 # --- veri üretimi ---
 rng = np.random.default_rng(42)
@@ -71,17 +157,22 @@ X_tr, X_te, y_tr, y_te = train_test_split(
 prs = LogisticRegression(max_iter=500).fit(X_tr, y_tr)
 prs_auc = roc_auc_score(y_te, prs.predict_proba(X_te)[:, 1])
 
+ui.section(
+    "Veri ve temel model",
+    "PRS burada tüm SNP'ler üzerinde lojistik regresyondur; GBM bu değerle karşılaştırılır.",
+)
 c1, c2, c3 = st.columns(3)
 c1.metric("Hasta oranı", f"{y.mean():.1%}")
-c2.metric("PRS (klasik) AUC", f"{prs_auc:.3f}")
+c2.metric("PRS (klasik) test AUC", f"{prs_auc:.3f}")
 c3.metric("Veri", f"{n_people} kişi × {n_snps} SNP")
 
-st.divider()
-
 # --- canlı eğitim ---
+ui.section("Eğitim")
 if not train_btn:
-    st.info("⬅️  Soldan **Eğitimi başlat**'a bas. GBM'in her ağaç eklendikçe "
-            "nasıl öğrendiğini gerçek zamanlı izleyeceksin.")
+    st.caption(
+        "Başlamak için kenar çubuğundaki **Eğitimi başlat** düğmesine basın. Model bir "
+        "kez eğitilir, ardından ağaçlar tek tek eklenerek her adımdaki durum gösterilir."
+    )
     st.stop()
 
 gbm = GradientBoostingClassifier(
@@ -101,6 +192,9 @@ aucs_te = [roc_auc_score(y_te, p[:, 1]) for p in stages_te]
 aucs_tr = [roc_auc_score(y_tr, p[:, 1]) for p in stages_tr]
 
 # --- canlı görselleştirme ---
+progress = st.progress(0, text="Ağaç 0 / " + str(n_trees))
+status = st.empty()
+
 top_row = st.columns([1, 1, 1])
 auc_placeholder = top_row[0].empty()
 dist_placeholder = top_row[1].empty()
@@ -109,45 +203,48 @@ roc_placeholder = top_row[2].empty()
 tree_placeholder = st.empty()
 importance_placeholder = st.empty()
 
-progress = st.progress(0, text="Ağaç 0 / " + str(n_trees))
-status = st.empty()
+interaction_snps = {s for p in interaction_pairs for s in p}
 
 for i in range(n_trees):
     # 1) AUC grafiği — şimdiye kadar
     fig, ax = plt.subplots(figsize=(5, 3.5))
-    ax.plot(range(1, i + 2), aucs_tr[:i + 1], label="Train", color="#4c78a8")
-    ax.plot(range(1, i + 2), aucs_te[:i + 1], label="Test", color="#e45756", linewidth=2)
-    ax.axhline(prs_auc, linestyle="--", color="gray", label=f"PRS {prs_auc:.3f}")
+    ax.plot(range(1, i + 2), aucs_tr[:i + 1], label="Eğitim", color=C_TRAIN)
+    ax.plot(range(1, i + 2), aucs_te[:i + 1], label="Test", color=C_TEST, linewidth=2)
+    ax.axhline(prs_auc, linestyle="--", linewidth=1, color=C_REF,
+               label=f"PRS {prs_auc:.3f}")
     ax.set_xlim(0, n_trees)
     ax.set_ylim(0.4, 1.0)
     ax.set_xlabel("Ağaç sayısı")
     ax.set_ylabel("AUC")
-    ax.set_title(f"Ağaç #{i+1} → AUC={aucs_te[i]:.3f}")
+    ax.set_title(f"Ağaç {i+1}: test AUC {aucs_te[i]:.3f}")
     ax.legend(loc="lower right")
     auc_placeholder.pyplot(fig, clear_figure=True)
+    plt.close(fig)
 
     # 2) Tahmin dağılımı
     fig, ax = plt.subplots(figsize=(5, 3.5))
     preds = stages_te[i][:, 1]
-    ax.hist(preds[y_te == 0], bins=30, alpha=0.6, label="Sağlıklı", color="#4c78a8")
-    ax.hist(preds[y_te == 1], bins=30, alpha=0.6, label="Hasta", color="#e45756")
+    ax.hist(preds[y_te == 0], bins=30, alpha=0.6, label="Sağlıklı", color=C_HEALTHY)
+    ax.hist(preds[y_te == 1], bins=30, alpha=0.6, label="Hasta", color=C_PATIENT)
     ax.set_xlabel("Tahmin olasılığı")
     ax.set_ylabel("Kişi")
-    ax.set_title("Tahmin dağılımı (iki tepe ayrışıyor mu?)")
+    ax.set_title("Test kümesinde tahmin dağılımı")
     ax.legend()
     dist_placeholder.pyplot(fig, clear_figure=True)
+    plt.close(fig)
 
     # 3) ROC (canlı)
     fig, ax = plt.subplots(figsize=(5, 3.5))
     fpr, tpr, _ = roc_curve(y_te, preds)
-    ax.plot(fpr, tpr, linewidth=2, color="#e45756",
-            label=f"GBM @ {i+1} ağaç = {aucs_te[i]:.3f}")
-    ax.plot([0, 1], [0, 1], "k--", alpha=0.3)
-    ax.set_xlabel("FPR")
-    ax.set_ylabel("TPR")
-    ax.set_title("ROC eğrisi")
-    ax.legend()
+    ax.plot(fpr, tpr, linewidth=2, color=C_TEST,
+            label=f"GBM, {i+1} ağaç: {aucs_te[i]:.3f}")
+    ax.plot([0, 1], [0, 1], linestyle="--", linewidth=1, color=C_REF)
+    ax.set_xlabel("Yanlış pozitif oranı")
+    ax.set_ylabel("Doğru pozitif oranı")
+    ax.set_title("ROC eğrisi (test)")
+    ax.legend(loc="lower right")
     roc_placeholder.pyplot(fig, clear_figure=True)
+    plt.close(fig)
 
     # Her 10 ağaçta bir en son eklenen ağacı göster
     if i < 5 or i % 10 == 0 or i == n_trees - 1:
@@ -156,10 +253,12 @@ for i in range(n_trees):
         plot_tree(
             tree, ax=ax, max_depth=max_depth,
             feature_names=[f"SNP{j}" for j in range(n_snps)],
-            filled=True, impurity=False, rounded=True, fontsize=8,
+            filled=False, impurity=False, rounded=False, fontsize=8,
         )
-        ax.set_title(f"Ağaç #{i+1} — önceki ağaçların hatalarını bu düzeltiyor")
+        ax.grid(False)
+        ax.set_title(f"Ağaç {i+1}: önceki ağaçlardan kalan hataya uydurulur")
         tree_placeholder.pyplot(fig, clear_figure=True)
+        plt.close(fig)
 
     # Her 5 ağaçta bir önem grafiği
     if i % 5 == 0 or i == n_trees - 1:
@@ -170,45 +269,56 @@ for i in range(n_trees):
         imp /= (i + 1)
 
         fig, ax = plt.subplots(figsize=(14, 2.8))
-        ax.bar(range(n_snps), imp, color="#cccccc", width=1.0)
-        interaction_snps = {s for p in interaction_pairs for s in p}
+        ax.bar(range(n_snps), imp, color=C_NOISE, width=1.0, label="Gürültü")
         for k, snp in enumerate(linear_snps):
-            ax.bar(snp, imp[snp], color="#d62728", width=3,
+            ax.bar(snp, imp[snp], color=C_LINEAR, width=3,
                    label="Lineer (gömülü)" if k == 0 else "")
         for k, snp in enumerate(interaction_snps):
-            ax.bar(snp, imp[snp], color="#2ca02c", width=3,
+            ax.bar(snp, imp[snp], color=C_INTERACT, width=3,
                    label="Etkileşim (gömülü)" if k == 0 else "")
-        ax.set_title(f"SNP önem skoru — {i+1} ağaç eklendikten sonra")
+        ax.grid(axis="x", visible=False)
+        ax.set_title(f"SNP önem skoru, {i+1} ağaçtan sonra")
         ax.set_xlabel("SNP indeksi")
+        ax.set_ylabel("Önem")
         ax.legend()
         importance_placeholder.pyplot(fig, clear_figure=True)
+        plt.close(fig)
 
     progress.progress((i + 1) / n_trees, text=f"Ağaç {i+1} / {n_trees}")
-    status.markdown(
-        f"**Test AUC:** {aucs_te[i]:.3f}  |  "
-        f"**Train AUC:** {aucs_tr[i]:.3f}  |  "
-        f"**PRS (klasik):** {prs_auc:.3f}  |  "
-        f"**Avantaj:** {aucs_te[i] - prs_auc:+.3f}"
+    status.caption(
+        f"Test AUC {aucs_te[i]:.3f}, eğitim AUC {aucs_tr[i]:.3f}, "
+        f"PRS (klasik) {prs_auc:.3f}, fark {aucs_te[i] - prs_auc:+.3f}"
     )
 
     if delay > 0:
         time.sleep(delay)
 
-st.success(f"✅ Bitti — {n_trees} ağaç. Final test AUC = {aucs_te[-1]:.3f} "
-           f"(PRS: {prs_auc:.3f}, fark {aucs_te[-1] - prs_auc:+.3f})")
+ui.section(
+    "Sonuç",
+    f"{n_trees} ağaç eklendi. Fark, GBM test AUC değerinden PRS test AUC değerinin "
+    "çıkarılmasıyla bulunur; tek bir sentetik veri kümesi ve tek bir bölme içindir.",
+)
+r1, r2, r3 = st.columns(3)
+r1.metric("GBM test AUC", f"{aucs_te[-1]:.3f}")
+r2.metric("PRS (klasik) test AUC", f"{prs_auc:.3f}")
+r3.metric("Fark", f"{aucs_te[-1] - prs_auc:+.3f}")
 
 # Final tablo
+st.subheader("En önemli 15 SNP")
+st.caption(
+    "Tür sütunu, SNP'nin veriye gömülen sinyalin parçası olup olmadığını gösterir. "
+    "Gürültü olarak işaretlenenler sinyal taşımaz."
+)
 imp = gbm.feature_importances_
 top_idx = np.argsort(imp)[::-1][:15]
-interaction_snps = {s for p in interaction_pairs for s in p}
 rows = []
 for rank, idx in enumerate(top_idx, 1):
     if idx in linear_snps:
-        tag = "✅ Lineer (gömülü)"
+        tag = "Lineer (gömülü)"
     elif idx in interaction_snps:
-        tag = "✅ Etkileşim (gömülü)"
+        tag = "Etkileşim (gömülü)"
     else:
-        tag = "❓ Gürültü"
+        tag = "Gürültü"
     rows.append({
         "Sıra": rank, "SNP": int(idx),
         "Önem": round(float(imp[idx]), 4), "Tür": tag
