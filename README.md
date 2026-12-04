@@ -15,7 +15,7 @@
 
 - **Cross-subject decoding works, modestly.** The transformer reaches 40.0% on unseen subjects; a standard EEGNet baseline with Euclidean alignment reaches 51.3% under a stricter protocol, and is the number to beat.
 - **Neuromodulator conditioning does not help yet.** The first shuffle-control ablation is a clean null: true, shuffled and constant states all give 39.7%. The state was estimated from the same EEG epoch with hand-built proxies, so this tests the current implementation, not the idea. A fair test needs an independent state signal.
-- **The attention model reproduces published behavioural signatures in part.** ADHD phenotypes give the reaction-time ordering τ > σ > μ, with τ overproduced. Sleep deprivation gives the published sensitivity ordering of PVT metrics, with effect sizes about twice too large and no effect of partial sleep restriction.
+- **The attention model reproduces published behavioural signatures in part.** ADHD phenotypes give the reaction-time ordering τ > σ > μ with τ overproduced, and the first comparison with adult participant data (UCLA CNP) shows no ADHD-control difference to explain. Sleep deprivation gives the published sensitivity ordering of PVT metrics, with effect sizes about twice too large and no effect of partial sleep restriction.
 
 ---
 
@@ -195,6 +195,22 @@ The attention module began as a single-parameter-set "ADHD simulation" — which
 
 Reproduce: `python scripts/validate_adhd.py` writes `checkpoints/adhd_validation.json` and the figure above.
 
+**Checked against participant data (adults).** [`scripts/fit_adhd_cnp.py`](scripts/fit_adhd_cnp.py) fits the diffusion rule to go-trial reaction times from the UCLA CNP stop-signal task ([OpenNeuro ds000030](https://openneuro.org/datasets/ds000030); 40 adults with ADHD and 124 controls after exclusions, about 94 trials each, groups matched on age and sex).
+
+| Measure | ADHD (n = 40) | Control (n = 124) | Hedges g [95% CI] |
+|---|---:|---:|---:|
+| μ (ms) | 427 | 407 | +0.18 [−0.18, +0.55] |
+| σ (ms) | 61 | 60 | +0.05 [−0.27, +0.40] |
+| τ (ms) | 84 | 82 | +0.03 [−0.31, +0.39] |
+| Mean RT (ms) | 511 | 489 | +0.20 [−0.16, +0.58] |
+| Stop-signal RT (ms) | 202 | 193 | +0.13 [−0.26, +0.54] |
+
+In this sample the groups do not differ detectably: the τ ratio is 1.02 (95% CI 0.81 to 1.28), no fitted parameter (drift, boundary, non-decision time) separates them, and adding a lapse mixture does not improve held-out likelihood, in a test that a synthetic cohort with real lapses does pass. So these data support neither the drift account nor the lapse account, and the hand-set phenotypes' d(τ) of about 2.5 is not grounded in them. The upper bound on g(τ) here, 0.39, lies below the lower bound of the meta-analytic interval for children (0.64).
+
+Scope: these are adults in a scanner on a short choice task, not children on a continuous-performance test, where the published effect is established; 40 participants cannot exclude effects below about g = 0.4; medication status was not examined. Individual fits are loose at 94 trials (parameter-recovery correlations 0.74 to 0.88, and per-person lapse parameters are not recoverable), so the three diffusion parameters describe the shape of a distribution rather than separate mechanisms. What the data do settle is between-person spread: control τ has an SD of 56 ms, against about 10 ms in the hand-set model, which is a large part of why its effect sizes were inflated. Fitted group distributions are available through `simulate_fitted_group("cnp_control" | "cnp_adhd")`; the defaults are unchanged.
+
+Reproduce: `python scripts/download_cnp_stopsignal.py` then `python scripts/fit_adhd_cnp.py`, which writes `checkpoints/adhd_cnp_fit.json`.
+
 ## Sleep deprivation as a state (v0.2)
 
 The same machinery, with a *state* instead of a condition: [`sleep.py`](src/brainnn/sleep.py) turns hours awake into sleep pressure with the two-process model (homeostatic rise plus a circadian term, carried across nights) and lets pressure lower noradrenergic and cholinergic tone. Each psychomotor vigilance test (PVT) trial is a single-boundary diffusion whose drift varies from trial to trial, the model [Ratcliff & Van Dongen (2011)](https://doi.org/10.1073/pnas.1100483108) fitted to PVT data; sleep pressure lowers mean drift, with one gain calibrated to their published drift ratio. Lapses are then simply the slow end of the drift distribution. Caffeine scales the pressure signal down; each simulated participant has their own vulnerability to sleep loss.
@@ -242,6 +258,8 @@ Reproduce: `python scripts/validate_pharmacokinetics.py` writes `checkpoints/pk_
 - [x] Sleep deprivation as a state, tested against PVT effect sizes (ordering reproduced; magnitudes about 2x too large)
 - [x] Single-dose pharmacokinetics for the nine medications (label-based; durations overshoot)
 - [ ] Cumulative sleep debt, so that partial sleep restriction produces a deficit
+- [x] First fit to participant data (UCLA CNP adults): no detectable group difference; between-person spread now known
+- [ ] Test the model on a child sample with a continuous-performance task, where the published effect lives
 - [ ] Re-derive phenotypes for the diffusion RT rule so that d(τ) lands in the meta-analytic band with lapses, not jitter or a drift gap, carrying the tail
 - [ ] Pupillometry integration to replace EEG-based NE proxy ([Joshi et al. 2016](https://doi.org/10.1016/j.neuron.2015.11.028))
 - [ ] Within-subject cognitive-load manipulation validation

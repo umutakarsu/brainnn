@@ -167,7 +167,7 @@ NEUROTYPICAL = Phenotype(
 )
 
 ADHD_COMBINED = Phenotype(
-    name="ADHD — combined presentation",
+    name="ADHD, combined presentation",
     description=(
         "Reduced dopaminergic tone disinhibits phasic bursts, so immediate "
         "reward pulls disproportionately hard while sustained, unrewarded "
@@ -189,7 +189,7 @@ ADHD_COMBINED = Phenotype(
 )
 
 ADHD_INATTENTIVE = Phenotype(
-    name="ADHD — predominantly inattentive",
+    name="ADHD, predominantly inattentive",
     description=(
         "Dopaminergic tone is reduced but less so than in the combined "
         "presentation; the dominant feature is a cholinergic precision deficit "
