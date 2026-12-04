@@ -280,6 +280,32 @@ A grapheme-colour model ([`synesthesia/grapheme_color.py`](src/brainnn/synesthes
 
 The dataset holds one colour per letter per person, not the repeated picks, so real consistency scores could not be recomputed; the comparison values above are the published ones. The older multi-layer `SynestheticNet` is not trained by this rule and its weights remain random. Reproduce: `python scripts/validate_synesthesia.py`.
 
+## IC-LEM: closed-loop implant simulation (v0.2)
+
+A spiking model of the amygdala-prefrontal circuit with a simulated implant that senses, decides and stimulates ([`src/brainnn/implant/`](src/brainnn/implant/)). The first version's result was largely built in: stimulation was a hand-set current that silenced the target cells directly. It has been rebuilt as a controlled in-silico experiment:
+
+- **Circuit:** conductance-based neurons (principal cells, fast-spiking interneurons, prefrontal inputs) with synaptic and membrane parameters read from published amygdala models ([Vlachos et al. 2011](https://doi.org/10.1371/journal.pcbi.1001104); [Feng et al. 2019](https://doi.org/10.1523/ENEURO.0388-18.2018)). Prefrontal input excites interneurons, which inhibit principal cells. Without tuning, healthy principal cells fire at 1.3 Hz and interneurons at 14 Hz, inside the ranges those models target.
+- **Stimulation** reaches neurons through the electrode's computed field, not a uniform current; focusing uses current steering between contacts.
+- **Sensing** is band power of a local-field-potential proxy, with the stimulation artifact and blanking modelled.
+- **Controllers:** on/off threshold, dual threshold with ramping, and proportional-integral.
+
+**Question tested.** Does stimulating only when the biomarker calls for it beat the same energy delivered blindly? Each controller is compared with no stimulation, continuous stimulation at matched energy, and its own stimulation pattern replayed at the wrong times (10 seeds × 40 s).
+
+| Condition | Time in healthy band [95% CI] | Energy (µJ/s) |
+|---|---:|---:|
+| Healthy circuit | 94.5% [93.9, 95.3] | 0 |
+| Pathological, no stimulation | 67.6% [61.9, 73.2] | 0 |
+| Closed loop, on/off | 63.1% [57.0, 69.2] | 197 |
+| Closed loop, dual threshold | 57.3% [50.9, 63.9] | 207 |
+| Continuous, energy-matched | 3.8% [3.1, 4.5] | matched |
+| Same pattern at the wrong times | 42.7% [35.2, 49.9] | matched |
+
+**What this does and does not show.** Contingent stimulation is much better than the same energy delivered non-contingently: 59 points [53, 66] more time in band than continuous stimulation and 20 [18, 23] more than the replayed pattern. But no controller beats doing nothing; on/off is 4.5 points [3.8, 5.2] *worse* than no stimulation. Stimulating through the weakened top-down pathway lowers principal-cell firing during pathological episodes from 9.5 to 7.0 Hz, which is still well above the healthy band, so time above band barely moves, and the stimulation over-suppresses the quiet periods in between. Closed-loop control wins against open-loop by doing less of that damage, not by treating the episodes. Modelling the artifact matters: without blanking the controller latches on (99% duty, 5% in band).
+
+Current steering recruits the target population with no off-target recruitment in this geometry, at about twice the energy per pulse of the nearest single contact, which recruits 6.7% off-target. The original four-corner "phased array" gives an essentially flat field.
+
+This is a model result under an assumed pathology, an assumed healthy band and an assumed geometry, not evidence of efficacy. The advantage over open loop depends on the lower edge of that band, which was a design choice, and no sensitivity analysis over it has been run. Reproduce: `python scripts/run_iclem.py` writes `checkpoints/iclem_results.json`.
+
 ## SynapseFlow sandbox
 
 A simulation of a 10×10 microelectrode array in primary visual cortex driven by sound ([`simulation/sandbox.py`](simulation/sandbox.py); `streamlit run simulation/app.py`). Earlier versions described "seeing sounds as colours" across six brain areas with an invented response model; that has been replaced with published pieces:
@@ -306,6 +332,8 @@ Percepts are achromatic phosphenes, not colours. Two findings came out of puttin
 - [x] Reinforcement-learning layer with Parkinson's and anxiety simulations (directions only; published effect sizes not reproduced)
 - [x] SynapseFlow sandbox rebuilt on published stimulation, safety and phosphene models
 - [x] Grapheme-colour synesthesia model trained by a Hebbian rule, checked against the Synesthesia Battery criterion
+- [x] IC-LEM rebuilt with published circuit parameters and energy-matched controls (closed loop beats open loop, not sham)
+- [ ] IC-LEM sensitivity analysis over the healthy band, pathology strength and stimulation amplitude
 - [ ] Cumulative sleep debt, so that partial sleep restriction produces a deficit
 - [x] First fit to participant data (UCLA CNP adults): no detectable group difference; between-person spread now known
 - [ ] Test the model on a child sample with a continuous-performance task, where the published effect lives
