@@ -1,0 +1,449 @@
+{
+  "literature": {
+    "source": "Frank, Seeberger & O'Reilly 2004, Science 306:1940-1943, and supplement",
+    "task": {
+      "pairs": {
+        "AB": 0.8,
+        "CD": 0.7,
+        "EF": 0.6
+      },
+      "block_trials": 60,
+      "criteria": {
+        "AB": 0.65,
+        "CD": 0.6,
+        "EF": 0.5
+      },
+      "test_presentations": 6
+    },
+    "n_analysed": {
+      "control": 11,
+      "pd_on": 9,
+      "pd_off": 9
+    },
+    "n_excluded_at_test": {
+      "control": 4,
+      "pd_on": 3,
+      "pd_off": 0
+    },
+    "interaction_F_1_26": 4.33,
+    "pattern": "OFF: avoid B > choose A; ON: choose A > avoid B; seniors: no difference",
+    "training_trials_mean_sem": {
+      "pd_off": [
+        200,
+        40
+      ],
+      "pd_on": [
+        273,
+        33
+      ],
+      "control": [
+        250,
+        48
+      ]
+    },
+    "training_group_difference": "none, F(2,26) = 0.75",
+    "p_prev_positive_given_stay": {
+      "control": 55.4,
+      "pd_off": 57.7,
+      "pd_on": 54.1
+    },
+    "p_prev_negative_given_switch": {
+      "control": 58.2,
+      "pd_off": 62.0,
+      "pd_on": 49.4
+    },
+    "trial_to_trial": "negative feedback: OFF > ON, F(1,26) = 5.62; positive: no difference",
+    "not_encoded": "test accuracies (reported only as a bar chart)",
+    "assumed": "max_blocks = 6 (not stated in the text that was read)"
+  },
+  "n_per_group": 1500,
+  "n_per_group_side_analyses": 400,
+  "group_centre_parameters": {
+    "control": {
+      "alpha_gain": 0.17142857142857146,
+      "alpha_loss": 0.15789473684210528,
+      "alpha_critic": 0.16466165413533834,
+      "beta": 1.08,
+      "lapse": 0.035,
+      "ne_gain": 0.4,
+      "ne_decay": 0.3,
+      "ne_lr_gain": 3.0,
+      "expected_uncertainty_rate": 0.1,
+      "alpha_max": 0.95,
+      "signed_error_rate": 0.3,
+      "surprise_threshold": 0.5,
+      "rho": 0.0
+    },
+    "pd_off": {
+      "alpha_gain": 0.12524271844660192,
+      "alpha_loss": 0.20833333333333331,
+      "alpha_critic": 0.16678802588996763,
+      "beta": 1.08,
+      "lapse": 0.035,
+      "ne_gain": 0.4,
+      "ne_decay": 0.3,
+      "ne_lr_gain": 3.0,
+      "expected_uncertainty_rate": 0.1,
+      "alpha_max": 0.95,
+      "signed_error_rate": 0.3,
+      "surprise_threshold": 0.5,
+      "rho": -0.0
+    },
+    "pd_on": {
+      "alpha_gain": 0.1700361010830325,
+      "alpha_loss": 0.08474576271186439,
+      "alpha_critic": 0.12739093189744843,
+      "beta": 1.08,
+      "lapse": 0.035,
+      "ne_gain": 0.4,
+      "ne_decay": 0.3,
+      "ne_lr_gain": 3.0,
+      "expected_uncertainty_rate": 0.1,
+      "alpha_max": 0.95,
+      "signed_error_rate": 0.3,
+      "surprise_threshold": 0.5,
+      "rho": 0.0
+    }
+  },
+  "summary": {
+    "groups": {
+      "control": {
+        "n": 1500,
+        "excluded_fraction": 0.21133333333333337,
+        "choose_a": [
+          0.6318681318681318,
+          0.625773985629755,
+          0.6390532544378699
+        ],
+        "avoid_b": [
+          0.62049168779938,
+          0.6142205550859396,
+          0.627115032403494
+        ],
+        "bias_choose_minus_avoid": [
+          0.01137644406875176,
+          0.0018667230205691753,
+          0.021309699915469143
+        ],
+        "bias_dz": 0.06638800204893104,
+        "training_trials": 151.90194420963653,
+        "reached_criterion": 0.9606666666666667,
+        "train_accuracy": 0.640186907109984,
+        "train_ab": 0.6991398985629755,
+        "p_prev_positive_given_stay": 0.6312520110596287,
+        "p_prev_negative_given_switch": 0.5416239287960166,
+        "alpha_gain": 0.17044651355888368,
+        "alpha_loss": 0.1601680595050889
+      },
+      "pd_off": {
+        "n": 1500,
+        "excluded_fraction": 0.19799999999999995,
+        "choose_a": [
+          0.6299875311720698,
+          0.6237184815738431,
+          0.6367068440011083
+        ],
+        "avoid_b": [
+          0.6339706289830979,
+          0.6272513161540593,
+          0.6407254433361043
+        ],
+        "bias_choose_minus_avoid": [
+          -0.003983097811027984,
+          -0.013925256303685235,
+          0.005959060681629254
+        ],
+        "bias_dz": -0.022477841812526107,
+        "training_trials": 148.7281795511222,
+        "reached_criterion": 0.974,
+        "train_accuracy": 0.6410326036759952,
+        "train_ab": 0.6982765308949848,
+        "p_prev_positive_given_stay": 0.631165919503321,
+        "p_prev_negative_given_switch": 0.5413459055494192,
+        "alpha_gain": 0.12475754347570406,
+        "alpha_loss": 0.20943608163371724
+      },
+      "pd_on": {
+        "n": 1500,
+        "excluded_fraction": 0.22599999999999998,
+        "choose_a": [
+          0.6359460235429228,
+          0.6295219638242894,
+          0.642334194659776
+        ],
+        "avoid_b": [
+          0.6081323571633649,
+          0.6021362690209588,
+          0.6136950904392765
+        ],
+        "bias_choose_minus_avoid": [
+          0.02781366637955785,
+          0.019236290554120006,
+          0.036500502440424916
+        ],
+        "bias_dz": 0.17846115065160884,
+        "training_trials": 155.8139534883721,
+        "reached_criterion": 0.958,
+        "train_accuracy": 0.6302229878457268,
+        "train_ab": 0.6867520815389032,
+        "p_prev_positive_given_stay": 0.6175786032660582,
+        "p_prev_negative_given_switch": 0.5350992252592842,
+        "alpha_gain": 0.17001480429223184,
+        "alpha_loss": 0.08473944144982129
+      }
+    },
+    "effects": {
+      "interaction_d_on_vs_off": [
+        0.19033369952414356,
+        0.10958291341678005,
+        0.26775452508737774
+      ],
+      "interaction_difference": 0.03179676419058584,
+      "choose_a_d_on_vs_off": [
+        0.052107953648290795,
+        -0.02520756271060513,
+        0.12550360005335084
+      ],
+      "avoid_b_d_off_vs_on": [
+        0.22789380275339155,
+        0.14386310416328618,
+        0.30632204207862823
+      ],
+      "avoid_b_d_off_vs_control": [
+        0.11425468542207033,
+        0.03238984843807568,
+        0.19365762805196585
+      ],
+      "choose_a_d_on_vs_control": [
+        0.03534981871973627,
+        -0.0459813283188379,
+        0.11450217912705618
+      ],
+      "training_trials_d_on_vs_off": [
+        0.08581227926488978,
+        0.005075953820352683,
+        0.16538429721062659
+      ],
+      "negative_feedback_switch_d_off_vs_on": 0.08434094895752454,
+      "positive_feedback_stay_d_on_vs_off": -0.17431081398908513
+    }
+  },
+  "check": {
+    "interaction_expected": "(choose A - avoid B) larger ON than OFF",
+    "interaction_ok": true,
+    "off_avoids_better_than_chooses": false,
+    "on_chooses_better_than_avoids": true,
+    "full_crossover": false,
+    "control_between_patient_groups": true,
+    "control_shows_no_bias": false,
+    "interaction_d": 0.19033369952414356,
+    "literature_interaction_d_approx": 0.9809292646374773,
+    "literature_d_inside_simulated_ci": false,
+    "training_trials_within_2sem_of_published": {
+      "control": false,
+      "pd_off": true,
+      "pd_on": false
+    },
+    "negative_feedback_switch_off_gt_on": true,
+    "source": "Frank, Seeberger & O'Reilly 2004, Science 306:1940-1943, and supplement"
+  },
+  "study_sized_power": {
+    "n_on": 9,
+    "n_off": 9,
+    "n_studies": 2000,
+    "fraction_significant": 0.061,
+    "fraction_full_crossover": 0.371
+  },
+  "architecture_contrast_single_value": {
+    "effects": {
+      "interaction_d_on_vs_off": [
+        -0.2405272406510276,
+        -0.3358172590695253,
+        -0.14890768704781293
+      ],
+      "interaction_difference": -0.03660582908885117,
+      "choose_a_d_on_vs_off": [
+        -0.2035180749713532,
+        -0.2952570387300543,
+        -0.11256060266061027
+      ],
+      "avoid_b_d_off_vs_on": [
+        -0.14104789771155693,
+        -0.23234234183252855,
+        -0.05539558251108967
+      ],
+      "avoid_b_d_off_vs_control": [
+        -0.17822032017594858,
+        -0.2719860775699607,
+        -0.08726137665498324
+      ],
+      "choose_a_d_on_vs_control": [
+        -0.11832932163242937,
+        -0.2035964455459623,
+        -0.028595108736277967
+      ],
+      "training_trials_d_on_vs_off": [
+        -0.02817607456233974,
+        -0.11904877066340143,
+        0.06545451375031534
+      ],
+      "negative_feedback_switch_d_off_vs_on": 0.0260405516126593,
+      "positive_feedback_stay_d_on_vs_off": -0.1298245827653208
+    },
+    "bias": {
+      "control": [
+        -0.0072575136612021895,
+        -0.01665065744535519,
+        0.0023063951502732137
+      ],
+      "pd_off": [
+        0.020745614035087723,
+        0.010963815789473688,
+        0.03087938596491227
+      ],
+      "pd_on": [
+        -0.015860215053763442,
+        -0.025628360215053773,
+        -0.005645161290322585
+      ]
+    }
+  },
+  "replicates": [
+    {
+      "seed": 1,
+      "n_per_group": 1000,
+      "interaction_d": [
+        0.3525656703918952,
+        0.25965928945812017,
+        0.45112780095604177
+      ],
+      "interaction_difference": 0.05730143448942679
+    },
+    {
+      "seed": 2,
+      "n_per_group": 1000,
+      "interaction_d": [
+        0.2363815486872105,
+        0.12586582949310773,
+        0.3253013800242228
+      ],
+      "interaction_difference": 0.04000648559932233
+    },
+    {
+      "seed": 3,
+      "n_per_group": 1000,
+      "interaction_d": [
+        0.19951228494955528,
+        0.09753145445038365,
+        0.2889747407121997
+      ],
+      "interaction_difference": 0.033657726580284424
+    }
+  ],
+  "heterogeneity": {
+    "0.0": {
+      "interaction_d": [
+        0.34283815091424785,
+        0.21678810938413373,
+        0.5032731229686543
+      ],
+      "interaction_difference": 0.057622548047035184
+    },
+    "0.5": {
+      "interaction_d": [
+        0.3416132514627518,
+        0.1947347552502219,
+        0.498625276857932
+      ],
+      "interaction_difference": 0.056766079775992885
+    },
+    "1.0": {
+      "interaction_d": [
+        0.37875111508970577,
+        0.23584325944075074,
+        0.5386638813075295
+      ],
+      "interaction_difference": 0.06348979775821137
+    },
+    "2.0": {
+      "interaction_d": [
+        0.36464564902546137,
+        0.21397614185151553,
+        0.5030973128804459
+      ],
+      "interaction_difference": 0.06128472222222222
+    }
+  },
+  "fixed_training_length": {
+    "120": {
+      "interaction_d": [
+        0.2737108536618347,
+        0.1267417693221973,
+        0.4216580353073464
+      ],
+      "bias": {
+        "control": 0.013327721661055005,
+        "pd_off": -0.002820512820512824,
+        "pd_on": 0.04274891774891775
+      }
+    },
+    "360": {
+      "interaction_d": [
+        0.41779446668939324,
+        0.2644325519608231,
+        0.5853888252437836
+      ],
+      "bias": {
+        "control": -0.019086021505376347,
+        "pd_off": -0.04979674796747968,
+        "pd_on": 0.019169329073482427
+      }
+    }
+  },
+  "ds003506": {
+    "source": "OpenNeuro ds003506 v1.1.0 (CC0), code/BEH; Brown, Richardson & Cavanagh 2020",
+    "empirical": {
+      "n_patients_both_sessions": 28,
+      "choose_a": {
+        "ON": 0.84375,
+        "OFF": 0.7633928571428571,
+        "CTL": 0.7767857142857143
+      },
+      "avoid_b": {
+        "ON": 0.7232142857142857,
+        "OFF": 0.8125,
+        "CTL": 0.7723214285714286
+      },
+      "bias": {
+        "ON": 0.12053571428571429,
+        "OFF": -0.049107142857142856,
+        "CTL": 0.004464285714285714
+      },
+      "interaction_difference": [
+        0.16964285714285715,
+        -0.044642857142857144,
+        0.36160714285714285
+      ],
+      "interaction_dz": 0.30003324652306984,
+      "train_accuracy_free": {
+        "ON": 0.8217857142857142,
+        "OFF": 0.8158333333333333,
+        "CTL": 0.7875595238095237
+      }
+    },
+    "model": {
+      "design": "2 pairs (90/10, 70/30), 60 training trials, 8 choose and 8 avoid test trials",
+      "bias": {
+        "ON": 0.05973214285714286,
+        "OFF": 0.0047544642857142855
+      },
+      "interaction_difference": 0.05497767857142857,
+      "interaction_dz": 0.15367949333526879,
+      "study_mean_difference_95_range": [
+        -0.08928571428571429,
+        0.16964285714285715
+      ]
+    },
+    "model_difference_inside_empirical_ci": true
+  }
+}

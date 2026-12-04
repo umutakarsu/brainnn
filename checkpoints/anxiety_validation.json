@@ -1,0 +1,152 @@
+{
+  "literature": {
+    "source": "Browning et al. 2015, Nat Neurosci 18:590-596 (N = 30 analysed)",
+    "n": 30,
+    "task": {
+      "block_trials": 90,
+      "p_stable": 0.75,
+      "p_volatile": 0.8,
+      "switch_every": 20
+    },
+    "r_adjustment": -0.42,
+    "r_mean_learning_rate": 0.1,
+    "r_volatile": -0.1,
+    "r_stable": 0.26,
+    "volatility_effect_F_1_28": 16.3,
+    "r_inverse_temperature": "not significant (ps > .1); value not given",
+    "replication": "Gagne et al. 2020, eLife 9:e61387 (abstract read; data at osf.io/8mzuj not used)"
+  },
+  "literature_volatility_dz": 0.7371114795831993,
+  "derived_parameters": {
+    "0.0": {
+      "ne_tonic": 0.5,
+      "ne_gain": 0.4,
+      "beta": 1.08
+    },
+    "0.5": {
+      "ne_tonic": 0.65,
+      "ne_gain": 0.27999999999999997,
+      "beta": 0.9450000000000001
+    },
+    "1.0": {
+      "ne_tonic": 0.8,
+      "ne_gain": 0.15999999999999998,
+      "beta": 0.8099999999999998
+    }
+  },
+  "large_sample": {
+    "n": 2000,
+    "correlations": {
+      "internal": {
+        "r_adjustment": -0.20790010797634953,
+        "r_mean_learning_rate": -0.5663309055800216,
+        "r_volatile": -0.486348099894838,
+        "r_stable": -0.30556477039095925,
+        "mean_adjustment": 0.049332005122291744,
+        "volatility_effect_dz": 0.930614824643027
+      },
+      "fitted": {
+        "r_adjustment": -0.05310100215168341,
+        "r_mean_learning_rate": 0.007150826909946094,
+        "r_volatile": -0.041117183172342406,
+        "r_stable": 0.03624668016475722,
+        "mean_adjustment": 0.17783041795123244,
+        "volatility_effect_dz": 0.2218884694012744
+      },
+      "r_adjustment_follow": -0.006864146058629454,
+      "r_inverse_temperature": -0.29110726338898685
+    },
+    "adjustment_by_anxiety_third": {
+      "internal": {
+        "low_anxiety": 0.06320300199095215,
+        "high_anxiety": 0.03621776872292201
+      },
+      "fitted": {
+        "low_anxiety": 0.24548968950299058,
+        "high_anxiety": 0.1316192687486389
+      }
+    },
+    "check_fitted": {
+      "expected": "learning rate rises under volatility; rise is smaller with higher trait anxiety",
+      "volatile_rate_higher": true,
+      "anxiety_reduces_adjustment": true,
+      "r_adjustment": -0.05310100215168341,
+      "literature_r": -0.42,
+      "literature_r_ci95": [
+        -0.677724899731069,
+        -0.07037332881320434
+      ],
+      "r_inside_literature_ci": false,
+      "volatility_effect_dz": 0.2218884694012744,
+      "literature_volatility_dz": 0.7371114795831993,
+      "source": "Browning et al. 2015, Nat Neurosci 18:590-596 (N = 30 analysed)"
+    },
+    "check_internal": {
+      "expected": "learning rate rises under volatility; rise is smaller with higher trait anxiety",
+      "volatile_rate_higher": true,
+      "anxiety_reduces_adjustment": true,
+      "r_adjustment": -0.20790010797634953,
+      "literature_r": -0.42,
+      "literature_r_ci95": [
+        -0.677724899731069,
+        -0.07037332881320434
+      ],
+      "r_inside_literature_ci": true,
+      "volatility_effect_dz": 0.930614824643027,
+      "literature_volatility_dz": 0.7371114795831993,
+      "source": "Browning et al. 2015, Nat Neurosci 18:590-596 (N = 30 analysed)"
+    }
+  },
+  "study_sized": {
+    "n": 30,
+    "n_studies": 200,
+    "internal": {
+      "r_median": -0.20383536436145794,
+      "r_95_range": [
+        -0.5214743160485347,
+        0.17424150217109213
+      ],
+      "fraction_negative": 0.865,
+      "fraction_significant_negative": 0.215,
+      "fraction_at_or_below_published_r": 0.125
+    },
+    "fitted": {
+      "r_median": 0.011019683292159757,
+      "r_95_range": [
+        -0.36938238310205573,
+        0.3938649309810172
+      ],
+      "fraction_negative": 0.485,
+      "fraction_significant_negative": 0.035,
+      "fraction_at_or_below_published_r": 0.015
+    },
+    "fraction_r_inside_literature_ci_fitted": 0.35,
+    "fraction_volatility_effect_significant_fitted": 0.265
+  },
+  "sensitivity": {
+    "stakes_1": {
+      "r_adjustment_fitted": 0.054671989974483734,
+      "r_adjustment_internal": -0.20542773280579538
+    },
+    "stakes_2.5": {
+      "r_adjustment_fitted": 0.03608634632698051,
+      "r_adjustment_internal": -0.20542773280579538
+    },
+    "stakes_5": {
+      "r_adjustment_fitted": 0.06684552567231021,
+      "r_adjustment_internal": -0.20542773280579538
+    },
+    "stakes_10": {
+      "r_adjustment_fitted": 0.011885116467827065,
+      "r_adjustment_internal": -0.20542773280579538
+    },
+    "heterogeneity_0": {
+      "r_adjustment_fitted": 0.042855757555401115,
+      "r_adjustment_internal": -0.32190341497843006
+    },
+    "heterogeneity_2": {
+      "r_adjustment_fitted": 0.06059663221373497,
+      "r_adjustment_internal": -0.09074179591454903
+    }
+  }
+}
