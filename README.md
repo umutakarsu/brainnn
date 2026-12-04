@@ -244,6 +244,34 @@ Untuned checks are mixed. Peak times match the labels, but by construction. The 
 
 Reproduce: `python scripts/validate_pharmacokinetics.py` writes `checkpoints/pk_validation.json`.
 
+## Learning and choice: Parkinson's and anxiety (v0.1)
+
+[`learning.py`](src/brainnn/learning.py) adds the layer the model lacked: a reinforcement learner whose parameters are derived from the neuromodulator state rather than set freely. Learning from better-than-expected outcomes scales with dopamine bursts, learning from worse-than-expected outcomes with how deep dopamine dips can go, choice noise with precision, and the learning rate rises with phasic norepinephrine when outcomes become surprising. Two conditions use it. Neither reproduces its published signature at the published size.
+
+**Parkinson's disease, on and off medication.** Parkinson's is modelled as low tonic dopamine with small bursts, levodopa as raised tone plus a floor under dips. *Prediction tested:* [Frank, Seeberger & O'Reilly (2004)](https://doi.org/10.1126/science.1102941), where patients off medication are relatively better at avoiding the worst option, patients on medication at choosing the best, with controls in between.
+
+| Group (1,500 simulated each) | Choose best | Avoid worst | Difference [95% CI] |
+|---|---:|---:|---:|
+| Control | 0.632 | 0.620 | +0.011 [+0.002, +0.021] |
+| Parkinson's, off medication | 0.630 | 0.634 | −0.004 [−0.014, +0.006] |
+| Parkinson's, on medication | 0.636 | 0.608 | +0.028 [+0.019, +0.037] |
+
+The direction is right and controls sit between the patient groups, but the effect is d of about 0.2 against roughly 1.0 in the paper (converted from its F statistic), and patients off medication show no avoidance advantage, so there is no crossover. A study the size of the original, 9 per group, would detect the simulated effect 6% of the time. The direction is not guaranteed by the mapping: the same learning rates in a single-value learner reverse the effect, so it depends on the opponent Go/NoGo architecture. Open data from a related task ([OpenNeuro ds003506](https://openneuro.org/datasets/ds003506), 28 patients on and off medication) point the same way at about three times the model's size, with a confidence interval that includes zero.
+
+**Anxiety as volatility mis-estimation.** Trait anxiety raises tonic norepinephrine, which blunts the phasic response to unexpected uncertainty. *Prediction tested:* [Browning et al. (2015)](https://doi.org/10.1038/nn.3961), where more anxious people adjust their learning rate less when the environment becomes volatile (r = −0.42, n = 30). Inside the model the adjustment does shrink with anxiety (r of about −0.2), but on the published measure, a learning rate fitted to 90 choices per block, the relationship disappears (r of about 0; as strong as −0.42 in 2% of simulated studies). The model also predicts a lower average learning rate and noisier choices with anxiety, neither of which the paper found. Not reproduced.
+
+One rule had to be replaced during development and is documented in the module: the first unexpected-uncertainty signal did not raise the learning rate under volatility at all. Reproduce: `python scripts/validate_parkinsons.py`, `python scripts/validate_anxiety.py`.
+
+## SynapseFlow sandbox
+
+A simulation of a 10×10 microelectrode array in primary visual cortex driven by sound ([`simulation/sandbox.py`](simulation/sandbox.py); `streamlit run simulation/app.py`). Earlier versions described "seeing sounds as colours" across six brain areas with an invented response model; that has been replaced with published pieces:
+
+- **Stimulation** is charge-balanced biphasic pulse trains with the parameters used in a human visual-cortex implant study (Fernández et al. 2021, *J Clin Invest*: 170 µs per phase, 300 Hz, thresholds 66.8 ± 36.5 µA).
+- **Safety limits** depend on electrode size, following Cogan et al. (2016).
+- **The percept** uses the Dynaphos phosphene model ([van der Grinten et al. 2024](https://doi.org/10.7554/eLife.85812)) for phosphene location, size, threshold and brightness, cross-checked numerically against the `pulse2percept` library.
+
+Percepts are achromatic phosphenes, not colours. Two findings came out of putting real numbers in. Any stimulation that evokes a phosphene in this model exceeds the roughly 4 nC per phase microelectrode damage threshold from animal studies, a tension that exists in the literature itself, and the sandbox reports it rather than hiding it. And model thresholds run lower than measured (median 45.5 µA against 66.8 µA). Still illustrative: the mapping from audio bands to electrodes, the 14-day amplitude ramp, the array placement, and the learning curve, whose time scale is borrowed from cochlear-implant word scores because no learning time course for a visual-cortex device was found. Not a device design.
+
 ## Roadmap
 
 - [x] Cross-subject transformer prototype with LOSO evaluation
@@ -257,6 +285,8 @@ Reproduce: `python scripts/validate_pharmacokinetics.py` writes `checkpoints/pk_
 - [x] Reaction-time validation against the ex-Gaussian ADHD signature (ordering reproduced; τ magnitude overproduced)
 - [x] Sleep deprivation as a state, tested against PVT effect sizes (ordering reproduced; magnitudes about 2x too large)
 - [x] Single-dose pharmacokinetics for the nine medications (label-based; durations overshoot)
+- [x] Reinforcement-learning layer with Parkinson's and anxiety simulations (directions only; published effect sizes not reproduced)
+- [x] SynapseFlow sandbox rebuilt on published stimulation, safety and phosphene models
 - [ ] Cumulative sleep debt, so that partial sleep restriction produces a deficit
 - [x] First fit to participant data (UCLA CNP adults): no detectable group difference; between-person spread now known
 - [ ] Test the model on a child sample with a continuous-performance task, where the published effect lives

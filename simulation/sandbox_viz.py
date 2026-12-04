@@ -46,7 +46,7 @@ def figure_stimulation(results: dict, sandbox: SimulationSandbox):
     t_ms = np.arange(len(res.band_levels)) * res.frame_ms
     working = np.isfinite(res.thresholds_uA)
     fig, axes = plt.subplots(2, 3, figsize=(18, 10))
-    fig.suptitle("SynapseFlow sandbox — stimulation and predicted percept (simulation)",
+    fig.suptitle("SynapseFlow sandbox: stimulation and predicted percept (simulation)",
                  fontsize=15, fontweight="bold")
 
     ax = axes[0, 0]
@@ -99,7 +99,7 @@ def figure_array(results: dict, sandbox: SimulationSandbox):
     working = np.isfinite(res.thresholds_uA)
     rows, cols = sandbox.grid_shape
     fig, axes = plt.subplots(2, 2, figsize=(15, 12))
-    fig.suptitle("SynapseFlow sandbox — array, thresholds, ramp and learning (simulation)",
+    fig.suptitle("SynapseFlow sandbox: array, thresholds, ramp and learning (simulation)",
                  fontsize=15, fontweight="bold")
 
     ax = axes[0, 0]

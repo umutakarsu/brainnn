@@ -6,6 +6,7 @@ driving phosphenes from sound, and the onboarding ramp, are illustrative. See
 ``simulation/sandbox.py`` for the list of what is grounded and what is not.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -38,51 +39,33 @@ from simulation.sandbox import SimulationSandbox
 # ---------------------------------------------------------------------------
 st.set_page_config(page_title="SynapseFlow", layout="wide", initial_sidebar_state="collapsed")
 
-st.markdown("""
-<style>
-    .block-container { padding-top: 2rem; max-width: 1100px; }
-    .step-box {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-left: 4px solid #10B981;
-        border-radius: 0 12px 12px 0;
-        padding: 20px 24px;
-        margin: 12px 0;
-    }
-    .step-number {
-        display: inline-block; background: #10B981; color: white;
-        width: 32px; height: 32px; border-radius: 50%;
-        text-align: center; line-height: 32px; font-weight: bold; margin-right: 10px;
-    }
-    .explanation {
-        background: #eff6ff; border-radius: 8px; padding: 14px 18px;
-        font-size: 14px; color: #1e40af; margin: 8px 0 16px 0; line-height: 1.6;
-    }
-    .caveat {
-        background: #fffbeb; border-radius: 8px; padding: 12px 18px;
-        font-size: 13px; color: #92400e; margin: 8px 0 16px 0; line-height: 1.6;
-    }
-</style>
-""", unsafe_allow_html=True)
+from brainnn import ui  # noqa: E402
+
+ui.apply_theme()
 
 SR = 44100
 DURATION = 1.0
 # Colours identify the three audio bands in the plots. They are not percepts.
 BANDS = [
-    ("Low band (20-250 Hz)", "#EF4444"),
-    ("Mid band (250-4000 Hz)", "#10B981"),
-    ("High band (4-20 kHz)", "#3B82F6"),
+    ("Low band (20-250 Hz)", ui.SERIES[3]),
+    ("Mid band (250-4000 Hz)", ui.SERIES[1]),
+    ("High band (4-20 kHz)", ui.SERIES[0]),
 ]
 BAND_EDGES = [(20, 250), (250, 4000), (4000, 20000)]
 
 
 def step(number: int, title: str, subtitle: str) -> None:
-    st.markdown(
-        f'<div class="step-box"><span class="step-number">{number}</span>'
-        f"<b>{title}</b> — {subtitle}</div>", unsafe_allow_html=True)
+    subtitle = subtitle[0].upper() + subtitle[1:]
+    ui.section(title.capitalize() if title.isupper() else title,
+               subtitle if subtitle.endswith((".", "?")) else subtitle + ".", step=str(number))
 
 
 def explain(text: str, kind: str = "explanation") -> None:
-    st.markdown(f'<div class="{kind}">{text}</div>', unsafe_allow_html=True)
+    """Body text for a step. Caveats are plain text like everything else: they are
+    part of what the page says, not a footnote to it."""
+    text = re.sub(r"</?b>", "**", text)
+    text = re.sub(r"</?em>", "*", text)
+    st.markdown(text)
 
 
 def make_audio(name: str) -> tuple[np.ndarray, str]:
@@ -131,8 +114,8 @@ def learning_figure(training_days: float) -> go.Figure:
         "Learning curve used here (fraction of eventual gain)"])
     months = np.linspace(0, 12, 200)
     for points, label, color in [
-        (CI_WORD_SCORES_SLADEN_2017, "Sladen 2017 (unilateral)", "#6366F1"),
-        (CI_WORD_SCORES_CHANG_2010, "Chang 2010 (bilateral)", "#F59E0B"),
+        (CI_WORD_SCORES_SLADEN_2017, "Sladen 2017 (unilateral)", ui.SERIES[0]),
+        (CI_WORD_SCORES_CHANG_2010, "Chang 2010 (bilateral)", ui.SERIES[2]),
     ]:
         t, y = np.array(points).T
         start, plateau, tau = fit_saturating_curve(points)
@@ -142,16 +125,16 @@ def learning_figure(training_days: float) -> go.Figure:
                                  line=dict(color=color, dash="dot"),
                                  name=f"fit, tau = {tau:.2f} months"), row=1, col=1)
     days = months * DAYS_PER_MONTH
-    for curve, label, color in [(LearningCurve(), "tau from Sladen 2017", "#6366F1"),
-                                (FAST_LEARNING_CURVE, "tau from Chang 2010", "#F59E0B")]:
+    for curve, label, color in [(LearningCurve(), "tau from Sladen 2017", ui.SERIES[0]),
+                                (FAST_LEARNING_CURVE, "tau from Chang 2010", ui.SERIES[2])]:
         fig.add_trace(go.Scatter(x=days, y=curve.fraction_of_plateau(days),
                                  line=dict(color=color), name=label), row=1, col=2)
-    fig.add_vline(x=training_days, line_color="#EF4444", line_dash="dash", row=1, col=2)
+    fig.add_vline(x=training_days, line_color=ui.SEMANTIC["contrast"], line_dash="dash", row=1, col=2)
     fig.update_xaxes(title_text="Months since activation", row=1, col=1)
     fig.update_yaxes(title_text="CNC words correct (%)", row=1, col=1)
     fig.update_xaxes(title_text="Days of training", row=1, col=2)
     fig.update_yaxes(title_text="Fraction of eventual gain", range=[0, 1.05], row=1, col=2)
-    fig.update_layout(height=340, template="plotly_white", margin=dict(l=50, r=20, t=40, b=40),
+    fig.update_layout(height=340, margin=dict(l=50, r=20, t=40, b=40),
                       legend=dict(orientation="h", y=-0.25, font=dict(size=10)))
     return fig
 
@@ -212,13 +195,12 @@ if not st.session_state.get("has_run"):
     days = list(schedule.keys())
     fig = go.Figure(go.Bar(
         x=days, y=[schedule[d] * 100 for d in days],
-        marker_color=["#EF4444" if d == onboarding_day else "#10B981" if d < onboarding_day
-                      else "#e2e8f0" for d in days],
+        marker_color=[ui.SEMANTIC["contrast"] if d == onboarding_day else ui.SEMANTIC["good"] if d < onboarding_day
+                      else ui.PALETTE["rule"] for d in days],
         text=[f"{schedule[d] * 100:.0f}%" for d in days], textposition="outside"))
     fig.update_layout(
         title="Illustrative ramp: share of the current range above threshold in use",
-        xaxis_title="Day", yaxis_title="Share of range (%)", yaxis_range=[0, 115], height=360,
-        template="plotly_white", showlegend=False, xaxis=dict(dtick=1))
+        xaxis_title="Day", yaxis_title="Share of range (%)", yaxis_range=[0, 115], height=360, showlegend=False, xaxis=dict(dtick=1))
     st.plotly_chart(fig, use_container_width=True)
     st.stop()
 
@@ -249,9 +231,9 @@ with col1:
     show_n = min(int(0.05 * SR), len(audio))
     fig_wave = go.Figure(go.Scatter(
         x=np.arange(show_n) / SR * 1000, y=audio[:show_n],
-        line=dict(color="#6366F1", width=1.5), fill="tozeroy", fillcolor="rgba(99,102,241,0.1)"))
+        line=dict(color=ui.SERIES[0], width=1.5), fill="tozeroy", fillcolor="rgba(38,70,83,0.10)"))
     fig_wave.update_layout(title="Audio waveform (first 50 ms)", xaxis_title="Time (ms)",
-                           yaxis_title="Amplitude", height=280, template="plotly_white",
+                           yaxis_title="Amplitude", height=280,
                            margin=dict(l=50, r=20, t=40, b=40))
     st.plotly_chart(fig_wave, use_container_width=True)
 with col2:
@@ -263,8 +245,7 @@ with col2:
         fig_fft.add_trace(go.Scatter(x=freqs[m], y=spectrum[m], line=dict(color=color, width=1.5),
                                      fill="tozeroy", name=name))
     fig_fft.update_layout(title="Spectrum, by band", xaxis_title="Frequency (Hz)",
-                          yaxis_title="Magnitude", xaxis_type="log", height=280,
-                          template="plotly_white", margin=dict(l=50, r=20, t=40, b=40),
+                          yaxis_title="Magnitude", xaxis_type="log", height=280, margin=dict(l=50, r=20, t=40, b=40),
                           legend=dict(orientation="h", y=1.15, font=dict(size=10)))
     st.plotly_chart(fig_fft, use_container_width=True)
 
@@ -278,7 +259,7 @@ fig_lv = go.Figure()
 for i, (name, color) in enumerate(BANDS):
     fig_lv.add_trace(go.Scatter(x=frame_t_ms, y=levels[:, i], line=dict(color=color, width=2),
                                 name=name))
-fig_lv.update_layout(height=280, template="plotly_white", xaxis_title="Time (ms)",
+fig_lv.update_layout(height=280, xaxis_title="Time (ms)",
                      yaxis_title="Band level", yaxis_range=[0, 1.05],
                      margin=dict(l=50, r=20, t=20, b=40),
                      legend=dict(orientation="h", y=1.15, font=dict(size=10)))
@@ -308,23 +289,22 @@ with col1:
             text=[f"threshold {v:.0f} uA" for v in thr[m]]))
     m = ~working & array.in_v1
     fig_vf.add_trace(go.Scatter(x=array.x_deg[m], y=array.y_deg[m], mode="markers",
-                                marker=dict(color="#d1d5db", size=9, symbol="x"),
+                                marker=dict(color=ui.SEMANTIC["neutral"], size=9, symbol="x"),
                                 name="not working"))
     fig_vf.update_layout(
         title="Where each electrode's phosphene falls in the visual field",
         xaxis_title="Horizontal position (deg; negative = left of fixation)",
-        yaxis_title="Vertical position (deg)", height=420, template="plotly_white",
+        yaxis_title="Vertical position (deg)", height=420,
         yaxis=dict(scaleanchor="x"), margin=dict(l=50, r=20, t=50, b=40),
         legend=dict(orientation="h", y=-0.2, font=dict(size=10)))
     st.plotly_chart(fig_vf, use_container_width=True)
 with col2:
     thr_grid = np.where(working, thr, np.nan).reshape(rows, cols)
-    fig_thr = go.Figure(go.Heatmap(z=thr_grid, colorscale="Viridis",
+    fig_thr = go.Figure(go.Heatmap(z=thr_grid, colorscale=ui.SEQUENTIAL,
                                    colorbar=dict(title=dict(text="uA", side="right"))))
     fig_thr.update_layout(
         title="Phosphene threshold per electrode (blank = not working)",
-        xaxis_title="Column (towards the periphery)", yaxis_title="Row", height=420,
-        template="plotly_white", yaxis=dict(autorange="reversed"),
+        xaxis_title="Column (towards the periphery)", yaxis_title="Row", height=420, yaxis=dict(autorange="reversed"),
         margin=dict(l=50, r=20, t=50, b=40))
     st.plotly_chart(fig_thr, use_container_width=True)
 
@@ -369,8 +349,7 @@ with col1:
             f"{trains[e].amplitude_uA:.0f} | {trains[e].charge_per_phase_nC:.1f} |")
     fig_p.update_layout(
         title=f"Current on one electrode per band, frame {frame_idx}",
-        xaxis_title="Time within the frame (ms)", yaxis_title="Current (uA)", height=320,
-        template="plotly_white", margin=dict(l=50, r=20, t=40, b=40),
+        xaxis_title="Time within the frame (ms)", yaxis_title="Current (uA)", height=320, margin=dict(l=50, r=20, t=40, b=40),
         legend=dict(orientation="h", y=-0.3, font=dict(size=10)))
     st.plotly_chart(fig_p, use_container_width=True)
 with col2:
@@ -411,7 +390,7 @@ with col1:
     fig_img.update_layout(
         title=f"Predicted percept, frame {frame_idx} ({frame_idx * result.frame_ms:.0f} ms)",
         xaxis_title="Horizontal position (deg)", yaxis_title="Vertical position (deg)",
-        height=380, template="plotly_white", yaxis=dict(scaleanchor="x"),
+        height=380, yaxis=dict(scaleanchor="x"),
         margin=dict(l=50, r=20, t=40, b=40))
     st.plotly_chart(fig_img, use_container_width=True)
 with col2:
@@ -423,12 +402,12 @@ with col2:
                                        line=dict(color=color, width=2),
                                        name=f"electrodes on the {name.split(' (')[0].lower()}"))
     fig_b.add_trace(go.Scatter(x=frame_t_ms, y=result.percept_brightness,
-                               line=dict(color="#1e293b", width=2, dash="dot"),
+                               line=dict(color=ui.PALETTE["ink"], width=2, dash="dot"),
                                name="all working electrodes"))
-    fig_b.add_vline(x=frame_idx * result.frame_ms, line_color="#94a3b8", line_dash="dash")
+    fig_b.add_vline(x=frame_idx * result.frame_ms, line_color=ui.PALETTE["faint"], line_dash="dash")
     fig_b.update_layout(title="Mean phosphene brightness over time (model units, 0 to 1)",
                         xaxis_title="Time (ms)", yaxis_title="Brightness", yaxis_range=[0, 1.05],
-                        height=380, template="plotly_white", margin=dict(l=50, r=20, t=40, b=40),
+                        height=380, margin=dict(l=50, r=20, t=40, b=40),
                         legend=dict(orientation="h", y=-0.25, font=dict(size=10)))
     st.plotly_chart(fig_b, use_container_width=True)
 
@@ -478,10 +457,5 @@ explain(
     "sessions just to tell evoked phosphenes from spontaneous ones. The curve says how fast "
     "learning might go, not how good the final result would be.", "caveat")
 
-st.markdown("---")
-st.markdown("""
-<div style="text-align:center; color:#94a3b8; font-size:12px; padding:20px 0;">
-    SynapseFlow Neural Simulation Sandbox — Built by Umut Akarsu<br>
-    A simulation for exploring ideas. Not a medical device or a clinical protocol.
-</div>
-""", unsafe_allow_html=True)
+ui.footnote("SynapseFlow sandbox. A simulation for exploring ideas, not a medical device "
+            "or a clinical protocol.")
