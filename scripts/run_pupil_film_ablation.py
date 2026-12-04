@@ -116,10 +116,15 @@ def pupil_z(level: np.ndarray, detector: int = 0, outlier_z: float = 5.0) -> np.
     return zscore_within_subject(mean)
 
 
-def load_subject(path: Path, n_channels: int) -> dict:
+def load_subject(path: Path, n_channels: int, join_epochs: bool = False) -> dict:
     d = np.load(path, allow_pickle=False)
     seq = d["seq_of_epoch"]
+    X = d["X"][:, :n_channels]
+    if join_epochs:
+        # one 4 s input per sequence: the digit-4 and digit-5 epochs side by side
+        X = np.stack([np.concatenate(list(X[seq == i]), axis=1) for i in range(len(d["task"]))])
     z = pupil_z(d["pupil_level"])
+    seq = d["seq_of_epoch"]
     channels = [str(c) for c in d["channels"]]
     # posterior alpha power of the decoded epochs themselves (average reference), per sequence
     raw = d["X"] - d["X"].mean(axis=1, keepdims=True)
@@ -129,13 +134,14 @@ def load_subject(path: Path, n_channels: int) -> dict:
     return {
         "epoch_alpha": ep_alpha,
         # the first 32 channels of this cap are the standard 32-channel 10-20 layout
-        "X": robust_euclidean_align(d["X"][:, :n_channels]),
-        "y": d["task"][seq].astype(np.int64),
-        "seq": seq,
+        "X": robust_euclidean_align(X),
+        "y": (d["task"] if join_epochs else d["task"][seq]).astype(np.int64),
+        "seq": np.arange(len(d["task"])) if join_epochs else seq,
         "task": d["task"].astype(np.int64),
         "length": d["length"],
         "z": z,
         "state_seq": state_vector(z),
+        "n_correct": d["n_correct"].astype(float),
         "base_alpha": d["base_alpha"], "base_theta": d["base_theta"], "base_broad": d["base_broad"],
         "channels": channels,
         "seq_onset_s": d["seq_onset_s"],
@@ -145,10 +151,10 @@ def load_subject(path: Path, n_channels: int) -> dict:
 _CACHE: dict = {}
 
 
-def load_all(data_dir: Path, subjects: list[str], n_channels: int) -> dict:
-    key = (str(data_dir), tuple(subjects), n_channels)
+def load_all(data_dir: Path, subjects: list[str], n_channels: int, join_epochs: bool = False) -> dict:
+    key = (str(data_dir), tuple(subjects), n_channels, join_epochs)
     if key not in _CACHE:
-        _CACHE[key] = {s: load_subject(data_dir / f"sub-{s}.npz", n_channels) for s in subjects}
+        _CACHE[key] = {s: load_subject(data_dir / f"sub-{s}.npz", n_channels, join_epochs) for s in subjects}
     return _CACHE[key]
 
 
@@ -231,9 +237,9 @@ def train_one(mode: str, train, val, n_ch: int, n_t: int, epochs: int, seed: int
 
 def run_job(job: tuple) -> dict:
     """One (fold, seed, condition): train one model. Runs in a worker process."""
-    data_dir, subjects, fold, seed, cond, epochs, threads, n_eval_perm, n_channels = job
+    data_dir, subjects, fold, seed, cond, epochs, threads, n_eval_perm, n_channels, join = job
     torch.set_num_threads(threads)
-    data = load_all(Path(data_dir), subjects, n_channels)
+    data = load_all(Path(data_dir), subjects, n_channels, join)
     tr, va, te = fold["train"], fold["val"], fold["test"]
     every = tr + va + te
     n_ch, n_t = data[tr[0]]["X"].shape[1:]
@@ -350,7 +356,8 @@ def sanity(data: dict) -> dict:
     """
     keys = ("pre_alpha_posterior", "pre_alpha_posterior_within_class", "pre_alpha_posterior_detrended",
             "pre_theta_frontal", "pre_broadband", "task_alpha_posterior", "task_alpha_posterior_detrended",
-            "time_on_task", "pre_alpha_vs_time_on_task_NOT_PUPIL")
+            "time_on_task", "lag1_autocorrelation", "recall_fraction_memory_trials",
+            "pre_alpha_vs_time_on_task_NOT_PUPIL")
     rows = {k: [] for k in keys}
 
     def resid(v, D):
@@ -366,6 +373,15 @@ def sanity(data: dict) -> dict:
         # nuisance design: class and a quadratic time-on-task trend
         D = np.c_[np.ones(ok.sum()), d["task"][ok], order[ok], order[ok] ** 2]
         rows["time_on_task"].append(stats.spearmanr(z[ok], order[ok])[0])
+        # is the state slow (correlated between consecutive sequences), as tonic arousal should be?
+        zs = z[np.argsort(d["seq_onset_s"])]
+        both = np.isfinite(zs[:-1]) & np.isfinite(zs[1:])
+        rows["lag1_autocorrelation"].append(stats.spearmanr(zs[:-1][both], zs[1:][both])[0])
+        # does it relate to behaviour? fraction of digits recalled, memory trials, length partialled out
+        mem = ok & (d["task"] == 1)
+        L = np.c_[np.ones(mem.sum()), d["length"][mem] == 9, d["length"][mem] == 13].astype(float)
+        rows["recall_fraction_memory_trials"].append(
+            stats.spearmanr(resid(z[mem], L), resid(d["n_correct"][mem] / d["length"][mem], L))[0])
         rows["task_alpha_posterior"].append(stats.spearmanr(z[ok], d["epoch_alpha"][ok])[0])
         rows["task_alpha_posterior_detrended"].append(
             stats.spearmanr(resid(z[ok], D), resid(d["epoch_alpha"][ok], D))[0])
@@ -444,6 +460,10 @@ def main() -> None:
     ap.add_argument("--eval-perms", type=int, default=5)
     ap.add_argument("--max-pupil-missing", type=float, default=0.3,
                     help="exclude subjects with more than this fraction of sequences lacking a pupil state")
+    ap.add_argument("--join-epochs", action="store_true",
+                    help="decode one 4 s input per sequence (digits 4+5 joined) instead of two 2 s epochs")
+    ap.add_argument("--baseline-only", action="store_true",
+                    help="train only the unconditioned EEGNet (to check the task is decodable at all)")
     ap.add_argument("--analysis-only", action="store_true", help="skip network training")
     ap.add_argument("--out", type=Path, default=ROOT / "checkpoints" / "pupil_film_ablation.json")
     args = ap.parse_args()
@@ -456,7 +476,7 @@ def main() -> None:
     excluded = {s: round(m, 3) for s, m in missing.items() if s not in subjects}
     if excluded:
         print(f"excluded for missing pupil data (> {args.max_pupil_missing:.0%} of sequences): {excluded}")
-    data = load_all(args.data, subjects, args.channels)
+    data = load_all(args.data, subjects, args.channels, args.join_epochs)
     folds = make_folds(subjects, args.folds, args.val_subjects)
     n_seq = [len(d["task"]) for d in data.values()]
     summary = {
@@ -490,15 +510,28 @@ def main() -> None:
 
     if not args.analysis_only:
         t0 = time.time()
-        jobs = [(str(args.data), subjects, f, seed, cond, args.epochs, args.threads, args.eval_perms, args.channels)
-                for seed in range(args.seeds) for f in folds for cond in TRAINED]
-        results = []
+        jobs = [(str(args.data), subjects, f, seed, cond, args.epochs, args.threads, args.eval_perms, args.channels,
+                 args.join_epochs)
+                for seed in range(args.seeds) for f in folds
+                for cond in (["none"] if args.baseline_only else TRAINED)]
+        # finished jobs are appended to a sidecar file so an interrupted run can be resumed
+        done_path = args.out.with_suffix(".jobs.jsonl")
+        results = [json.loads(ln) for ln in done_path.read_text().splitlines()] if done_path.exists() else []
+        have = {(r["fold"], r["seed"], r["cond"]) for r in results}
+        jobs = [j for j in jobs if (j[2]["fold"], j[3], j[4]) not in have]
+        if have:
+            print(f"resuming: {len(have)} jobs already done, {len(jobs)} to run")
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
             for r in pool.map(run_job, jobs):
                 results.append(r)
+                with done_path.open("a") as fh:
+                    fh.write(json.dumps(r) + "\n")
                 print(f"fold {r['fold']} seed {r['seed']} {r['cond']:10s} ({r['seconds'] / 60:.1f} min, "
                       f"epoch {r['epoch']}, val {r['val']:.3f}): " +
                       "  ".join(f"{c}={np.mean(a):.3f}" for c, a in r["acc"].items()), flush=True)
+        if args.baseline_only:
+            print(f"baseline mean balanced accuracy: {np.mean([np.mean(r['acc']['none']) for r in results]):.3f}")
+            return
         summary.update(summarise(results, folds))
         summary["total_time_s"] = time.time() - t0
         print("\nmean balanced accuracy over held-out subjects:")
