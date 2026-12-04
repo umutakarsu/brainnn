@@ -54,6 +54,19 @@ class SynestheticNet(nn.Module):
                 config=config.synesthesia,
             )
 
+        # Lateral injectors — map the (batch, latent_dim) lateral signal a modality
+        # receives at a layer onto that layer's conv channels, so it is added to the
+        # activations the next layer (and the final projection) actually read.
+        # No bias: with zero coupling strength the injection is exactly zero and the
+        # encoders behave as if they were unconnected.
+        self.lateral_injectors = nn.ModuleDict()
+        for layer_idx in config.synesthesia.connection_layers:
+            for mod_type in self.modality_types:
+                conv = self.encoders[mod_type.value].conv_layers[layer_idx][0]
+                self.lateral_injectors[f"{layer_idx}_{mod_type.value}"] = nn.Linear(
+                    config.latent_dim, conv.out_channels, bias=False
+                )
+
         # Fusion layer — combines all modality outputs into a single representation
         num_modalities = len(config.modalities)
         self.fusion = nn.Sequential(
@@ -89,29 +102,23 @@ class SynestheticNet(nn.Module):
 
         # Initialize hidden states
         current: dict[ModalityType, torch.Tensor] = {m: inputs[m] for m in active_modalities}
-        all_intermediates: dict[ModalityType, list[torch.Tensor]] = {m: [] for m in active_modalities}
 
         for layer_idx in range(num_layers):
-            # Run each encoder's single layer
+            # Run each encoder's single layer and read out its latent summary
             layer_outputs: dict[ModalityType, torch.Tensor] = {}
             for mod in active_modalities:
                 encoder: BaseModalityEncoder = self.encoders[mod.value]
-                # Run the specific layer
                 h = encoder.conv_layers[layer_idx](current[mod])
-                flat = h.flatten(1)
-                projected = encoder.layer_projections[layer_idx](flat)
-                layer_outputs[mod] = projected
-                current[mod] = h  # Keep spatial representation for next conv layer
+                layer_outputs[mod] = encoder.layer_projections[layer_idx](h.flatten(1))
+                current[mod] = h
 
-            # Apply lateral connections at this layer if configured
+            # Inject the lateral signals into the activations the next layer reads
             if str(layer_idx) in self.projection_banks:
                 lateral_signals = self.projection_banks[str(layer_idx)](layer_outputs)
-                for mod in active_modalities:
-                    if mod in lateral_signals:
-                        layer_outputs[mod] = layer_outputs[mod] + lateral_signals[mod]
-
-            for mod in active_modalities:
-                all_intermediates[mod].append(layer_outputs[mod])
+                for mod, lateral in lateral_signals.items():
+                    h = current[mod]
+                    per_channel = self.lateral_injectors[f"{layer_idx}_{mod.value}"](lateral)
+                    current[mod] = h + per_channel.view(*per_channel.shape, *([1] * (h.dim() - 2)))
 
         # Step 2: Final projection per modality
         per_modality_outputs: dict[ModalityType, torch.Tensor] = {}
