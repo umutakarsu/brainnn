@@ -218,6 +218,64 @@ PHENOTYPES = {
 
 
 # ---------------------------------------------------------------------------
+# Data-derived phenotypes (UCLA CNP stop-signal go RTs, OpenNeuro ds000030)
+# ---------------------------------------------------------------------------
+#
+# These are the explicit, opt-in counterpart to the hand-set profiles above.
+# They are kept out of ``PHENOTYPES`` so that nothing changes by default.
+#
+# What the data constrain is the reaction-time distribution, i.e. the drift,
+# boundary and non-decision time of the diffusion rule and how those vary
+# between people. Those live in ``brainnn.behavior.CNP_GROUP_DISTRIBUTIONS``
+# and are turned into per-participant ``RTParams`` by
+# ``brainnn.behavior.simulate_fitted_group``. Reaction times cannot tell
+# dopamine from acetylcholine from norepinephrine, so the neuromodulator
+# settings here are simply the neurotypical ones for BOTH groups, and the
+# state is made stationary so that it contributes a constant gain:
+#
+#   - ``lapse_rate = 0``: a lapse mixture did not improve held-out likelihood
+#     in either group (scripts/fit_adhd_cnp.py), so none is included.
+#   - ``fatigue_rate = 0`` and ``acetylcholine_gain = 0``: with 96 go trials
+#     per person no time-on-task dynamics were estimated.
+#
+# The two entries are therefore identical apart from their names. That is the
+# finding, not an omission: in this adult sample the ADHD and control go-RT
+# distributions do not differ detectably (see checkpoints/adhd_cnp_fit.json).
+
+def _cnp_phenotype(name: str, description: str) -> Phenotype:
+    return replace(
+        NEUROTYPICAL,
+        name=name,
+        description=description,
+        acetylcholine_gain=0.0,
+        lapse_rate=0.0,
+        lapse_depth=0.0,
+        precision_jitter=0.0,   # unused by the diffusion rule
+        fatigue_rate=0.0,
+    )
+
+
+CNP_CONTROL = _cnp_phenotype(
+    "Control adults (CNP, data-derived)",
+    "Stationary state with neurotypical neuromodulator settings. Reaction-time "
+    "parameters are fitted to 124 control adults' stop-signal go trials.",
+)
+
+CNP_ADHD = _cnp_phenotype(
+    "ADHD adults (CNP, data-derived)",
+    "Stationary state with neurotypical neuromodulator settings, because "
+    "reaction times do not identify neuromodulators. Reaction-time parameters "
+    "are fitted to 40 adults with ADHD; they do not differ detectably from "
+    "the control fit.",
+)
+
+DATA_DERIVED_PHENOTYPES = {
+    "cnp_control": CNP_CONTROL,
+    "cnp_adhd": CNP_ADHD,
+}
+
+
+# ---------------------------------------------------------------------------
 # Medications
 # ---------------------------------------------------------------------------
 
@@ -415,18 +473,22 @@ def get_phenotype(name: str, medication: str = "none") -> Phenotype:
     """Look up a phenotype by key, optionally applying a medication.
 
     Args:
-        name: one of ``PHENOTYPES``.
+        name: one of ``PHENOTYPES`` (hand-set) or ``DATA_DERIVED_PHENOTYPES``
+            (fitted to participant data; opt-in by key).
         medication: one of ``MEDICATIONS``.
 
     Raises:
         KeyError: if either key is unknown.
     """
-    if name not in PHENOTYPES:
-        raise KeyError(f"Unknown phenotype {name!r}. Options: {sorted(PHENOTYPES)}")
+    if name not in PHENOTYPES and name not in DATA_DERIVED_PHENOTYPES:
+        raise KeyError(
+            f"Unknown phenotype {name!r}. Options: "
+            f"{sorted(PHENOTYPES) + sorted(DATA_DERIVED_PHENOTYPES)}"
+        )
     if medication not in MEDICATIONS:
         raise KeyError(
             f"Unknown medication {medication!r}. Options: {sorted(MEDICATIONS)}"
         )
-    pheno = PHENOTYPES[name]
+    pheno = PHENOTYPES.get(name) or DATA_DERIVED_PHENOTYPES[name]
     med = MEDICATIONS[medication]
     return pheno if med is None else pheno.with_medication(med)
