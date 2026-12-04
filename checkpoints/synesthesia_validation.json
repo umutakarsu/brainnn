@@ -1,0 +1,886 @@
+{
+  "literature": {
+    "battery_cutoff": 1.0,
+    "battery_controls_typical_score": 2.0,
+    "battery_uniform_random_score": 3.0,
+    "witthoft_median_consistency": 0.676,
+    "witthoft_median_speeded_congruency_accuracy": 0.9032,
+    "eagleman2007_speeded_accuracy_synesthetes": 0.94,
+    "eagleman2007_speeded_accuracy_controls": 0.67,
+    "witthoft_n": 6588,
+    "witthoft_magnet_synesthetes": 400,
+    "provenance": "Eagleman et al. 2007 (PMC4118597) and Witthoft et al. 2015 (PLoS ONE 10.1371/journal.pone.0118996) full texts, read through an automated page summariser; n and the magnet count were also recomputed from the Zenodo data."
+  },
+  "model": {
+    "letter_encoder_accuracy": 0.9596154093742371,
+    "grapheme_code_dim": 256,
+    "n_color_units": 256,
+    "regimes": {
+      "control": {
+        "initial_density": 0.25,
+        "hebbian": true,
+        "hebbian_lr": 0.05,
+        "pruning": true,
+        "pruning_failure_rate": 0.1,
+        "feedback_gain": 1.0,
+        "init_scale": 0.01,
+        "dev_epochs": 150,
+        "dev_competition": 100.0,
+        "dev_noise": 0.01,
+        "adult_noise": 0.015,
+        "report_sharpness": 200.0
+      },
+      "pruning_failure": {
+        "initial_density": 0.25,
+        "hebbian": true,
+        "hebbian_lr": 0.05,
+        "pruning": true,
+        "pruning_failure_rate": 0.9,
+        "feedback_gain": 1.0,
+        "init_scale": 0.01,
+        "dev_epochs": 150,
+        "dev_competition": 100.0,
+        "dev_noise": 0.01,
+        "adult_noise": 0.015,
+        "report_sharpness": 200.0
+      },
+      "disinhibition": {
+        "initial_density": 0.25,
+        "hebbian": true,
+        "hebbian_lr": 0.05,
+        "pruning": true,
+        "pruning_failure_rate": 0.1,
+        "feedback_gain": 10.0,
+        "init_scale": 0.01,
+        "dev_epochs": 150,
+        "dev_competition": 100.0,
+        "dev_noise": 0.01,
+        "adult_noise": 0.015,
+        "report_sharpness": 200.0
+      },
+      "hyperconnectivity": {
+        "initial_density": 1.0,
+        "hebbian": true,
+        "hebbian_lr": 0.05,
+        "pruning": true,
+        "pruning_failure_rate": 0.1,
+        "feedback_gain": 1.0,
+        "init_scale": 0.01,
+        "dev_epochs": 150,
+        "dev_competition": 100.0,
+        "dev_noise": 0.01,
+        "adult_noise": 0.015,
+        "report_sharpness": 200.0
+      }
+    },
+    "provenance": "All parameter values are hand-set. They were adjusted once during development (noise level, code dimension, control point) while watching the consistency score; they were not fitted to the dataset."
+  },
+  "real_data": {
+    "provenance": "recomputed here from the Zenodo archive (EaglemanColoredAlphabets.mat)",
+    "n_subjects": 6588,
+    "n_with_all_26_letters": 4269,
+    "fraction_letters_without_color": 0.04292186259399374,
+    "magnet_matches_ge10": 400,
+    "magnet_matches_ge10_fraction": 0.06071645415907711,
+    "magnet_matches_mean": 4.628263509411051,
+    "magnet_matches_mean_among_ge10": 14.63,
+    "magnet_matches_histogram": [
+      100,
+      413,
+      878,
+      1313,
+      1161,
+      1043,
+      670,
+      333,
+      172,
+      105,
+      73,
+      47,
+      43,
+      30,
+      35,
+      26,
+      31,
+      30,
+      15,
+      9,
+      12,
+      12,
+      10,
+      9,
+      5,
+      5,
+      8
+    ],
+    "modal_color_per_letter": {
+      "A": {
+        "color": "red",
+        "share": 0.5340012143290832
+      },
+      "B": {
+        "color": "blue",
+        "share": 0.4014875531268974
+      },
+      "C": {
+        "color": "yellow",
+        "share": 0.35853066180935034
+      },
+      "D": {
+        "color": "blue",
+        "share": 0.1885245901639344
+      },
+      "E": {
+        "color": "green",
+        "share": 0.24210686095931996
+      },
+      "F": {
+        "color": "green",
+        "share": 0.2355798421372192
+      },
+      "G": {
+        "color": "green",
+        "share": 0.3283242258652095
+      },
+      "H": {
+        "color": "orange",
+        "share": 0.27428658166363085
+      },
+      "I": {
+        "color": "white",
+        "share": 0.33986035215543414
+      },
+      "J": {
+        "color": "orange",
+        "share": 0.16545233758348513
+      },
+      "K": {
+        "color": "orange",
+        "share": 0.17471159684274437
+      },
+      "L": {
+        "color": "yellow",
+        "share": 0.25910746812386154
+      },
+      "M": {
+        "color": "red",
+        "share": 0.30373406193078323
+      },
+      "N": {
+        "color": "orange",
+        "share": 0.25
+      },
+      "O": {
+        "color": "white",
+        "share": 0.3441105039465695
+      },
+      "P": {
+        "color": "purple",
+        "share": 0.17395264116575593
+      },
+      "Q": {
+        "color": "purple",
+        "share": 0.2040072859744991
+      },
+      "R": {
+        "color": "red",
+        "share": 0.37143290831815423
+      },
+      "S": {
+        "color": "yellow",
+        "share": 0.24772313296903462
+      },
+      "T": {
+        "color": "blue",
+        "share": 0.19899817850637522
+      },
+      "U": {
+        "color": "yellow",
+        "share": 0.15846994535519127
+      },
+      "V": {
+        "color": "purple",
+        "share": 0.2017304189435337
+      },
+      "W": {
+        "color": "blue",
+        "share": 0.24028536733454767
+      },
+      "X": {
+        "color": "black",
+        "share": 0.2777777777777778
+      },
+      "Y": {
+        "color": "yellow",
+        "share": 0.44201578627808136
+      },
+      "Z": {
+        "color": "black",
+        "share": 0.28536733454766244
+      }
+    },
+    "mean_modal_share_per_letter": 0.276983793377236,
+    "between_person_palette_distance": 1.0516010246650176,
+    "distinct_categories_per_person": 8.814710705083158,
+    "color_word_initial_shares": {
+      "B": 0.4014875531268974,
+      "G": 0.3283242258652095,
+      "R": 0.37143290831815423,
+      "Y": 0.44201578627808136,
+      "O": 0.07437765634486945,
+      "P": 0.17395264116575593,
+      "W": 0.04234972677595628
+    }
+  },
+  "regimes_no_exposure": {
+    "control": {
+      "n": 200,
+      "consistency_score": {
+        "mean": 1.785410075240112,
+        "sd": 0.1458534893189075,
+        "median": 1.7835269928909838,
+        "p10": 1.6005526839827116,
+        "p90": 1.9620810958055348
+      },
+      "fraction_below_cutoff": 0.0,
+      "speeded_congruency_accuracy": {
+        "mean": 0.6883173076923077,
+        "sd": 0.02198205426281071,
+        "median": 0.6875,
+        "p10": 0.6634615384615384,
+        "p90": 0.7163461538461539
+      },
+      "stroop_rt_effect_s": {
+        "mean": -0.00019926057844370349,
+        "sd": 0.0010785586697507506,
+        "median": -0.00027285890134293167,
+        "p10": -0.001511927352717668,
+        "p90": 0.0012484031999455908
+      },
+      "stroop_fraction_positive": 0.4,
+      "stroop_cohens_dz": -0.18474709260809297,
+      "stroop_accuracy_cost": -3.94403659112208e-05,
+      "adult_wiring_density": 0.02495857238769531,
+      "within_person_pick_distance": 0.595136691746704,
+      "within_person_retest_palette_distance": 0.3456140884757042,
+      "between_person_palette_distance": 0.36505240201950073,
+      "between_over_within": 1.0562428274539595,
+      "distinct_categories_per_person": 5.325,
+      "mean_modal_share_per_letter": 0.28057692307692306
+    },
+    "pruning_failure": {
+      "n": 200,
+      "consistency_score": {
+        "mean": 0.9032361588965431,
+        "sd": 0.24761151551311125,
+        "median": 0.900180321368049,
+        "p10": 0.5898053734619748,
+        "p90": 1.2305230928986668
+      },
+      "fraction_below_cutoff": 0.675,
+      "speeded_congruency_accuracy": {
+        "mean": 0.8675,
+        "sd": 0.035609620991984295,
+        "median": 0.8701923076923077,
+        "p10": 0.8221153846153846,
+        "p90": 0.9134615384615384
+      },
+      "stroop_rt_effect_s": {
+        "mean": 0.03940386777697254,
+        "sd": 0.0087931159160134,
+        "median": 0.038483822708021254,
+        "p10": 0.02918124394642846,
+        "p90": 0.050642183609427106
+      },
+      "stroop_fraction_positive": 1.0,
+      "stroop_cohens_dz": 4.481217824640866,
+      "stroop_accuracy_cost": 0.00850608237984073,
+      "adult_wiring_density": 0.224986572265625,
+      "within_person_pick_distance": 0.30107871963218097,
+      "within_person_retest_palette_distance": 0.21403217058628798,
+      "between_person_palette_distance": 1.1313687562942505,
+      "between_over_within": 5.285975249398942,
+      "distinct_categories_per_person": 5.375,
+      "mean_modal_share_per_letter": 0.30769230769230765
+    },
+    "disinhibition": {
+      "n": 200,
+      "consistency_score": {
+        "mean": 1.5720160963824614,
+        "sd": 0.33824426294015086,
+        "median": 1.5570540347522026,
+        "p10": 1.110273866152173,
+        "p90": 2.0333338420509786
+      },
+      "fraction_below_cutoff": 0.05,
+      "speeded_congruency_accuracy": {
+        "mean": 0.7573317307692307,
+        "sd": 0.04703879545061626,
+        "median": 0.7548076923076923,
+        "p10": 0.6971153846153846,
+        "p90": 0.8129807692307692
+      },
+      "stroop_rt_effect_s": {
+        "mean": 0.053611485858444746,
+        "sd": 0.02119323343825874,
+        "median": 0.05079369502170222,
+        "p10": 0.03056158566556081,
+        "p90": 0.08718924055675506
+      },
+      "stroop_fraction_positive": 1.0,
+      "stroop_cohens_dz": 2.5296510801255785,
+      "stroop_accuracy_cost": 0.01496809805633385,
+      "adult_wiring_density": 0.02500274658203125,
+      "within_person_pick_distance": 0.5240053654608203,
+      "within_person_retest_palette_distance": 0.3505565024912357,
+      "between_person_palette_distance": 1.058354377746582,
+      "between_over_within": 3.019069309014007,
+      "distinct_categories_per_person": 5.235,
+      "mean_modal_share_per_letter": 0.3030769230769231
+    },
+    "hyperconnectivity": {
+      "n": 200,
+      "consistency_score": {
+        "mean": 1.798062465970895,
+        "sd": 0.19923111982105587,
+        "median": 1.806420357204423,
+        "p10": 1.5320528466254884,
+        "p90": 2.0496316818795517
+      },
+      "fraction_below_cutoff": 0.0,
+      "speeded_congruency_accuracy": {
+        "mean": 0.7112019230769231,
+        "sd": 0.036377224199445474,
+        "median": 0.7115384615384616,
+        "p10": 0.6634615384615384,
+        "p90": 0.7596153846153846
+      },
+      "stroop_rt_effect_s": {
+        "mean": 0.0038748094877786533,
+        "sd": 0.003004186673000254,
+        "median": 0.0035960394857182387,
+        "p10": 0.00033176168132222913,
+        "p90": 0.00871208252028508
+      },
+      "stroop_fraction_positive": 0.93,
+      "stroop_cohens_dz": 1.2898031678933308,
+      "stroop_accuracy_cost": 0.0007594270259347408,
+      "adult_wiring_density": 0.10013694763183593,
+      "within_person_pick_distance": 0.5993541553236318,
+      "within_person_retest_palette_distance": 0.3595102545619011,
+      "between_person_palette_distance": 0.6226669549942017,
+      "between_over_within": 1.7319866320725206,
+      "distinct_categories_per_person": 4.93,
+      "mean_modal_share_per_letter": 0.295
+    },
+    "provenance": "No letter-colour pairs are shown, so the mapping is not built in. Whether a regime falls below the cutoff depends on hand-set noise and knob values (see sweeps). Emergent: a stable mapping forms at all from random initial weights; it differs between people; the Stroop sign and speeded accuracy follow from it; the mechanisms differ. The Stroop sign is close to guaranteed by an excitatory letter->colour connection."
+  },
+  "sweeps_from_control": {
+    "provenance": "One knob varied from the control point, others fixed. Emergent: the shape and ceiling of each curve.",
+    "pruning_failure_rate": [
+      {
+        "value": 0.02,
+        "median_score": 1.760506925602945,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6890224358974358,
+        "stroop_rt_effect_s": -0.0006343806739304773
+      },
+      {
+        "value": 0.05,
+        "median_score": 1.7805042405111284,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6883012820512822,
+        "stroop_rt_effect_s": -0.0007106162781639262
+      },
+      {
+        "value": 0.1,
+        "median_score": 1.819046401203825,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6879807692307691,
+        "stroop_rt_effect_s": -0.00048787894929431066
+      },
+      {
+        "value": 0.2,
+        "median_score": 1.8770843699402087,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.7005608974358974,
+        "stroop_rt_effect_s": 0.0010703292479341375
+      },
+      {
+        "value": 0.4,
+        "median_score": 1.5803080190972136,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.7698717948717947,
+        "stroop_rt_effect_s": 0.01077482284056158
+      },
+      {
+        "value": 0.6,
+        "median_score": 1.201676196754117,
+        "fraction_below_cutoff": 0.23333333333333334,
+        "speeded_accuracy": 0.8309294871794871,
+        "stroop_rt_effect_s": 0.0230879760106948
+      },
+      {
+        "value": 0.8,
+        "median_score": 0.9719051181149488,
+        "fraction_below_cutoff": 0.5333333333333333,
+        "speeded_accuracy": 0.8584935897435897,
+        "stroop_rt_effect_s": 0.03494777839681496
+      },
+      {
+        "value": 1.0,
+        "median_score": 0.7690879822049113,
+        "fraction_below_cutoff": 0.7666666666666667,
+        "speeded_accuracy": 0.8806891025641026,
+        "stroop_rt_effect_s": 0.047383795852896565
+      }
+    ],
+    "feedback_gain": [
+      {
+        "value": 1,
+        "median_score": 1.819046401203825,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6879807692307691,
+        "stroop_rt_effect_s": -0.00048787894929431066
+      },
+      {
+        "value": 2,
+        "median_score": 1.8801650173439577,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6985576923076925,
+        "stroop_rt_effect_s": 0.0025965153971052443
+      },
+      {
+        "value": 4,
+        "median_score": 1.7395638883592288,
+        "fraction_below_cutoff": 0.016666666666666666,
+        "speeded_accuracy": 0.7314102564102565,
+        "stroop_rt_effect_s": 0.015455093040636756
+      },
+      {
+        "value": 8,
+        "median_score": 1.5793874061443178,
+        "fraction_below_cutoff": 0.03333333333333333,
+        "speeded_accuracy": 0.7584134615384615,
+        "stroop_rt_effect_s": 0.042665474376986444
+      },
+      {
+        "value": 16,
+        "median_score": 1.5184411539180078,
+        "fraction_below_cutoff": 0.05,
+        "speeded_accuracy": 0.7648237179487178,
+        "stroop_rt_effect_s": 0.09938731349490856
+      },
+      {
+        "value": 32,
+        "median_score": 1.4550680481911384,
+        "fraction_below_cutoff": 0.05,
+        "speeded_accuracy": 0.7643429487179486,
+        "stroop_rt_effect_s": 0.1727279702808384
+      },
+      {
+        "value": 64,
+        "median_score": 1.4681452549220284,
+        "fraction_below_cutoff": 0.06666666666666667,
+        "speeded_accuracy": 0.7648237179487177,
+        "stroop_rt_effect_s": 0.050145764308447784
+      }
+    ],
+    "initial_density": [
+      {
+        "value": 0.05,
+        "median_score": 1.7452402437965457,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6900641025641027,
+        "stroop_rt_effect_s": -0.0006100728009229543
+      },
+      {
+        "value": 0.1,
+        "median_score": 1.7622248387823884,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6875,
+        "stroop_rt_effect_s": -0.0006165834947928901
+      },
+      {
+        "value": 0.25,
+        "median_score": 1.819046401203825,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.6879807692307691,
+        "stroop_rt_effect_s": -0.00048787894929431066
+      },
+      {
+        "value": 0.5,
+        "median_score": 1.8188493969187571,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.684775641025641,
+        "stroop_rt_effect_s": 0.00042471668101811316
+      },
+      {
+        "value": 0.75,
+        "median_score": 1.8434728798702753,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.7048076923076922,
+        "stroop_rt_effect_s": 0.0025817400353696915
+      },
+      {
+        "value": 1.0,
+        "median_score": 1.812384299714932,
+        "fraction_below_cutoff": 0.0,
+        "speeded_accuracy": 0.7166666666666667,
+        "stroop_rt_effect_s": 0.003942074427352813
+      }
+    ]
+  },
+  "no_hebbian_learning": {
+    "regime": "pruning_failure with hebbian=False",
+    "median_score": 1.8011616320492556,
+    "fraction_below_cutoff": 0.0,
+    "provenance": "Ablation: random initial weights, never trained."
+  },
+  "magnet_exposure": {
+    "provenance": "BUILT IN: these people are shown the magnet colours during Hebbian learning, so matching the magnet set is the training signal coming back out. Only the dose needed, the non-expression in controls and the unexposed baseline are informative.",
+    "dose_response": [
+      {
+        "regime": "pruning_failure",
+        "paired_fraction": 0.0,
+        "mean_magnet_matches": 3.45,
+        "fraction_ge10_matches": 0.0,
+        "median_score": 0.9482480229167582,
+        "fraction_below_cutoff": 0.5833333333333334
+      },
+      {
+        "regime": "pruning_failure",
+        "paired_fraction": 0.02,
+        "mean_magnet_matches": 5.25,
+        "fraction_ge10_matches": 0.0,
+        "median_score": 0.9928178164287069,
+        "fraction_below_cutoff": 0.5166666666666667
+      },
+      {
+        "regime": "pruning_failure",
+        "paired_fraction": 0.05,
+        "mean_magnet_matches": 8.766666666666667,
+        "fraction_ge10_matches": 0.36666666666666664,
+        "median_score": 0.9957203677281204,
+        "fraction_below_cutoff": 0.5166666666666667
+      },
+      {
+        "regime": "pruning_failure",
+        "paired_fraction": 0.1,
+        "mean_magnet_matches": 13.85,
+        "fraction_ge10_matches": 1.0,
+        "median_score": 1.0935607867956034,
+        "fraction_below_cutoff": 0.36666666666666664
+      },
+      {
+        "regime": "pruning_failure",
+        "paired_fraction": 0.2,
+        "mean_magnet_matches": 17.616666666666667,
+        "fraction_ge10_matches": 1.0,
+        "median_score": 1.147515740715837,
+        "fraction_below_cutoff": 0.31666666666666665
+      },
+      {
+        "regime": "pruning_failure",
+        "paired_fraction": 0.5,
+        "mean_magnet_matches": 21.333333333333332,
+        "fraction_ge10_matches": 1.0,
+        "median_score": 1.1080951566905883,
+        "fraction_below_cutoff": 0.31666666666666665
+      },
+      {
+        "regime": "control",
+        "paired_fraction": 0.0,
+        "mean_magnet_matches": 3.466666666666667,
+        "fraction_ge10_matches": 0.0,
+        "median_score": 1.8096209773435614,
+        "fraction_below_cutoff": 0.0
+      },
+      {
+        "regime": "control",
+        "paired_fraction": 0.02,
+        "mean_magnet_matches": 4.983333333333333,
+        "fraction_ge10_matches": 0.0,
+        "median_score": 1.797341875302104,
+        "fraction_below_cutoff": 0.0
+      },
+      {
+        "regime": "control",
+        "paired_fraction": 0.05,
+        "mean_magnet_matches": 7.616666666666666,
+        "fraction_ge10_matches": 0.18333333333333332,
+        "median_score": 1.8195817113247847,
+        "fraction_below_cutoff": 0.0
+      },
+      {
+        "regime": "control",
+        "paired_fraction": 0.1,
+        "mean_magnet_matches": 9.45,
+        "fraction_ge10_matches": 0.5166666666666667,
+        "median_score": 1.8454462592131815,
+        "fraction_below_cutoff": 0.0
+      },
+      {
+        "regime": "control",
+        "paired_fraction": 0.2,
+        "mean_magnet_matches": 11.283333333333333,
+        "fraction_ge10_matches": 0.85,
+        "median_score": 1.8917322799366398,
+        "fraction_below_cutoff": 0.0
+      },
+      {
+        "regime": "control",
+        "paired_fraction": 0.5,
+        "mean_magnet_matches": 12.1,
+        "fraction_ge10_matches": 0.8833333333333333,
+        "median_score": 1.8919421843490385,
+        "fraction_below_cutoff": 0.0
+      }
+    ]
+  },
+  "population_with_exposure": {
+    "provenance": "BUILT IN for the 7 colour-word letters and for magnet-exposed people. Exposure assumptions (hypotheses, not fitted): magnet set for the real prevalence 400/6588 of people; colour-word initials (B blue, G green, R red, Y yellow, O orange, P purple, W white) for an arbitrary 50% of people; paired fraction 0.2. Everything else in the table is unexplained by design.",
+    "n": 800,
+    "fraction_exposed_to_magnets": 0.04875,
+    "fraction_ge10_magnet_matches": 0.05,
+    "mean_magnet_matches": 3.97875,
+    "mean_magnet_matches_among_exposed": 15.743589743589743,
+    "mean_magnet_matches_among_unexposed": 3.375821287779238,
+    "modal_color_per_letter": {
+      "A": {
+        "color": "blue",
+        "share": 0.195
+      },
+      "B": {
+        "color": "blue",
+        "share": 0.56875
+      },
+      "C": {
+        "color": "orange",
+        "share": 0.24
+      },
+      "D": {
+        "color": "orange",
+        "share": 0.27625
+      },
+      "E": {
+        "color": "blue",
+        "share": 0.36625
+      },
+      "F": {
+        "color": "purple",
+        "share": 0.42375
+      },
+      "G": {
+        "color": "green",
+        "share": 0.50625
+      },
+      "H": {
+        "color": "red",
+        "share": 0.31625
+      },
+      "I": {
+        "color": "yellow",
+        "share": 0.3
+      },
+      "J": {
+        "color": "blue",
+        "share": 0.25625
+      },
+      "K": {
+        "color": "blue",
+        "share": 0.28875
+      },
+      "L": {
+        "color": "blue",
+        "share": 0.29875
+      },
+      "M": {
+        "color": "blue",
+        "share": 0.17875
+      },
+      "N": {
+        "color": "red",
+        "share": 0.29
+      },
+      "O": {
+        "color": "orange",
+        "share": 0.3575
+      },
+      "P": {
+        "color": "purple",
+        "share": 0.4825
+      },
+      "Q": {
+        "color": "green",
+        "share": 0.24375
+      },
+      "R": {
+        "color": "red",
+        "share": 0.3675
+      },
+      "S": {
+        "color": "blue",
+        "share": 0.36
+      },
+      "T": {
+        "color": "yellow",
+        "share": 0.3
+      },
+      "U": {
+        "color": "green",
+        "share": 0.22875
+      },
+      "V": {
+        "color": "yellow",
+        "share": 0.28875
+      },
+      "W": {
+        "color": "white",
+        "share": 0.4725
+      },
+      "X": {
+        "color": "blue",
+        "share": 0.245
+      },
+      "Y": {
+        "color": "yellow",
+        "share": 0.44125
+      },
+      "Z": {
+        "color": "blue",
+        "share": 0.295
+      }
+    },
+    "color_word_initial_shares": {
+      "B": 0.56875,
+      "G": 0.50625,
+      "R": 0.3675,
+      "Y": 0.44125,
+      "O": 0.3575,
+      "P": 0.4825,
+      "W": 0.4725
+    },
+    "letters_with_real_modal_color": [
+      "B",
+      "G",
+      "P",
+      "R",
+      "Y"
+    ],
+    "n_letters_with_real_modal_color": 5,
+    "frequency_table_correlation_with_real": 0.4821218450809068,
+    "no_exposure_baseline": {
+      "n_letters_with_real_modal_color": 4,
+      "frequency_table_correlation_with_real": 0.3438383642518457
+    }
+  },
+  "letter_similarity_test": {
+    "provenance": "EMERGENT, not trained: no colours are shown in these simulations. Tests whether letter pairs that the model gives the same colour (because their glyph codes are similar) are the pairs real synesthetes give the same colour category. Real subjects with >=10 magnet matches excluded. p-values permute letter identities (Mantel test, one-sided).",
+    "model_vs_real": {
+      "spearman_r": 0.13775022636731,
+      "p_permutation": 0.01219756048790242,
+      "n_pairs": 325
+    },
+    "encoder_code_similarity_vs_real": {
+      "spearman_r": 0.21518675825424294,
+      "p_permutation": 0.0001999600079984003,
+      "n_pairs": 325
+    },
+    "pixel_overlap_vs_real": {
+      "spearman_r": 0.10936884973694791,
+      "p_permutation": 0.09318136372725455,
+      "n_pairs": 325
+    },
+    "model_vs_encoder_code_similarity": {
+      "spearman_r": 0.8116967516093724,
+      "p_permutation": 0.0001999600079984003,
+      "n_pairs": 325
+    },
+    "model_top_pairs": [
+      {
+        "pair": "IT",
+        "model_same_share": 0.9983333333333333,
+        "real_same_share": 0.10026905829596412
+      },
+      {
+        "pair": "FP",
+        "model_same_share": 0.755,
+        "real_same_share": 0.12921057177405423
+      },
+      {
+        "pair": "KX",
+        "model_same_share": 0.7133333333333334,
+        "real_same_share": 0.1643886220908755
+      },
+      {
+        "pair": "HR",
+        "model_same_share": 0.7133333333333334,
+        "real_same_share": 0.12476305359296916
+      },
+      {
+        "pair": "IY",
+        "model_same_share": 0.7066666666666667,
+        "real_same_share": 0.1836514223982715
+      },
+      {
+        "pair": "TY",
+        "model_same_share": 0.705,
+        "real_same_share": 0.11325724319578578
+      },
+      {
+        "pair": "OQ",
+        "model_same_share": 0.6616666666666666,
+        "real_same_share": 0.18300153139356815
+      },
+      {
+        "pair": "HN",
+        "model_same_share": 0.6233333333333333,
+        "real_same_share": 0.19872127181613963
+      }
+    ],
+    "real_same_share_mean": 0.12510400317331657,
+    "model_same_share_mean": 0.2552820512820513
+  },
+  "code_decorrelation_sensitivity": {
+    "provenance": "The grapheme code's decorrelation exponent (default 0.5) is a hand-set modelling choice; this block repeats the key measures at 0 (raw code) and 1 (letters nearly orthogonal) in the pruning_failure regime.",
+    "rows": [
+      {
+        "decorrelation": 0.0,
+        "median_score": 0.7813814915665931,
+        "fraction_below_cutoff": 0.7833333333333333,
+        "distinct_categories_per_person": 4.166666666666667,
+        "magnet_matches_at_fraction_0.2": 14.05,
+        "letter_similarity_model_vs_real": {
+          "spearman_r": 0.21499858270255456,
+          "p_permutation": 0.0004997501249375312,
+          "n_pairs": 325
+        }
+      },
+      {
+        "decorrelation": 0.5,
+        "median_score": 0.8852061254129591,
+        "fraction_below_cutoff": 0.7,
+        "distinct_categories_per_person": 5.533333333333333,
+        "magnet_matches_at_fraction_0.2": 17.35,
+        "letter_similarity_model_vs_real": {
+          "spearman_r": 0.1778704223920932,
+          "p_permutation": 0.0024987506246876563,
+          "n_pairs": 325
+        }
+      },
+      {
+        "decorrelation": 1.0,
+        "median_score": 1.7063876344447781,
+        "fraction_below_cutoff": 0.016666666666666666,
+        "distinct_categories_per_person": 6.35,
+        "magnet_matches_at_fraction_0.2": 20.483333333333334,
+        "letter_similarity_model_vs_real": {
+          "spearman_r": 0.03083807727082265,
+          "p_permutation": 0.3073463268365817,
+          "n_pairs": 325
+        }
+      }
+    ]
+  }
+}
