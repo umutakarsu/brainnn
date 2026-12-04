@@ -39,6 +39,20 @@ An [independent literature synthesis](neuromod_bci_synthesis.md) confirmed that 
 | Training time | 13.8 min | Full 9-fold LOSO on CPU. |
 | Dataset | BNCI2014_001 | 9 subjects × 22-ch EEG × 4-class motor imagery @ 250 Hz. |
 
+### How this compares with a standard baseline
+
+The transformer is not the strongest model on this benchmark. A compact CNN ([EEGNet, Lawhern et al. 2018](https://doi.org/10.1088/1741-2552/aace8c); the implementation in [`decoder/eegnet.py`](src/brainnn/decoder/eegnet.py), about 2K parameters) under a stricter protocol does better:
+
+| Model (LOSO, BNCI2014_001) | Mean held-out accuracy | SD across subjects |
+|---|---:|---:|
+| EEG transformer, 664K params (this repo's headline number) | 40.0% | 12.8% |
+| EEGNet | 47.1% | 15.2% |
+| EEGNet + Euclidean alignment | 51.3% | 14.4% |
+
+Euclidean alignment helps on 7 of 9 subjects. The EEGNet rows hold one training subject out per fold to choose the stopping epoch, so they train on 7 subjects rather than 8 and never select on test labels; input is decimated to 125 Hz; single seed. Euclidean alignment uses the held-out subject's own unlabelled trials, so that row is transductive rather than strictly zero-shot. The gap is consistent with the transformer overfitting its training subjects. For any downstream claim the stronger baseline is the one to beat, and the transformer is kept mainly because the dashboard's attention and logit-lens views depend on it.
+
+Reproduce: `python scripts/run_eegnet_loso.py` (about 30 min on CPU) writes `checkpoints/eegnet_loso.json`.
+
 ## The dashboard
 
 An interactive Streamlit dashboard walks through the full pipeline — raw EEG, frequency content, baseline prediction, attention heatmaps, per-layer "logit lens" trajectory, neuromodulator-conditioned prediction, and pharmacological state-comparison.

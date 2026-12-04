@@ -25,6 +25,9 @@ class EEGNet(nn.Module):
         D: depth multiplier for depthwise conv
         F2: number of pointwise filters in separable conv
         dropout: dropout rate
+        kernel_length: temporal filter length in samples. Defaults to
+            n_samples // 4; Lawhern et al. use half the sampling rate
+            (e.g. 125 at 250 Hz), which is the better choice for long epochs.
     """
 
     def __init__(
@@ -36,9 +39,11 @@ class EEGNet(nn.Module):
         D: int = 2,
         F2: int = 16,
         dropout: float = 0.25,
+        kernel_length: int | None = None,
     ) -> None:
         super().__init__()
-        kernel_length = max(n_samples // 4, 4)
+        if kernel_length is None:
+            kernel_length = max(n_samples // 4, 4)
 
         # Block 1: temporal convolution + depthwise spatial convolution
         self.temporal_conv = nn.Conv2d(1, F1, (1, kernel_length), padding="same", bias=False)

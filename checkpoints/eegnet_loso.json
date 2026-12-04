@@ -1,0 +1,126 @@
+{
+  "dataset": "BNCI2014_001",
+  "model": "EEGNet-8,2 (125 Hz input, kernel 64, dropout 0.5)",
+  "protocol": "LOSO; one training subject held out for epoch selection; EA uses the held-out subject's unlabelled trials",
+  "epochs": 60,
+  "seeds": 1,
+  "mean": {
+    "no_ea": 0.4710648148148149,
+    "ea": 0.5125385802469135
+  },
+  "std": {
+    "no_ea": 0.15192708234138322,
+    "ea": 0.14448315346382037
+  },
+  "per_fold": [
+    {
+      "subject": 1,
+      "val_subject": 2,
+      "no_ea": 0.6649305555555556,
+      "no_ea_epochs": [
+        37
+      ],
+      "ea": 0.6440972222222222,
+      "ea_epochs": [
+        17
+      ]
+    },
+    {
+      "subject": 2,
+      "val_subject": 3,
+      "no_ea": 0.2760416666666667,
+      "no_ea_epochs": [
+        11
+      ],
+      "ea": 0.3072916666666667,
+      "ea_epochs": [
+        51
+      ]
+    },
+    {
+      "subject": 3,
+      "val_subject": 4,
+      "no_ea": 0.6579861111111112,
+      "no_ea_epochs": [
+        19
+      ],
+      "ea": 0.7552083333333334,
+      "ea_epochs": [
+        50
+      ]
+    },
+    {
+      "subject": 4,
+      "val_subject": 5,
+      "no_ea": 0.4409722222222222,
+      "no_ea_epochs": [
+        10
+      ],
+      "ea": 0.390625,
+      "ea_epochs": [
+        34
+      ]
+    },
+    {
+      "subject": 5,
+      "val_subject": 6,
+      "no_ea": 0.28125,
+      "no_ea_epochs": [
+        12
+      ],
+      "ea": 0.3715277777777778,
+      "ea_epochs": [
+        47
+      ]
+    },
+    {
+      "subject": 6,
+      "val_subject": 7,
+      "no_ea": 0.3385416666666667,
+      "no_ea_epochs": [
+        43
+      ],
+      "ea": 0.4079861111111111,
+      "ea_epochs": [
+        27
+      ]
+    },
+    {
+      "subject": 7,
+      "val_subject": 8,
+      "no_ea": 0.3802083333333333,
+      "no_ea_epochs": [
+        21
+      ],
+      "ea": 0.4947916666666667,
+      "ea_epochs": [
+        33
+      ]
+    },
+    {
+      "subject": 8,
+      "val_subject": 9,
+      "no_ea": 0.625,
+      "no_ea_epochs": [
+        45
+      ],
+      "ea": 0.6302083333333334,
+      "ea_epochs": [
+        31
+      ]
+    },
+    {
+      "subject": 9,
+      "val_subject": 1,
+      "no_ea": 0.5746527777777778,
+      "no_ea_epochs": [
+        44
+      ],
+      "ea": 0.6111111111111112,
+      "ea_epochs": [
+        27
+      ]
+    }
+  ],
+  "total_time_s": 1730.6326801776886
+}
