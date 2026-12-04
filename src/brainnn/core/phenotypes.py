@@ -11,7 +11,7 @@ Theoretical basis
 -----------------
 The central computational account used here is the **tonic/phasic dopamine**
 model (Grace 1991, *Neuroscience* 41:1-24; applied to ADHD in Grace 2001 and
-Tripp & Wickens 2008, *J Child Psychol Psychiatry* 49:691-704):
+Sikström & Söderlund 2007, *Psychol Rev* 114:1047-1075):
 
     Tonic dopamine sets the background level and, via autoreceptor feedback,
     *suppresses* the size of phasic bursts. Lower tonic DA therefore

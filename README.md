@@ -53,7 +53,7 @@ An interactive Streamlit dashboard walks through the full pipeline — raw EEG, 
 
 ![Focused vs tired — pharmacological dissociation](docs/img/focused_vs_tired.png)
 
-*The same trial, decoded under two contrasting inferred neuromodulator states. This is the falsifiability test-in-silico — cholinergic vs dopaminergic manipulation should produce distinguishable decoder outputs.*
+*The same trial, decoded under two contrasting inferred neuromodulator states. This is the layout of the falsifiability test-in-silico — cholinergic vs dopaminergic manipulation should produce distinguishable decoder outputs. **Status: the dashboard's FiLM head is untrained.** Its output layer is zero-initialised and the shipped checkpoint contains base-model weights only, so the two states produce identical logits there. A trained head did not help either — see the ablation result below.*
 
 Run locally:
 ```bash
@@ -141,7 +141,19 @@ The [refactor commit](https://github.com/umutakarsu/brainnn/commit/4ee2ba4) spli
 
 **Literature review confirmed novelty.** A subsequent independent literature synthesis (using [OpenScience](https://github.com/synthetic-sciences/openscience) with 5 parallel review passes across arXiv, PubMed, and CrossRef) found *no prior work conditions a BCI decoder on a 3-dimensional neuromodulator estimate*. The full synthesis with citations is in [`neuromod_bci_synthesis.md`](neuromod_bci_synthesis.md).
 
-**Falsifiability built in from the start.** Following [Frank, Seeberger & O'Reilly (2004, *Science*)](https://doi.org/10.1126/science.1102941)'s double-dissociation logic, the module includes a `shuffled_neuromod()` control that breaks trial↔state pairing. If the true and shuffled conditioning give the same accuracy, the FiLM head is adding capacity without information — the paper claim fails. If true ≫ shuffled, the conditioning is doing real work.
+**Falsifiability designed in from the start.** Following [Frank, Seeberger & O'Reilly (2004, *Science*)](https://doi.org/10.1126/science.1102941)'s double-dissociation logic, the module includes a `shuffled_neuromod()` control that breaks trial↔state pairing. If the true and shuffled conditioning give the same accuracy, the FiLM head is adding capacity without information — the paper claim fails. If true ≫ shuffled, the conditioning is doing real work.
+
+**Ablation result: null.** `python scripts/run_film_ablation.py` trains the base transformer per LOSO fold, freezes it, fits the FiLM head on its features, and evaluates zero-shot on the held-out subject (3 head seeds per fold; numbers in [`checkpoints/film_ablation.json`](checkpoints/film_ablation.json)).
+
+| Condition | Mean held-out accuracy |
+|---|---:|
+| Base model, no conditioning | 39.6% |
+| FiLM head, constant neutral state (head retrained only) | 39.7% |
+| FiLM head, each trial's own state | 39.7% |
+| FiLM head, states shuffled across trials | 39.7% |
+| FiLM head, states shuffled within class | 39.7% |
+
+True minus shuffled is +0.0 points (SD across folds 0.3, positive in 5 of 9 folds). With the current setup the conditioning carries no usable information: by the test's own logic, the claim fails as implemented. Three things limit what this null says about the idea itself. The state is not measured — it is two hand-built EEG proxies (per-trial variance and relative alpha power) plus a constant for dopamine, computed from the same epoch the decoder already sees. The base model is frozen and already fits its training subjects closely, which leaves the FiLM head little to learn from. And motor imagery within a session has no manipulated or labelled state for conditioning to track. A fair test needs an independent state signal (pupillometry, or a dataset with fatigue or workload labels) and conditioning trained jointly with the backbone.
 
 ## The ADHD model (v0.3)
 
@@ -149,9 +161,9 @@ The attention module began as a single-parameter-set "ADHD simulation" — which
 
 ![ADHD validation — RT distributions and effect sizes](docs/img/adhd_validation.png)
 
-*Left: simulated reaction-time distributions. ADHD phenotypes gain a heavy right tail from attentional lapses rather than shifting uniformly. Right: Cohen's d against the neurotypical group for each ex-Gaussian parameter, with the meta-analytic bands in grey.*
+*Left: simulated reaction-time distributions. ADHD phenotypes gain a heavy right tail rather than shifting uniformly. Right: Cohen's d against the neurotypical group for each ex-Gaussian parameter, with the meta-analytic bands in grey.*
 
-**Mechanism.** Three phenotypes (neurotypical, ADHD-combined, ADHD-inattentive) in [`core/phenotypes.py`](src/brainnn/core/phenotypes.py), built on the tonic/phasic dopamine account ([Grace 1991](https://doi.org/10.1016/0306-4522(91)90196-U); [Tripp & Wickens 2008](https://doi.org/10.1111/j.1469-7610.2007.01851.x)): low tonic dopamine disinhibits phasic bursts via autoreceptor feedback, so immediate reward pulls disproportionately hard. Dopamine is now `tonic + phasic` with the components tracked separately. Attentional **lapses** — stochastic per-step collapses of precision — are the mechanism that generates the slow tail. Nine medications are expressed as deltas on the phenotype parameters, grouped by mechanism — stimulants (methylphenidate, amphetamine, lisdexamfetamine), norepinephrine reuptake inhibitors (atomoxetine, viloxazine), alpha-2 agonists (guanfacine, clonidine), and off-label agents (bupropion, modafinil) — each with brand names and a plain-language mechanism note in the dashboard. The model has no pharmacokinetics, so drugs that are the same molecule at the synapse (amphetamine and its prodrug lisdexamfetamine) land nearly identically; directions are grounded in pharmacology, magnitudes are illustrative. One emergent prediction worth noting: clonidine barely reduces the simulated τ and, applied to the inattentive phenotype, deepens hypoarousal — because it lowers tonic NE, which the Yerkes-Dodson precision term penalises. That matches the clinical picture (clonidine suits hyperactive and sleep-disturbed presentations better than sluggish ones) and was not hand-coded.
+**Mechanism.** Three phenotypes (neurotypical, ADHD-combined, ADHD-inattentive) in [`core/phenotypes.py`](src/brainnn/core/phenotypes.py), built on the tonic/phasic dopamine account ([Grace 1991](https://doi.org/10.1016/0306-4522(91)90196-U); applied to ADHD by [Sikström & Söderlund 2007](https://doi.org/10.1037/0033-295X.114.4.1047)): low tonic dopamine disinhibits phasic bursts via autoreceptor feedback, so immediate reward pulls disproportionately hard. Dopamine is now `tonic + phasic` with the components tracked separately. Attentional **lapses** — stochastic per-step collapses of precision — were intended as the mechanism that generates the slow tail, but an ablation shows they are not what does it (see below). Nine medications are expressed as deltas on the phenotype parameters, grouped by mechanism — stimulants (methylphenidate, amphetamine, lisdexamfetamine), norepinephrine reuptake inhibitors (atomoxetine, viloxazine), alpha-2 agonists (guanfacine, clonidine), and off-label agents (bupropion, modafinil) — each with brand names and a plain-language mechanism note in the dashboard. The model has no pharmacokinetics, so drugs that are the same molecule at the synapse (amphetamine and its prodrug lisdexamfetamine) land nearly identically; directions are grounded in pharmacology, magnitudes are illustrative. One emergent prediction worth noting: clonidine barely reduces the simulated τ and, applied to the inattentive phenotype, deepens hypoarousal — because it lowers tonic NE, which the Yerkes-Dodson precision term penalises. That matches the clinical picture (clonidine suits hyperactive and sleep-disturbed presentations better than sluggish ones) and was not hand-coded.
 
 **Prediction tested.** The most replicated behavioural signature of ADHD is increased reaction-time variability concentrated in the slow tail. In the ex-Gaussian decomposition the group difference is largest in **τ** (tail), moderate in **σ** (spread), smallest in **μ** (centre) — [Leth-Steensen et al. 2000](https://doi.org/10.1016/S0001-6918(00)00019-6); [Kofler et al. 2013](https://doi.org/10.1016/j.cpr.2013.06.001) meta-analysis. [`behavior.py`](src/brainnn/behavior.py) turns the state trajectory into reaction times, fits an ex-Gaussian by MLE per simulated participant, and compares groups.
 
@@ -161,7 +173,7 @@ The attention module began as a single-parameter-set "ADHD simulation" — which
 | ADHD — combined | 396 | 39 | 121 | +2.27 | +0.61 | +0.54 | τ > σ > μ ✓ |
 | ADHD — inattentive | 413 | 42 | 152 | +2.48 | +1.04 | +0.87 | τ > σ > μ ✓ |
 
-**What this does and does not show.** Both phenotypes reproduce the published *ordering*. The *magnitude* of τ is overproduced — simulated ADHD/control τ ratios run ~4× against ~1.5–2.5× in published data, so d(τ) lands roughly twice the meta-analytic band. The likely cause is that decision time is hyperbolic in precision, which amplifies lapses non-linearly; a shallower coupling is the obvious next thing to try. Parameters were hand-set to reproduce the qualitative pattern, not fitted to participant data, and reproducing an ordering is weak evidence on its own. These caveats are encoded in [`LITERATURE_PATTERN`](src/brainnn/behavior.py) and shown on the dashboard. Tuning was stopped after four passes rather than overfit to the target bands.
+**What this does and does not show.** Both phenotypes reproduce the published *ordering*. The *magnitude* of τ is overproduced — simulated ADHD/control τ ratios run ~4× against ~1.5–2.5× in published data, so d(τ) lands roughly twice the meta-analytic band. An ablation locates the cause: with `lapse_rate` set to 0 for every phenotype, ADHD-combined τ barely moves (122 → 113 ms, d(τ) 2.60 → 2.50; 60 participants × 300 trials). The tail is produced by trial-to-trial `precision_jitter`, which is set higher for the ADHD phenotypes, passed through a decision time that is hyperbolic in precision — not by the discrete lapse mechanism. So the model currently reproduces the signature through continuous precision variability, and the lapse account it was built to test is not what the validation supports. A single-boundary diffusion rule is now available as an opt-in (`RTParams(rt_model="diffusion")`), where the skew comes from within-trial noise instead of jitter. With the phenotypes left untouched it brings the τ ratio into the published range (1.9× combined, 2.5× inattentive) but breaks the ordering for the combined phenotype (d(τ) 1.54, d(μ) 1.51, d(σ) 1.33), because lower drift shifts the whole distribution rather than only the tail. It is not the default: making it work needs the phenotypes re-derived so that lapses, not a drift gap, carry the group difference. Parameters were hand-set to reproduce the qualitative pattern, not fitted to participant data, and reproducing an ordering is weak evidence on its own. These caveats are encoded in [`LITERATURE_PATTERN`](src/brainnn/behavior.py) and shown on the dashboard. Tuning was stopped after four passes rather than overfit to the target bands.
 
 **Two bugs fixed on the way.** The phasic norepinephrine burst was being overwritten by the very next `update()` — it survived zero timesteps, which contradicts the Yu & Dayan framing of NE as a transient unexpected-uncertainty signal. And the `focus` weights summed to 1.2, so hyperfocus fired far too readily. The first behavioural run also exposed that fatigue marched monotonically to 1.0, producing a *left*-skewed RT distribution; it now plateaus at a phenotype-specific ceiling.
 
@@ -171,13 +183,14 @@ Reproduce: `python scripts/validate_adhd.py` writes `checkpoints/adhd_validation
 
 - [x] Cross-subject transformer prototype with LOSO evaluation
 - [x] FiLM neuromodulator conditioning (Dayan-corrected)
-- [x] Shuffle-control ablation utility
+- [x] Shuffle-control ablation run under LOSO — null result with EEG-derived state proxies
+- [ ] Re-test conditioning with an independent state signal and joint training
 - [x] Interactive dashboard with attention + logit lens visualization
 - [x] Peter Dayan design review
 - [x] Independent literature synthesis
 - [x] ADHD phenotypes with tonic/phasic dopamine, attentional lapses, and medication modifiers
 - [x] Reaction-time validation against the ex-Gaussian ADHD signature (ordering reproduced; τ magnitude overproduced)
-- [ ] Shallower RT–precision coupling to bring d(τ) into the meta-analytic band
+- [ ] Re-derive phenotypes for the diffusion RT rule so that d(τ) lands in the meta-analytic band with lapses, not jitter or a drift gap, carrying the tail
 - [ ] Pupillometry integration to replace EEG-based NE proxy ([Joshi et al. 2016](https://doi.org/10.1016/j.neuron.2015.11.028))
 - [ ] Within-subject cognitive-load manipulation validation
 - [ ] Scale to Meta Brain2Qwerty-tier public MEG datasets

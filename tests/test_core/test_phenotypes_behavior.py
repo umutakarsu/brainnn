@@ -268,3 +268,30 @@ def test_every_medication_reduces_lapses():
         if k == "none":
             continue
         assert get_phenotype("adhd_combined", k).lapse_rate < base, k
+
+
+# --- experimental diffusion decision rule ---------------------------------
+
+def test_diffusion_rule_mean_matches_first_passage_time():
+    """Mean decision time of a single-boundary diffusion is boundary / drift."""
+    from brainnn.behavior import RTParams, trial_rt
+
+    params = RTParams(rt_model="diffusion", motor_noise_ms=0.0)
+    state = BrainState(phenotype=get_phenotype("neurotypical"))
+    state.reset()
+    rng = np.random.default_rng(0)
+    rts = np.array([trial_rt(state, params, rng) for _ in range(20_000)])
+
+    drift = params.diff_drift_scale * state.precision * (0.70 + 0.30 * state.value_gate)
+    expected = params.non_decision_ms + 1000.0 * params.diff_boundary / drift
+    assert rts.mean() == pytest.approx(expected, rel=0.02)
+    assert np.mean((rts - rts.mean()) ** 3) > 0  # right-skewed without any jitter
+
+
+def test_unknown_rt_model_raises():
+    from brainnn.behavior import RTParams, trial_rt
+
+    state = BrainState(phenotype=get_phenotype("neurotypical"))
+    state.reset()
+    with pytest.raises(ValueError):
+        trial_rt(state, RTParams(rt_model="nope"), np.random.default_rng(0))

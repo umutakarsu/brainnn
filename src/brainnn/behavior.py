@@ -27,8 +27,14 @@ uniform slowing (Sonuga-Barke & Castellanos 2007, *Neurosci Biobehav Rev*
 31:977-986).
 
 That ordering — ``tau > sigma > mu`` — is the prediction this model is tested
-against. The lapse mechanism in :class:`brainnn.core.state.BrainState` is the
-only thing in the model that could produce it, so the test is informative.
+against.
+
+Caveat: the lapse mechanism in :class:`brainnn.core.state.BrainState` is *not*
+what produces the tail here. With ``lapse_rate=0`` for every phenotype the
+ADHD tau and d(tau) are almost unchanged; the tail comes from the higher
+``precision_jitter`` of the ADHD phenotypes passed through the hyperbolic
+``boundary / drift`` rule. Passing the ordering test therefore does not
+support the lapse account specifically.
 
 Honest scope
 ------------
@@ -65,8 +71,9 @@ class RTParams:
     by current attentional precision and value gating, and a response is made
     when it reaches a bound. Decision time is therefore ``boundary / drift``,
     which is hyperbolic in drift — a modest drop in precision produces a
-    disproportionately long RT. That non-linearity, combined with stochastic
-    lapses, is what generates a heavy right tail.
+    disproportionately long RT. That non-linearity, applied to trial-to-trial
+    precision jitter, is what generates the heavy right tail; stochastic
+    lapses contribute little (see the module docstring).
     """
 
     non_decision_ms: float = 180.0   # sensory encoding + motor execution
@@ -75,6 +82,18 @@ class RTParams:
     drift_floor: float = 0.35        # prevents divide-by-zero on total collapse
     motor_noise_ms: float = 22.0     # residual Gaussian variability
     max_rt_ms: float = 4000.0        # responses beyond this are treated as misses
+
+    # Decision rule. "hyperbolic" is the original deterministic boundary/drift
+    # with jittered precision. "diffusion" is a single-boundary diffusion: noisy
+    # evidence accumulates at a drift set by precision until it hits the bound,
+    # so decision time is a Wald (inverse-Gaussian) first-passage time. The skew
+    # then comes from within-trial noise and from low-drift trials (lapses),
+    # not from the phenotype's ``precision_jitter``, which this rule ignores.
+    # Experimental: phenotypes have not been re-tuned for it.
+    rt_model: str = "hyperbolic"
+    diff_boundary: float = 1.9       # bound, in units of the diffusion noise SD
+    diff_drift_scale: float = 17.5   # converts precision x motivation into drift (1/s)
+    diff_drift_floor: float = 0.5    # 1/s
 
 
 def trial_rt(state: BrainState, params: RTParams, rng: np.random.Generator) -> float:
@@ -89,6 +108,19 @@ def trial_rt(state: BrainState, params: RTParams, rng: np.random.Generator) -> f
     of the distribution. Without it the fit degenerates, with ``tau`` absorbing
     essentially all the variance and ``sigma`` collapsing to zero.
     """
+    if params.rt_model == "diffusion":
+        motivation = 0.70 + 0.30 * state.value_gate
+        drift = max(params.diff_drift_scale * state.precision * motivation,
+                    params.diff_drift_floor)
+        # First passage of unit-noise diffusion to a bound a at drift v:
+        # Wald with mean a/v and shape a^2 (seconds).
+        decision_s = rng.wald(params.diff_boundary / drift, params.diff_boundary ** 2)
+        rt = params.non_decision_ms + decision_s * 1000.0
+        rt += rng.normal(0.0, params.motor_noise_ms)
+        return float(np.clip(rt, 1.0, params.max_rt_ms))
+    if params.rt_model != "hyperbolic":
+        raise ValueError(f"unknown rt_model {params.rt_model!r}")
+
     jittered_precision = state.precision * (
         1.0 + rng.normal(0.0, state.phenotype.precision_jitter)
     )
@@ -294,6 +326,7 @@ def simulate_group(
     medication: str = "none",
     seed: int = 0,
     heterogeneity: float = 1.0,
+    params: Optional[RTParams] = None,
 ) -> dict:
     """Simulate a group of participants and fit each one individually.
 
@@ -315,7 +348,7 @@ def simulate_group(
             jitter_phenotype(pheno, p_rng, heterogeneity)
             if heterogeneity > 0 else pheno
         )
-        session = simulate_session(indiv, n_trials=n_trials, seed=seed * 10_000 + p)
+        session = simulate_session(indiv, n_trials=n_trials, seed=seed * 10_000 + p, params=params)
         fit = fit_exgaussian(session["rt"])
         iiv = iiv_metrics(session["rt"])
         mus.append(fit.mu)
@@ -366,9 +399,12 @@ LITERATURE_PATTERN = {
         "tau is overproduced: simulated ADHD/control tau ratios run ~3.5-5x "
         "against ~1.5-2.5x in published data, so the tau effect size lands "
         "roughly twice the meta-analytic band. The ordering is reproduced; "
-        "the magnitude is not. Likely cause: decision time is hyperbolic in "
-        "precision (boundary/drift), which amplifies lapses non-linearly. A "
-        "shallower RT-precision coupling is the obvious thing to try next.",
+        "the magnitude is not. Cause: the higher trial-to-trial precision "
+        "jitter of the ADHD phenotypes, passed through a decision time that "
+        "is hyperbolic in precision (boundary/drift).",
+        "The tail does not come from the lapse mechanism: setting lapse_rate "
+        "to 0 leaves tau and d(tau) almost unchanged. The ordering result "
+        "does not test the lapse account.",
         "Phenotype parameters were hand-set to reproduce the qualitative "
         "pattern, not fitted to participant data. Reproducing an ordering is "
         "weak evidence on its own; it is one of six possible orderings.",
