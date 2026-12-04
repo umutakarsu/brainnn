@@ -1,318 +1,399 @@
 """
 IC-LEM Dashboard — Multilingual Translation Module
 ====================================================
-Academic-grade translations: Turkish (TR), English (EN), German (DE)
+Strings for the dashboard in Turkish (TR), English (EN) and German (DE).
 
-All neuroscience and pharmacological terminology follows
-peer-reviewed conventions (APA, DGN, TND standards).
+House rules for these strings: plain factual wording, no emoji, no em- or
+en-dashes, no arrow glyphs. Anything that is a hand-set assumption rather
+than an output of the simulation is labelled as such.
 """
 
 T = {
-    # ── Language selector ──
-    "lang_label": {
-        "tr": "🌐 Dil",
-        "en": "🌐 Language",
-        "de": "🌐 Sprache",
-    },
-
     # ── Page header ──
     "page_title": {
-        "tr": "IC-LEM Simülasyon Dashboard",
-        "en": "IC-LEM Simulation Dashboard",
-        "de": "IC-LEM Simulationsdashboard",
+        "tr": "IC-LEM simülasyon paneli",
+        "en": "IC-LEM simulation dashboard",
+        "de": "IC-LEM-Simulationsdashboard",
     },
     "page_subtitle": {
-        "tr": "In Silico Closed-Loop Emotional Modulation",
-        "en": "In Silico Closed-Loop Emotional Modulation",
-        "de": "In-Silico-Closed-Loop-Emotionsmodulation",
+        "tr": (
+            "In silico kapalı döngü duygu modülasyonu. \"Beyond the Pill\": üç ilaç koşulu ve "
+            "bir kapalı döngü implant koşulu, aynı oyuncak devre modelinde."
+        ),
+        "en": (
+            "In silico closed-loop emotional modulation. \"Beyond the Pill\": three drug "
+            "conditions and one closed-loop implant condition in the same toy circuit model."
+        ),
+        "de": (
+            "In-silico-Closed-Loop-Emotionsmodulation. \"Beyond the Pill\": drei "
+            "Medikamentenbedingungen und eine Closed-Loop-Implantatbedingung im selben "
+            "vereinfachten Schaltkreismodell."
+        ),
     },
-    "page_desc": {
-        "tr": '"Beyond the Pill" — İlaç vs. Nöral İmplant Karşılaştırmalı Simülasyon Platformu',
-        "en": '"Beyond the Pill" — Comparative Drug vs. Neural Implant Simulation Platform',
-        "de": '"Beyond the Pill" — Vergleichende Simulations\u00ADplattform: Pharmakotherapie vs. neuronales Implantat',
+
+    # ── Scope note (always visible, near the top) ──
+    "scope_note": {
+        "tr": (
+            "**Bu sayfa ne gösteriyor.** Ateşleme hızı eğrileri, 180 nöronluk küçük bir "
+            "sızıntılı entegre-et-ateşle ağından gelir (BLA, mPFC, NAc; sabit tohum). İlaç ve "
+            "stimülasyon parametreleri elle belirlenmiştir, veriye uydurulmamıştır. Etki "
+            "başlangıç süreleri, uzamsal seçicilik yüzdeleri, karşılaştırma tablosu ve özet "
+            "skorlar elle girilmiş örnek değerlerdir; ölçüm ya da simülasyon çıktısı değildir. "
+            "Kapalı döngü koşulunda stimülasyon, BLA'ya doğrudan uygulanan elle ayarlanmış bir "
+            "hiperpolarize edici akım da içerir; bu yüzden BLA aktivitesindeki düşüşün bir "
+            "kısmı modelden kendiliğinden çıkmaz, modele önceden konmuştur. Buradaki hiçbir "
+            "şey klinik kanıt değildir."
+        ),
+        "en": (
+            "**What this page shows.** The firing-rate traces come from a small leaky "
+            "integrate-and-fire network of 180 neurons (BLA, mPFC, NAc; fixed seed). The drug "
+            "and stimulation parameters are set by hand, not fitted to data. Onset times, "
+            "spatial selectivity percentages, the comparison table and the summary scores are "
+            "illustrative values entered by hand; they are not measurements and not outputs "
+            "of the simulation. In the closed-loop condition the stimulation also includes a "
+            "hand-set hyperpolarising current applied directly to BLA, so part of the drop in "
+            "BLA activity is built into the model rather than emerging from it. Nothing here "
+            "is clinical evidence."
+        ),
+        "de": (
+            "**Was diese Seite zeigt.** Die Feuerratenkurven stammen aus einem kleinen "
+            "Leaky-Integrate-and-Fire-Netzwerk mit 180 Neuronen (BLA, mPFC, NAc; fester "
+            "Seed). Die Medikamenten- und Stimulationsparameter sind von Hand gesetzt und "
+            "nicht an Daten angepasst. Wirkungseintritt, räumliche Selektivität in Prozent, "
+            "die Vergleichstabelle und die Gesamtbewertungen sind von Hand eingetragene "
+            "Beispielwerte; sie sind weder Messungen noch Ergebnisse der Simulation. In der "
+            "Closed-Loop-Bedingung enthält die Stimulation zusätzlich einen von Hand "
+            "gesetzten hyperpolarisierenden Strom direkt auf die BLA. Ein Teil des Rückgangs "
+            "der BLA-Aktivität ist also in das Modell eingebaut und ergibt sich nicht aus "
+            "ihm. Nichts auf dieser Seite ist klinische Evidenz."
+        ),
     },
 
     # ── Sidebar ──
     "sidebar_title": {
-        "tr": "Simülasyon Kontrolleri",
-        "en": "Simulation Controls",
-        "de": "Simulationsparameter",
+        "tr": "Koşul",
+        "en": "Condition",
+        "de": "Bedingung",
     },
     "mode_label": {
-        "tr": "🔬 Müdahale Modu",
-        "en": "🔬 Intervention Mode",
-        "de": "🔬 Interventionsmodus",
-    },
-    "mode_help": {
-        "tr": "Karşılaştırmak istediğiniz tedavi yöntemini seçin.",
-        "en": "Select the therapeutic modality for comparison.",
-        "de": "Wählen Sie die therapeutische Modalität zum Vergleich.",
-    },
-    "bio_params_title": {
-        "tr": "🧬 Biyolojik Parametreler",
-        "en": "🧬 Biological Parameters",
-        "de": "🧬 Biologische Parameter",
-    },
-    "w_mpfc_bla_label": {
-        "tr": "mPFC → BLA Sinaptik Ağırlık (mV)",
-        "en": "mPFC → BLA Synaptic Weight (mV)",
-        "de": "mPFC → BLA Synaptisches Gewicht (mV)",
-    },
-    "w_mpfc_bla_help": {
-        "tr": "MDD'de düşük (~0.15), sağlıklıda yüksek (~0.60). Top-down kortiko-limbik kontrol gücü.",
-        "en": "Low in MDD (~0.15), healthy (~0.60). Top-down cortico-limbic regulatory strength.",
-        "de": "Niedrig bei MDD (~0,15), gesund (~0,60). Top-down-kortikolimbische Regulationsstärke.",
-    },
-    "noise_label": {
-        "tr": "Gürültü Seviyesi (%)",
-        "en": "Noise Level (%)",
-        "de": "Rauschpegel (%)",
-    },
-    "noise_help": {
-        "tr": "Gaussian gürültü — gerçek beyin sinyali gürültüsünü simüle eder.",
-        "en": "Gaussian noise — simulates realistic neural signal noise.",
-        "de": "Gauß-Rauschen — simuliert realistisches neuronales Signalrauschen.",
-    },
-    "cl_params_title": {
-        "tr": "🎛️ Kapalı Döngü Parametreleri",
-        "en": "🎛️ Closed-Loop Parameters",
-        "de": "🎛️ Closed-Loop-Parameter",
-    },
-    "threshold_label": {
-        "tr": "Müdahale Eşiği (Hz)",
-        "en": "Intervention Threshold (Hz)",
-        "de": "Interventionsschwelle (Hz)",
-    },
-    "threshold_help": {
-        "tr": "BLA ateşleme hızı bu değeri aştığında stimülasyon tetiklenir.",
-        "en": "Stimulation is triggered when BLA firing rate exceeds this value.",
-        "de": "Stimulation wird ausgelöst, wenn die BLA-Feuerungsrate diesen Wert überschreitet.",
-    },
-    "stim_label": {
-        "tr": "Stimülasyon Akımı (nA)",
-        "en": "Stimulation Current (nA)",
-        "de": "Stimulationsstrom (nA)",
-    },
-    "stim_help": {
-        "tr": "mPFC'ye uygulanan stimülasyon akım şiddeti.",
-        "en": "Stimulation current intensity applied to mPFC.",
-        "de": "Stimulationsstromstärke, die auf den mPFC angewendet wird.",
-    },
-    "sim_title": {
-        "tr": "Simülasyon",
-        "en": "Simulation",
-        "de": "Simulation",
-    },
-    "duration_label": {
-        "tr": "Süre (ms)",
-        "en": "Duration (ms)",
-        "de": "Dauer (ms)",
-    },
-    "run_button": {
-        "tr": "▶️ Simülasyonu Başlat",
-        "en": "▶️ Run Simulation",
-        "de": "▶️ Simulation starten",
+        "tr": "Müdahale",
+        "en": "Intervention",
+        "de": "Intervention",
     },
     "running_spinner": {
-        "tr": "simülasyonu çalışıyor...",
-        "en": "simulation running...",
+        "tr": "Simülasyon çalışıyor...",
+        "en": "Running simulation...",
         "de": "Simulation läuft...",
     },
-    "info_msg": {
-        "tr": "☝️ Yukarıdan bir tedavi yöntemi seçerek simülasyonu başlatın.",
-        "en": "☝️ Select a treatment above to start the simulation.",
-        "de": "☝️ Wählen Sie oben eine Behandlung aus, um die Simulation zu starten.",
-    },
 
-    # ── Drug descriptions (short) ──
+    # ── Treatment labels ──
+    "label_ssri": {
+        "tr": "SSRI (fluoksetin)",
+        "en": "SSRI (fluoxetine)",
+        "de": "SSRI (Fluoxetin)",
+    },
+    "label_benzo": {
+        "tr": "Benzodiazepin (alprazolam)",
+        "en": "Benzodiazepine (alprazolam)",
+        "de": "Benzodiazepin (Alprazolam)",
+    },
+    "label_ketamine": {
+        "tr": "Ketamin (esketamin)",
+        "en": "Ketamine (esketamine)",
+        "de": "Ketamin (Esketamin)",
+    },
+    "label_iclem": {
+        "tr": "Kapalı döngü implant (IC-LEM)",
+        "en": "Closed-loop implant (IC-LEM)",
+        "de": "Closed-Loop-Implantat (IC-LEM)",
+    },
+    "short_ssri": {"tr": "SSRI", "en": "SSRI", "de": "SSRI"},
+    "short_benzo": {"tr": "Benzodiazepin", "en": "Benzodiazepine", "de": "Benzodiazepin"},
+    "short_ketamine": {"tr": "Ketamin", "en": "Ketamine", "de": "Ketamin"},
+    "short_iclem": {"tr": "IC-LEM", "en": "IC-LEM", "de": "IC-LEM"},
+
+    # ── Condition descriptions (short) ──
     "desc_ssri": {
-        "tr": "En yaygın antidepresan. Beyindeki serotonin seviyesini artırır, ancak etkisi haftalarca sürer ve tüm beyni etkiler — sadece sorunlu bölgeyi değil.",
-        "en": "The most common antidepressant. It raises serotonin levels in the brain, but takes weeks to work and affects the entire brain — not just the problem area.",
-        "de": "Das häufigste Antidepressivum. Es erhöht den Serotoninspiegel im Gehirn, braucht aber Wochen und wirkt auf das gesamte Gehirn — nicht nur auf den Problembereich.",
+        "tr": (
+            "En yaygın antidepresan sınıfı. Serotonin düzeyini artırır; klinik etkisi "
+            "haftalar içinde ortaya çıkar ve tek bir devreyle sınırlı kalmaz."
+        ),
+        "en": (
+            "The most widely prescribed class of antidepressant. It raises serotonin levels; "
+            "the clinical effect takes weeks to appear and is not limited to one circuit."
+        ),
+        "de": (
+            "Die am häufigsten verordnete Klasse von Antidepressiva. Sie erhöht den "
+            "Serotoninspiegel; die klinische Wirkung tritt erst nach Wochen ein und ist "
+            "nicht auf einen Schaltkreis beschränkt."
+        ),
     },
     "desc_benzo": {
-        "tr": "Anksiyete ve panik atak için sık kullanılan sakinleştirici. Çok hızlı etki eder ama bağımlılık riski yüksektir ve düşünme hızını yavaşlatır.",
-        "en": "A widely used sedative for anxiety and panic attacks. Very fast-acting, but carries high dependence risk and slows cognitive processing.",
-        "de": "Ein weit verbreitetes Beruhigungsmittel gegen Angst und Panikattacken. Sehr schnell wirksam, aber mit hohem Abhängigkeitsrisiko und kognitiver Verlangsamung.",
+        "tr": (
+            "Anksiyete ve panik atakta kullanılan sakinleştirici. Hızlı etki eder; bağımlılık "
+            "riski yüksektir ve bilişsel işlemeyi yavaşlatır."
+        ),
+        "en": (
+            "A sedative used for anxiety and panic attacks. It acts quickly, carries a high "
+            "risk of dependence and slows cognitive processing."
+        ),
+        "de": (
+            "Ein Beruhigungsmittel gegen Angst und Panikattacken. Es wirkt schnell, birgt "
+            "ein hohes Abhängigkeitsrisiko und verlangsamt die kognitive Verarbeitung."
+        ),
     },
     "desc_ketamine": {
-        "tr": "Yeni nesil hızlı etkili antidepresan. Saatler içinde yeni sinaptik bağlantılar kurar, ancak etkisi geçicidir — tekrar tekrar uygulanması gerekir.",
-        "en": "A next-generation, fast-acting antidepressant. It builds new synaptic connections within hours, but the effect is temporary — repeated doses are needed.",
-        "de": "Ein Antidepressivum der neuen Generation mit schnellem Wirkungseintritt. Es bildet innerhalb von Stunden neue synaptische Verbindungen, die Wirkung ist jedoch vorübergehend.",
+        "tr": (
+            "Hızlı etkili bir antidepresan. Saatler içinde sinaptik bağlantıları güçlendirir; "
+            "etkisi geçicidir ve dozun tekrarlanması gerekir."
+        ),
+        "en": (
+            "A fast-acting antidepressant. It strengthens synaptic connections within hours; "
+            "the effect is temporary and doses have to be repeated."
+        ),
+        "de": (
+            "Ein schnell wirkendes Antidepressivum. Es stärkt synaptische Verbindungen "
+            "innerhalb von Stunden; die Wirkung ist vorübergehend und die Gabe muss "
+            "wiederholt werden."
+        ),
     },
     "desc_iclem": {
-        "tr": "Beyne yerleştirilen küçük bir çip, sadece sorunlu devreyi algılayıp milisaniyeler içinde düzeltir — ilaç gibi tüm beyni etkilemez.",
-        "en": "A small chip implanted in the brain detects and corrects only the disrupted circuit within milliseconds — unlike medication, it does not affect the entire brain.",
-        "de": "Ein kleiner, ins Gehirn implantierter Chip erkennt und korrigiert nur den gestörten Schaltkreis innerhalb von Millisekunden — anders als Medikamente beeinflusst er nicht das gesamte Gehirn.",
-    },
-
-    # ── Drug mechanisms ──
-    "mech_ssri": {
-        "tr": "Seçici Serotonin Geri Alım İnhibisyonu",
-        "en": "Selective Serotonin Reuptake Inhibition",
-        "de": "Selektive Serotonin-Wiederaufnahmehemmung",
-    },
-    "mech_benzo": {
-        "tr": "GABA-A Reseptör Pozitif Allosterik Modülatörü",
-        "en": "GABA-A Receptor Positive Allosteric Modulator",
-        "de": "GABA-A-Rezeptor Positiver Allosterischer Modulator",
-    },
-    "mech_ketamine": {
-        "tr": "NMDA Reseptör Antagonizmi / Hızlı Sinaptogenez",
-        "en": "NMDA Receptor Antagonism / Rapid Synaptogenesis",
-        "de": "NMDA-Rezeptor-Antagonismus / Schnelle Synaptogenese",
-    },
-    "mech_iclem": {
-        "tr": "Kapalı Döngü Nöromodülasyon (Phased Array Stimülasyon)",
-        "en": "Closed-Loop Neuromodulation (Phased Array Stimulation)",
-        "de": "Closed-Loop-Neuromodulation (Phased-Array-Stimulation)",
+        "tr": (
+            "Varsayımsal bir implant. Modelde BLA ateşleme hızını izler ve hız eşiği "
+            "aştığında mPFC'yi uyarır. Burada gösterilen, bu fikrin modeldeki karşılığıdır; "
+            "gerçek bir cihazın sonucu değildir."
+        ),
+        "en": (
+            "A hypothetical implant. In the model it monitors the BLA firing rate and "
+            "stimulates mPFC when the rate crosses a threshold. What is shown is that idea as "
+            "implemented in the model, not the result of a real device."
+        ),
+        "de": (
+            "Ein hypothetisches Implantat. Im Modell überwacht es die BLA-Feuerungsrate und "
+            "stimuliert den mPFC, sobald die Rate eine Schwelle überschreitet. Gezeigt wird "
+            "diese Idee in der Umsetzung des Modells, nicht das Ergebnis eines realen Geräts."
+        ),
     },
 
     # ── Top metrics ──
+    "metrics_title": {
+        "tr": "Bu çalıştırmanın özeti",
+        "en": "Summary of this run",
+        "de": "Zusammenfassung dieses Laufs",
+    },
     "metric_bla_reduction": {
-        "tr": "BLA Aktivite Azalması",
-        "en": "BLA Activity Reduction",
+        "tr": "BLA aktivite azalması",
+        "en": "BLA activity reduction",
         "de": "BLA-Aktivitätsreduktion",
     },
     "metric_stim_ratio": {
-        "tr": "Stimülasyon Oranı",
-        "en": "Stimulation Duty Cycle",
-        "de": "Stimulationsquote",
+        "tr": "Stimülasyonun açık kaldığı süre",
+        "en": "Stimulation duty cycle",
+        "de": "Stimulations-Einschaltdauer",
     },
     "metric_nac_blunting": {
-        "tr": "NAc Körelme",
-        "en": "NAc Blunting",
-        "de": "NAc-Abstumpfung",
+        "tr": "NAc aktivite azalması",
+        "en": "NAc activity reduction",
+        "de": "NAc-Aktivitätsreduktion",
     },
     "metric_onset": {
-        "tr": "Etki Hızı",
-        "en": "Onset Latency",
-        "de": "Wirkungseintritt",
+        "tr": "Etki başlangıcı (varsayım)",
+        "en": "Onset latency (assumed)",
+        "de": "Wirkungseintritt (Annahme)",
     },
     "metric_precision": {
-        "tr": "Spasyal Hassasiyet",
-        "en": "Spatial Selectivity",
-        "de": "Räumliche Selektivität",
+        "tr": "Uzamsal seçicilik (varsayım)",
+        "en": "Spatial selectivity (assumed)",
+        "de": "Räumliche Selektivität (Annahme)",
+    },
+    "metric_note": {
+        "tr": (
+            "Aktivite azalması, bu çalıştırmada düzleştirilmiş ortalama ateşleme hızının ilk "
+            "400 ms ile son 400 ms arasındaki değişimidir; negatif değer artış demektir. "
+            "Etkisi t = 0 civarında başlayan koşullarda (benzodiazepin, ketamin) ilk pencere "
+            "zaten etki altındadır, bu yüzden değer etkiyi olduğundan küçük gösterir. Etki "
+            "başlangıcı ve uzamsal seçicilik elle girilmiş varsayımlardır, simülasyon çıktısı "
+            "değildir."
+        ),
+        "en": (
+            "Activity reduction is the change in mean smoothed firing rate between the first "
+            "400 ms and the last 400 ms of this run; a negative value is an increase. For "
+            "conditions whose effect starts near t = 0 (benzodiazepine, ketamine) the first "
+            "window is already under the effect, so the figure understates it. Onset latency "
+            "and spatial selectivity are assumptions entered by hand, not outputs of the "
+            "simulation."
+        ),
+        "de": (
+            "Die Aktivitätsreduktion ist die Änderung der mittleren geglätteten Feuerungsrate "
+            "zwischen den ersten 400 ms und den letzten 400 ms dieses Laufs; ein negativer "
+            "Wert bedeutet einen Anstieg. Bei Bedingungen, deren Wirkung nahe t = 0 einsetzt "
+            "(Benzodiazepin, Ketamin), steht schon das erste Fenster unter der Wirkung, der "
+            "Wert unterschätzt sie daher. Wirkungseintritt und räumliche Selektivität sind "
+            "von Hand eingetragene Annahmen, keine Ergebnisse der Simulation."
+        ),
     },
 
     # ── Onset latency values ──
-    "onset_ssri": {
-        "tr": "2-4 Hafta", "en": "2–4 Weeks", "de": "2–4 Wochen",
-    },
-    "onset_benzo": {
-        "tr": "< 30 dk", "en": "< 30 min", "de": "< 30 Min.",
-    },
-    "onset_ketamine": {
-        "tr": "< 2 Saat", "en": "< 2 Hours", "de": "< 2 Stunden",
-    },
-    "onset_iclem": {
-        "tr": "< 100 ms", "en": "< 100 ms", "de": "< 100 ms",
-    },
+    "onset_ssri": {"tr": "2-4 hafta", "en": "2-4 weeks", "de": "2-4 Wochen"},
+    "onset_benzo": {"tr": "< 30 dk", "en": "< 30 min", "de": "< 30 Min."},
+    "onset_ketamine": {"tr": "< 2 saat", "en": "< 2 hours", "de": "< 2 Stunden"},
+    "onset_iclem": {"tr": "< 100 ms", "en": "< 100 ms", "de": "< 100 ms"},
 
     # ── Tabs ──
     "tab_neural": {
-        "tr": "📊 Nöral Aktivite",
-        "en": "📊 Neural Activity",
-        "de": "📊 Neuronale Aktivität",
+        "tr": "Nöral aktivite",
+        "en": "Neural activity",
+        "de": "Neuronale Aktivität",
     },
     "tab_efield": {
-        "tr": "⚡ Elektrik Alan",
-        "en": "⚡ Electric Field",
-        "de": "⚡ Elektrisches Feld",
+        "tr": "Elektrik alan",
+        "en": "Electric field",
+        "de": "Elektrisches Feld",
     },
     "tab_comparison": {
-        "tr": "📋 Karşılaştırma Tablosu",
-        "en": "📋 Comparative Table",
-        "de": "📋 Vergleichstabelle",
+        "tr": "Karşılaştırma tablosu",
+        "en": "Comparison table",
+        "de": "Vergleichstabelle",
     },
     "tab_analysis": {
-        "tr": "📝 Analiz Raporu",
-        "en": "📝 Analysis Report",
-        "de": "📝 Analysebericht",
+        "tr": "Model notları",
+        "en": "Model notes",
+        "de": "Modellnotizen",
     },
 
     # ── Neural Activity plots ──
+    "neural_title": {
+        "tr": "Devre aktivitesi",
+        "en": "Circuit activity",
+        "de": "Schaltkreisaktivität",
+    },
+    "neural_caption": {
+        "tr": (
+            "Tek bir tohumlu çalıştırma, 2000 ms. Üstte spike raster (BLA nöronları 0-99, "
+            "mPFC nöronları 100-149), ortada 50 ms ile düzleştirilmiş BLA ateşleme hızı, "
+            "altta ilaç koşullarında NAc ateşleme hızı, implant koşulunda stimülasyonun açık "
+            "olduğu anlar."
+        ),
+        "en": (
+            "One seeded run, 2000 ms. Top: spike raster (BLA neurons 0-99, mPFC neurons "
+            "100-149). Middle: BLA firing rate smoothed over 50 ms. Bottom: NAc firing rate "
+            "for the drug conditions, or the times stimulation was on for the implant "
+            "condition."
+        ),
+        "de": (
+            "Ein Lauf mit festem Seed, 2000 ms. Oben: Spike-Raster (BLA-Neuronen 0-99, "
+            "mPFC-Neuronen 100-149). Mitte: BLA-Feuerungsrate, über 50 ms geglättet. Unten: "
+            "NAc-Feuerungsrate bei den Medikamentenbedingungen bzw. die Zeiten mit aktiver "
+            "Stimulation bei der Implantatbedingung."
+        ),
+    },
     "plot_raster_title": {
-        "tr": "Raster Plot — BLA Nöral Ateşleme",
-        "en": "Raster Plot — BLA Neural Firing",
-        "de": "Raster-Plot — BLA Neuronale Feuerung",
+        "tr": "Spike raster: BLA ve mPFC",
+        "en": "Spike raster: BLA and mPFC",
+        "de": "Spike-Raster: BLA und mPFC",
     },
     "plot_bla_rate_title": {
-        "tr": "BLA Amygdala Aktivitesi (Hz)",
-        "en": "BLA Amygdala Activity (Hz)",
-        "de": "BLA-Amygdala-Aktivität (Hz)",
+        "tr": "BLA ateşleme hızı (Hz)",
+        "en": "BLA firing rate (Hz)",
+        "de": "BLA-Feuerungsrate (Hz)",
     },
     "plot_nac_title": {
-        "tr": "Nucleus Accumbens (Ödül Devresi) Aktivitesi",
-        "en": "Nucleus Accumbens (Reward Circuit) Activity",
-        "de": "Nucleus Accumbens (Belohnungsschaltkreis) Aktivität",
+        "tr": "Nucleus accumbens (ödül devresi) ateşleme hızı",
+        "en": "Nucleus accumbens (reward circuit) firing rate",
+        "de": "Feuerungsrate des Nucleus accumbens (Belohnungsschaltkreis)",
     },
     "plot_stim_title": {
-        "tr": "Stimülasyon Zamanlaması",
-        "en": "Stimulation Timing",
-        "de": "Stimulationszeitgebung",
+        "tr": "Stimülasyon zamanlaması",
+        "en": "Stimulation timing",
+        "de": "Zeitverlauf der Stimulation",
     },
     "legend_bla_spikes": {
-        "tr": "BLA Spike'ları", "en": "BLA Spikes", "de": "BLA-Spikes",
+        "tr": "BLA spike'ları", "en": "BLA spikes", "de": "BLA-Spikes",
     },
     "legend_mpfc_spikes": {
-        "tr": "mPFC Spike'ları", "en": "mPFC Spikes", "de": "mPFC-Spikes",
+        "tr": "mPFC spike'ları", "en": "mPFC spikes", "de": "mPFC-Spikes",
     },
     "legend_cl_on": {
-        "tr": "Kapalı Döngü AÇIK", "en": "Closed-Loop ON", "de": "Closed-Loop EIN",
+        "tr": "Kapalı döngü açık", "en": "Closed loop on", "de": "Closed Loop ein",
     },
     "legend_bla_rate": {
-        "tr": "BLA Ateşleme Hızı (Hz)", "en": "BLA Firing Rate (Hz)", "de": "BLA-Feuerungsrate (Hz)",
+        "tr": "BLA ateşleme hızı", "en": "BLA firing rate", "de": "BLA-Feuerungsrate",
     },
     "legend_threshold": {
         "tr": "Eşik", "en": "Threshold", "de": "Schwelle",
     },
     "legend_stim_active": {
-        "tr": "Stimülasyon Aktif", "en": "Stimulation Active", "de": "Stimulation aktiv",
+        "tr": "Stimülasyon açık", "en": "Stimulation on", "de": "Stimulation aktiv",
     },
     "legend_nac_rate": {
-        "tr": "NAc Ateşleme Hızı", "en": "NAc Firing Rate", "de": "NAc-Feuerungsrate",
+        "tr": "NAc ateşleme hızı", "en": "NAc firing rate", "de": "NAc-Feuerungsrate",
     },
     "legend_stim_onoff": {
-        "tr": "Stim AÇ/KAPA", "en": "Stim ON/OFF", "de": "Stim EIN/AUS",
+        "tr": "Stimülasyon (açık = 1)", "en": "Stimulation (on = 1)",
+        "de": "Stimulation (ein = 1)",
     },
     "axis_neuron": {
-        "tr": "Nöron #", "en": "Neuron #", "de": "Neuron Nr.",
+        "tr": "Nöron no.", "en": "Neuron index", "de": "Neuron Nr.",
     },
     "axis_hz": {"tr": "Hz", "en": "Hz", "de": "Hz"},
-    "axis_onoff": {"tr": "AÇ/KAPA", "en": "ON/OFF", "de": "EIN/AUS"},
+    "axis_onoff": {"tr": "Açık / kapalı", "en": "On / off", "de": "Ein / aus"},
     "axis_time": {"tr": "Zaman (ms)", "en": "Time (ms)", "de": "Zeit (ms)"},
 
     # ── E-field tab ──
     "efield_title": {
-        "tr": "Phased Array vs Monopolar Elektrot — Elektrik Alan Dağılımı",
-        "en": "Phased Array vs Monopolar Electrode — Electric Field Distribution",
-        "de": "Phased Array vs. monopolare Elektrode — Elektrische Feldverteilung",
+        "tr": "Elektrot potansiyeli: tek monopolar elektrot ve dört elektrotlu dizi",
+        "en": "Electrode potential: single monopolar electrode and four-electrode array",
+        "de": "Elektrodenpotential: einzelne monopolare Elektrode und Vier-Elektroden-Array",
+    },
+    "efield_caption": {
+        "tr": (
+            "Homojen bir ortamda (iletkenlik 0,3) nokta kaynakların statik potansiyeli; "
+            "dizide her elektrota sabit bir faz çarpanı uygulanır. Bu şematik bir hesaptır, "
+            "doku modeli ya da alan çözücü değildir ve yukarıdaki devre simülasyonuna bağlı "
+            "değildir. Dört elektrot hedefe eşit uzaklıkta olduğu için faz çarpanları "
+            "aynıdır; bu hesap dizinin hedefe odaklandığını göstermez."
+        ),
+        "en": (
+            "Static potential of point sources in a homogeneous medium (conductivity 0.3); "
+            "the array applies a fixed phase factor to each electrode. This is a schematic "
+            "calculation, not a tissue model or a field solver, and it is not coupled to the "
+            "circuit simulation above. Because the four electrodes are equidistant from the "
+            "target their phase factors are identical, so this calculation does not show the "
+            "array focusing on the target."
+        ),
+        "de": (
+            "Statisches Potential von Punktquellen in einem homogenen Medium (Leitfähigkeit "
+            "0,3); im Array erhält jede Elektrode einen festen Phasenfaktor. Dies ist eine "
+            "schematische Rechnung, kein Gewebemodell und kein Feldlöser, und sie ist nicht "
+            "an die Schaltkreissimulation oben gekoppelt. Da die vier Elektroden gleich weit "
+            "vom Ziel entfernt sind, sind ihre Phasenfaktoren identisch; die Rechnung zeigt "
+            "also keine Fokussierung des Arrays auf das Ziel."
+        ),
     },
     "efield_mono_title": {
-        "tr": "Klasik Monopolar Elektrot",
-        "en": "Conventional Monopolar Electrode",
-        "de": "Konventionelle monopolare Elektrode",
-    },
-    "efield_mono_sub": {
-        "tr": "Düşük Spasyal Seçicilik",
-        "en": "Low Spatial Selectivity",
-        "de": "Niedrige räumliche Selektivität",
+        "tr": "Tek monopolar elektrot",
+        "en": "Single monopolar electrode",
+        "de": "Einzelne monopolare Elektrode",
     },
     "efield_phased_title": {
-        "tr": "Phased Array Elektrot",
-        "en": "Phased Array Electrode",
-        "de": "Phased-Array-Elektrode",
+        "tr": "Dört elektrotlu dizi",
+        "en": "Four-electrode array",
+        "de": "Vier-Elektroden-Array",
     },
-    "efield_phased_sub": {
-        "tr": "Yüksek Spasyal Seçicilik — Yapıcı Girişim",
-        "en": "High Spatial Selectivity — Constructive Interference",
-        "de": "Hohe räumliche Selektivität — Konstruktive Interferenz",
+    "efield_colorbar": {
+        "tr": "Potansiyel (k.b.)",
+        "en": "Potential (a.u.)",
+        "de": "Potential (w.E.)",
     },
     "efield_profile_title": {
-        "tr": "Spasyal Seçicilik Profili (y=0 Kesiti)",
-        "en": "Spatial Selectivity Profile (y=0 Cross-Section)",
-        "de": "Räumliches Selektivitätsprofil (y=0-Querschnitt)",
+        "tr": "y = 0 kesitinde normalize potansiyel",
+        "en": "Normalised potential along the y = 0 cross-section",
+        "de": "Normiertes Potential entlang des Querschnitts y = 0",
+    },
+    "efield_profile_caption": {
+        "tr": "Her eğri, kesit üzerindeki kendi en büyük değerine bölünmüştür.",
+        "en": "Each curve is divided by its own maximum along the cross-section.",
+        "de": "Jede Kurve ist durch ihr eigenes Maximum entlang des Querschnitts geteilt.",
     },
     "efield_legend_electrodes": {
         "tr": "Elektrotlar", "en": "Electrodes", "de": "Elektroden",
@@ -324,139 +405,177 @@ T = {
         "tr": "Monopolar", "en": "Monopolar", "de": "Monopolar",
     },
     "efield_legend_phased": {
-        "tr": "Phased Array", "en": "Phased Array", "de": "Phased Array",
+        "tr": "Dört elektrotlu dizi", "en": "Four-electrode array", "de": "Vier-Elektroden-Array",
     },
     "efield_legend_target_line": {
         "tr": "Hedef", "en": "Target", "de": "Ziel",
     },
     "efield_axis_norm": {
-        "tr": "Normalize Potansiyel",
-        "en": "Normalized Potential",
+        "tr": "Normalize potansiyel",
+        "en": "Normalised potential",
         "de": "Normiertes Potential",
     },
 
     # ── Comparison table ──
     "comp_title": {
-        "tr": "📊 Karşılaştırmalı Performans Tablosu",
-        "en": "📊 Comparative Performance Table",
-        "de": "📊 Vergleichende Leistungstabelle",
+        "tr": "Karşılaştırma tablosu",
+        "en": "Comparison table",
+        "de": "Vergleichstabelle",
     },
     "comp_subtitle": {
-        "tr": "Makale Results bölümü için — simülasyon verilerine dayalı",
-        "en": "For the Results section — based on simulation data",
-        "de": "Für den Ergebnisteil — basierend auf Simulationsdaten",
+        "tr": (
+            "Tablodaki değerler elle girilmiş, örnek amaçlı nitelemelerdir; simülasyon "
+            "çıktısı ya da literatürden alınmış ölçümler değildir. Tek istisna IC-LEM "
+            "sütunundaki BLA satırıdır: o değer bu sayfadaki implant çalıştırmasından gelir. "
+            "IC-LEM sütunundaki diğer girdiler tasarım varsayımlarıdır."
+        ),
+        "en": (
+            "The entries are hand-set, illustrative descriptors; they are not outputs of the "
+            "simulation and not measurements taken from the literature. The one exception is "
+            "the BLA row of the IC-LEM column, which comes from the implant run on this page. "
+            "The other IC-LEM entries are design assumptions."
+        ),
+        "de": (
+            "Die Einträge sind von Hand gesetzte, beispielhafte Einstufungen; sie sind weder "
+            "Ergebnisse der Simulation noch Messwerte aus der Literatur. Einzige Ausnahme ist "
+            "die BLA-Zeile der IC-LEM-Spalte: Dieser Wert stammt aus dem Implantatlauf auf "
+            "dieser Seite. Die übrigen IC-LEM-Einträge sind Entwurfsannahmen."
+        ),
     },
     "comp_numerical": {
-        "tr": "Sayısal Özet",
-        "en": "Numerical Summary",
-        "de": "Numerische Zusammenfassung",
+        "tr": "Elle verilmiş özet skor",
+        "en": "Hand-set summary score",
+        "de": "Von Hand vergebene Gesamtbewertung",
+    },
+    "comp_numerical_caption": {
+        "tr": (
+            "Bu skorlar yazar tarafından elle verilmiştir. Arkalarında bir formül yoktur ve "
+            "simülasyondan türetilmemiştir; bir sonuç olarak okunmamalıdır."
+        ),
+        "en": (
+            "These scores were assigned by hand by the author. There is no formula behind "
+            "them and they are not derived from the simulation; do not read them as a result."
+        ),
+        "de": (
+            "Diese Bewertungen hat der Autor von Hand vergeben. Ihnen liegt keine Formel "
+            "zugrunde und sie sind nicht aus der Simulation abgeleitet; sie sind nicht als "
+            "Ergebnis zu lesen."
+        ),
     },
     "comp_score": {
-        "tr": "Genel Skor", "en": "Overall Score", "de": "Gesamtbewertung",
+        "tr": "Skor (0-100, elle verilmiş)",
+        "en": "Score (0-100, hand-set)",
+        "de": "Bewertung (0-100, von Hand)",
+    },
+    "tbl_this_run": {
+        "tr": "bu çalıştırma", "en": "this run", "de": "dieser Lauf",
     },
 
     # ── Table row labels ──
     "tbl_param": {"tr": "Parametre", "en": "Parameter", "de": "Parameter"},
-    "tbl_onset": {"tr": "Etki Hızı", "en": "Onset Latency", "de": "Wirkungseintritt"},
+    "tbl_onset": {"tr": "Etki başlangıcı", "en": "Onset latency", "de": "Wirkungseintritt"},
     "tbl_spatial": {
-        "tr": "Spasyal Hassasiyet", "en": "Spatial Selectivity", "de": "Räumliche Selektivität",
+        "tr": "Uzamsal seçicilik", "en": "Spatial selectivity", "de": "Räumliche Selektivität",
     },
     "tbl_bla_ctrl": {
-        "tr": "BLA Aktivite Kontrolü", "en": "BLA Activity Control", "de": "BLA-Aktivitätskontrolle",
+        "tr": "BLA aktivite kontrolü", "en": "BLA activity control", "de": "BLA-Aktivitätskontrolle",
     },
     "tbl_blunting": {
-        "tr": "Duygusal Küntleşme Riski",
-        "en": "Emotional Blunting Risk",
-        "de": "Risiko Emotionaler Abstumpfung",
+        "tr": "Duygusal küntleşme riski",
+        "en": "Emotional blunting risk",
+        "de": "Risiko emotionaler Abstumpfung",
     },
     "tbl_cognitive": {
-        "tr": "Bilişsel Yan Etki",
-        "en": "Cognitive Side Effects",
+        "tr": "Bilişsel yan etki",
+        "en": "Cognitive side effects",
         "de": "Kognitive Nebenwirkungen",
     },
     "tbl_addiction": {
-        "tr": "Bağımlılık Riski", "en": "Dependence Risk", "de": "Abhängigkeitsrisiko",
+        "tr": "Bağımlılık riski", "en": "Dependence risk", "de": "Abhängigkeitsrisiko",
     },
     "tbl_targeting": {
-        "tr": "Hedefleme Yöntemi", "en": "Targeting Method", "de": "Zielverfahren",
+        "tr": "Hedefleme yöntemi", "en": "Targeting method", "de": "Zielverfahren",
     },
     "tbl_dosing": {
-        "tr": "Doz Ayarlanabilirliği", "en": "Dose Titratability", "de": "Dosistitrierbarkeit",
+        "tr": "Doz ayarlanabilirliği", "en": "Dose titratability", "de": "Dosistitrierbarkeit",
     },
     "tbl_reversibility": {
-        "tr": "Geri Dönüşümlülük", "en": "Reversibility", "de": "Reversibilität",
+        "tr": "Geri dönüşümlülük", "en": "Reversibility", "de": "Reversibilität",
     },
     "tbl_longterm": {
-        "tr": "Uzun Vadeli Etkinlik", "en": "Long-Term Efficacy", "de": "Langzeitwirksamkeit",
+        "tr": "Uzun vadeli etkinlik", "en": "Long-term efficacy", "de": "Langzeitwirksamkeit",
     },
 
     # ── Table SSRI column ──
-    "ssri_onset": {"tr": "2-4 Hafta", "en": "2–4 Weeks", "de": "2–4 Wochen"},
+    "ssri_onset": {"tr": "2-4 hafta", "en": "2-4 weeks", "de": "2-4 Wochen"},
     "ssri_spatial": {
-        "tr": "~%10 (Tüm beyin)", "en": "~10% (Whole brain)", "de": "~10 % (Gesamtes Gehirn)",
+        "tr": "~%10 (tüm beyin)", "en": "~10% (whole brain)", "de": "~10 % (gesamtes Gehirn)",
     },
     "ssri_bla": {
-        "tr": "Orta (%30-50 azalma)", "en": "Moderate (30–50% reduction)",
-        "de": "Mäßig (30–50 % Reduktion)",
+        "tr": "Orta (%30-50 azalma)", "en": "Moderate (30-50% reduction)",
+        "de": "Mäßig (30-50 % Reduktion)",
     },
-    "ssri_blunting": {"tr": "🔴 Yüksek", "en": "🔴 High", "de": "🔴 Hoch"},
-    "ssri_cognitive": {"tr": "🟡 Brain Fog", "en": "🟡 Brain Fog", "de": "🟡 Brain Fog"},
-    "ssri_addiction": {"tr": "🟢 Düşük", "en": "🟢 Low", "de": "🟢 Niedrig"},
+    "ssri_blunting": {"tr": "Yüksek", "en": "High", "de": "Hoch"},
+    "ssri_cognitive": {
+        "tr": "Orta (bilişsel bulanıklık)", "en": "Moderate (brain fog)",
+        "de": "Mäßig (Benommenheit)",
+    },
+    "ssri_addiction": {"tr": "Düşük", "en": "Low", "de": "Niedrig"},
     "ssri_targeting": {"tr": "Sistemik (oral)", "en": "Systemic (oral)", "de": "Systemisch (oral)"},
     "ssri_dosing": {
-        "tr": "Kaba (mg cinsinden)", "en": "Coarse (mg scale)", "de": "Grob (mg-Skala)",
+        "tr": "Kaba (mg düzeyinde)", "en": "Coarse (mg scale)", "de": "Grob (mg-Skala)",
     },
     "ssri_reversibility": {
-        "tr": "Haftalarca sürer", "en": "Weeks to wash out", "de": "Wochen bis zur Auswaschung",
+        "tr": "Haftalar sürer", "en": "Weeks to wash out", "de": "Wochen bis zur Auswaschung",
     },
-    "ssri_longterm": {"tr": "🟡 Orta", "en": "🟡 Moderate", "de": "🟡 Mäßig"},
+    "ssri_longterm": {"tr": "Orta", "en": "Moderate", "de": "Mäßig"},
 
     # ── Table Benzo column ──
-    "benzo_onset": {"tr": "< 30 Dakika", "en": "< 30 Minutes", "de": "< 30 Minuten"},
+    "benzo_onset": {"tr": "< 30 dakika", "en": "< 30 minutes", "de": "< 30 Minuten"},
     "benzo_spatial": {
-        "tr": "~%5 (Tüm beyin)", "en": "~5% (Whole brain)", "de": "~5 % (Gesamtes Gehirn)",
+        "tr": "~%5 (tüm beyin)", "en": "~5% (whole brain)", "de": "~5 % (gesamtes Gehirn)",
     },
     "benzo_bla": {
-        "tr": "Yüksek (%60-80 azalma)", "en": "High (60–80% reduction)",
-        "de": "Hoch (60–80 % Reduktion)",
+        "tr": "Yüksek (%60-80 azalma)", "en": "High (60-80% reduction)",
+        "de": "Hoch (60-80 % Reduktion)",
     },
-    "benzo_blunting": {"tr": "🟡 Orta", "en": "🟡 Moderate", "de": "🟡 Mäßig"},
+    "benzo_blunting": {"tr": "Orta", "en": "Moderate", "de": "Mäßig"},
     "benzo_cognitive": {
-        "tr": "🔴 Sedasyon + Bellek kaybı", "en": "🔴 Sedation + Memory impairment",
-        "de": "🔴 Sedierung + Gedächtnisstörung",
+        "tr": "Yüksek (sedasyon, bellek bozulması)", "en": "High (sedation, memory impairment)",
+        "de": "Hoch (Sedierung, Gedächtnisstörung)",
     },
-    "benzo_addiction": {"tr": "🔴 Çok Yüksek", "en": "🔴 Very High", "de": "🔴 Sehr hoch"},
+    "benzo_addiction": {"tr": "Çok yüksek", "en": "Very high", "de": "Sehr hoch"},
     "benzo_targeting": {
         "tr": "Sistemik (oral/IV)", "en": "Systemic (oral/IV)", "de": "Systemisch (oral/i.v.)",
     },
     "benzo_dosing": {
-        "tr": "Kaba (mg cinsinden)", "en": "Coarse (mg scale)", "de": "Grob (mg-Skala)",
+        "tr": "Kaba (mg düzeyinde)", "en": "Coarse (mg scale)", "de": "Grob (mg-Skala)",
     },
     "benzo_reversibility": {
         "tr": "Rebound anksiyete", "en": "Rebound anxiety", "de": "Rebound-Angst",
     },
     "benzo_longterm": {
-        "tr": "🔴 Düşük (tolerans)", "en": "🔴 Low (tolerance)", "de": "🔴 Niedrig (Toleranz)",
+        "tr": "Düşük (tolerans)", "en": "Low (tolerance)", "de": "Niedrig (Toleranz)",
     },
 
     # ── Table Ketamine column ──
-    "ket_onset": {"tr": "< 2 Saat", "en": "< 2 Hours", "de": "< 2 Stunden"},
+    "ket_onset": {"tr": "< 2 saat", "en": "< 2 hours", "de": "< 2 Stunden"},
     "ket_spatial": {
-        "tr": "~%45 (Devre-adaptif)", "en": "~45% (Circuit-adaptive)",
-        "de": "~45 % (Schaltkreis-adaptiv)",
+        "tr": "~%45 (devreye uyarlanır)", "en": "~45% (circuit-adaptive)",
+        "de": "~45 % (schaltkreisadaptiv)",
     },
     "ket_bla": {
-        "tr": "Yüksek (%50-70 azalma)", "en": "High (50–70% reduction)",
-        "de": "Hoch (50–70 % Reduktion)",
+        "tr": "Yüksek (%50-70 azalma)", "en": "High (50-70% reduction)",
+        "de": "Hoch (50-70 % Reduktion)",
     },
-    "ket_blunting": {"tr": "🟢 Düşük", "en": "🟢 Low", "de": "🟢 Niedrig"},
+    "ket_blunting": {"tr": "Düşük", "en": "Low", "de": "Niedrig"},
     "ket_cognitive": {
-        "tr": "🟡 Dissosiyasyon (geçici)", "en": "🟡 Dissociation (transient)",
-        "de": "🟡 Dissoziation (vorübergehend)",
+        "tr": "Orta (geçici disosiyasyon)", "en": "Moderate (transient dissociation)",
+        "de": "Mäßig (vorübergehende Dissoziation)",
     },
-    "ket_addiction": {"tr": "🟡 Orta", "en": "🟡 Moderate", "de": "🟡 Mäßig"},
+    "ket_addiction": {"tr": "Orta", "en": "Moderate", "de": "Mäßig"},
     "ket_targeting": {
-        "tr": "IV / Nazal spray", "en": "IV / Nasal spray", "de": "i.v. / Nasenspray",
+        "tr": "IV / burun spreyi", "en": "IV / nasal spray", "de": "i.v. / Nasenspray",
     },
     "ket_dosing": {"tr": "Orta (mg/kg)", "en": "Moderate (mg/kg)", "de": "Mittel (mg/kg)"},
     "ket_reversibility": {
@@ -464,328 +583,366 @@ T = {
         "de": "Wirkung vorübergehend (Tage)",
     },
     "ket_longterm": {
-        "tr": "🟡 Tekrar doz gerekli", "en": "🟡 Repeat dosing required",
-        "de": "🟡 Wiederholungsdosen erforderlich",
+        "tr": "Orta (tekrar doz gerekli)", "en": "Moderate (repeat dosing required)",
+        "de": "Mäßig (Wiederholungsdosen erforderlich)",
     },
 
-    # ── Table IC-LEM column ──
-    "iclem_onset": {"tr": "< 100 Milisaniye", "en": "< 100 Milliseconds", "de": "< 100 Millisekunden"},
-    "iclem_spatial": {
-        "tr": "%98 (Sadece hedef devre)", "en": "98% (Target circuit only)",
-        "de": "98 % (Nur Zielschaltkreis)",
+    # ── Table IC-LEM column (design assumptions, see comp_subtitle) ──
+    "iclem_onset": {
+        "tr": "< 100 ms (tasarım hedefi)", "en": "< 100 ms (design target)",
+        "de": "< 100 ms (Entwurfsziel)",
     },
-    "iclem_blunting": {"tr": "🟢 Yok", "en": "🟢 None", "de": "🟢 Keine"},
-    "iclem_cognitive": {"tr": "🟢 Yok", "en": "🟢 None", "de": "🟢 Keine"},
-    "iclem_addiction": {"tr": "🟢 Yok", "en": "🟢 None", "de": "🟢 Keine"},
+    "iclem_spatial": {
+        "tr": "%98 (tasarım varsayımı)", "en": "98% (design assumption)",
+        "de": "98 % (Entwurfsannahme)",
+    },
+    "iclem_blunting": {
+        "tr": "Yok varsayılmıştır", "en": "Assumed none", "de": "Als nicht vorhanden angenommen",
+    },
+    "iclem_cognitive": {
+        "tr": "Yok varsayılmıştır", "en": "Assumed none", "de": "Als nicht vorhanden angenommen",
+    },
+    "iclem_addiction": {
+        "tr": "Yok varsayılmıştır", "en": "Assumed none", "de": "Als nicht vorhanden angenommen",
+    },
     "iclem_targeting": {
-        "tr": "Phased Array (odaklanmış)", "en": "Phased Array (focal)",
-        "de": "Phased Array (fokussiert)",
+        "tr": "Elektrot dizisi (odaklı olduğu varsayılır)", "en": "Electrode array (assumed focal)",
+        "de": "Elektrodenarray (als fokal angenommen)",
     },
     "iclem_dosing": {
-        "tr": "nA hassasiyetinde, gerçek zamanlı",
-        "en": "nA precision, real-time adaptive",
-        "de": "nA-Präzision, Echtzeit-adaptiv",
+        "tr": "Akım gerçek zamanlı ayarlanır",
+        "en": "Current adjusted in real time",
+        "de": "Strom wird in Echtzeit angepasst",
     },
     "iclem_reversibility": {
-        "tr": "Anında (kapatılabilir)", "en": "Immediate (switchable)",
+        "tr": "Anında (kapatılabilir)", "en": "Immediate (can be switched off)",
         "de": "Sofort (abschaltbar)",
     },
     "iclem_longterm": {
-        "tr": "🟢 Yüksek (adaptif)", "en": "🟢 High (adaptive)", "de": "🟢 Hoch (adaptiv)",
+        "tr": "Bilinmiyor (modellenmedi)", "en": "Unknown (not modelled)",
+        "de": "Unbekannt (nicht modelliert)",
     },
 
-    # ── Analysis report tab ──
+    # ── Model notes tab ──
     "analysis_title": {
-        "tr": "📝 Otomatik Bilimsel Analiz Raporu",
-        "en": "📝 Automated Scientific Analysis Report",
-        "de": "📝 Automatisierter wissenschaftlicher Analysebericht",
+        "tr": "Bu koşul modelde nasıl temsil ediliyor",
+        "en": "How this condition is represented in the model",
+        "de": "Wie diese Bedingung im Modell abgebildet ist",
     },
     "analysis_drug_detail_title": {
-        "tr": "💊 İlaç Mekanizma Detayları",
-        "en": "💊 Drug Mechanism Details",
-        "de": "💊 Details zum Wirkmechanismus",
-    },
-    "analysis_mechanism": {"tr": "Mekanizma", "en": "Mechanism", "de": "Mechanismus"},
-    "analysis_sim_equiv": {
-        "tr": "Simülasyon Karşılığı", "en": "Simulation Equivalent",
-        "de": "Simulationsäquivalent",
-    },
-    "analysis_clinical_delay": {
-        "tr": "Klinik Gecikme Nedeni", "en": "Clinical Delay Rationale",
-        "de": "Klinische Verzögerungsursache",
-    },
-    "analysis_weakness": {
-        "tr": "Ana Zayıflık", "en": "Primary Limitation", "de": "Hauptschwäche",
+        "tr": "Mekanizma ve modeldeki karşılığı",
+        "en": "Mechanism and its counterpart in the model",
+        "de": "Mechanismus und seine Entsprechung im Modell",
     },
     "analysis_iclem_rec": {
-        "tr": "MÜDAHALe ÖNERİSİ: IC-LEM",
-        "en": "INTERVENTION RECOMMENDATION: IC-LEM",
-        "de": "INTERVENTIONSEMPFEHLUNG: IC-LEM",
+        "tr": "Aynı modelde kapalı döngü koşulu",
+        "en": "The closed-loop condition in the same model",
+        "de": "Die Closed-Loop-Bedingung im selben Modell",
     },
 
-    # ── Analysis templates ──
+    # ── Model notes per condition ──
     "analysis_ssri": {
         "tr": (
-            "**[İLAÇ ANALİZİ: SSRI (Fluoxetine)]**\n\n"
-            "**Mekanizma:** Sinaptik serotonin seviyelerinde %40 artış simüle edildi. "
-            "Tüm ağdaki sinaptik iletim gücü global olarak %10 arttırıldı.\n\n"
-            "**Gözlem:** mPFC üzerindeki kontrol etkisi **3 hafta** (simülasyon: 800 ms) "
-            "gecikmeyle başladı. Sigmoid aktivasyon profili kullanıldı.\n\n"
-            "**Kritik Bulgu:** İlaç sadece Amygdala'yı hedeflemediği için, ödül devrelerinde "
-            "(Nucleus Accumbens) **Dopaminerjik körelme** gözlemlendi. "
-            "Ateşleme varyansı %40 düştü.\n\n"
-            "**Sonuç:** Hasta semptomatik olarak rahatladı ancak **duygusal küntleşme** "
-            "(emotional blunting) ve **bilişsel bulanıklık** (brain fog) riski yüksek."
+            "**Modelde.** SSRI koşulu farmakolojik bir model değil, elle belirlenmiş bir "
+            "parametre kümesidir: ağ genelinde sinaptik kazanç +%10, BLA giriş akımı -%15 ve "
+            "BLA ile NAc dinamiklerini sönümleyen 0,40'lık bir küntleşme terimi. Etki, 800 "
+            "ms'de ortalanmış bir sigmoid boyunca devreye girer; bu, haftalar süren klinik "
+            "başlangıcı temsil eder ve zaman ekseni ölçekli değildir.\n\n"
+            "**Çalıştırmadan ne okunur.** Küntleşme terimi BLA'nın yanında NAc'ye de etki "
+            "ettiği için NAc aktivitesi BLA ile birlikte düşer. Bu, tek bir devreye özgü "
+            "olmayan bir ilacın modeldeki temsilidir.\n\n"
+            "**Sınırlar.** NAc'deki düşüşün büyüklüğü doğrudan seçilen küntleşme değerinden "
+            "gelir. Duygusal küntleşme fikrini örnekler; hastalarda ne sıklıkta ya da ne "
+            "ölçüde görüldüğünü tahmin etmez."
         ),
         "en": (
-            "**[DRUG ANALYSIS: SSRI (Fluoxetine)]**\n\n"
-            "**Mechanism:** A 40% increase in synaptic serotonin levels was simulated. "
-            "Global synaptic transmission gain was elevated by 10% across the entire network.\n\n"
-            "**Observation:** The modulatory effect on mPFC manifested with a **3-week** latency "
-            "(simulation: 800 ms). A sigmoid activation profile was employed.\n\n"
-            "**Critical Finding:** As the drug does not selectively target the amygdala, "
-            "**dopaminergic blunting** was observed in the reward circuitry "
-            "(Nucleus Accumbens simulation). Firing rate variance decreased by 40%.\n\n"
-            "**Conclusion:** The patient achieved symptomatic relief; however, the risk of "
-            "**emotional blunting** and **cognitive fog** remains elevated."
+            "**In the model.** The SSRI condition is a set of hand-set parameters, not a "
+            "pharmacological model: network-wide synaptic gain +10%, BLA input drive -15%, "
+            "and a blunting term of 0.40 that damps BLA and NAc dynamics. The effect ramps in "
+            "along a sigmoid centred at 800 ms, which stands in for the weeks of clinical "
+            "onset; the time axis is not to scale.\n\n"
+            "**What to read from the run.** Because the blunting term acts on NAc as well as "
+            "on BLA, NAc activity falls together with BLA activity. That is the model's "
+            "representation of a drug that is not specific to one circuit.\n\n"
+            "**Limits.** The size of the NAc drop follows directly from the chosen blunting "
+            "value. It illustrates the idea of emotional blunting; it does not estimate how "
+            "often or how strongly it occurs in patients."
         ),
         "de": (
-            "**[ARZNEIMITTELANALYSE: SSRI (Fluoxetin)]**\n\n"
-            "**Mechanismus:** Ein Anstieg der synaptischen Serotoninspiegel um 40 % wurde simuliert. "
-            "Die globale synaptische Übertragungsstärke wurde netzwerkweit um 10 % erhöht.\n\n"
-            "**Beobachtung:** Die modulatorische Wirkung auf den mPFC trat mit einer Latenz "
-            "von **3 Wochen** (Simulation: 800 ms) ein. Ein sigmoidales Aktivierungsprofil wurde verwendet.\n\n"
-            "**Kritischer Befund:** Da das Medikament die Amygdala nicht selektiv adressiert, "
-            "wurde eine **dopaminerge Abstumpfung** im Belohnungsschaltkreis "
-            "(Nucleus-Accumbens-Simulation) beobachtet. Die Feuerungsratenvarianz sank um 40 %.\n\n"
-            "**Schlussfolgerung:** Der Patient erzielte symptomatische Linderung; das Risiko "
-            "einer **emotionalen Abstumpfung** und eines **kognitiven Nebels** bleibt jedoch erhöht."
+            "**Im Modell.** Die SSRI-Bedingung ist ein Satz von Hand gesetzter Parameter, "
+            "kein pharmakologisches Modell: netzwerkweite synaptische Verstärkung +10 %, "
+            "BLA-Eingangsstrom -15 % und ein Abstumpfungsterm von 0,40, der die Dynamik von "
+            "BLA und NAc dämpft. Die Wirkung setzt entlang einer bei 800 ms zentrierten "
+            "Sigmoidkurve ein; sie steht für den klinischen Wirkungseintritt nach Wochen, "
+            "die Zeitachse ist nicht maßstabsgetreu.\n\n"
+            "**Was sich aus dem Lauf ablesen lässt.** Da der Abstumpfungsterm neben der BLA "
+            "auch auf den NAc wirkt, sinkt die NAc-Aktivität zusammen mit der BLA-Aktivität. "
+            "So bildet das Modell ein Medikament ab, das nicht auf einen Schaltkreis "
+            "beschränkt ist.\n\n"
+            "**Grenzen.** Die Größe des NAc-Rückgangs folgt direkt aus dem gewählten "
+            "Abstumpfungswert. Er veranschaulicht die Idee der emotionalen Abstumpfung; er "
+            "schätzt nicht, wie häufig oder wie stark sie bei Patienten auftritt."
         ),
     },
     "analysis_benzo": {
         "tr": (
-            "**[İLAÇ ANALİZİ: Benzodiazepin (Alprazolam/Xanax)]**\n\n"
-            "**Mekanizma:** GABA-A reseptör aktivitesi %50 artırıldı. "
-            "Beynin genel inhibitör tonusu güçlendirildi.\n\n"
-            "**Gözlem:** Amygdala aktivitesi **anında** düştü (latency ≈ 0). "
-            "BLA ateşleme hızı hızla azaldı.\n\n"
-            "**Kritik Bulgu:** mPFC (karar verme) ve Hippokampüs (bellek) dahil "
-            "**tüm kortikal bölgelerde** işlem hızı düştü. "
-            "Bağımlılık riski 2-4 hafta sonra başlar.\n\n"
-            "**Sonuç:** Akut panik atak için etkili ancak kronik kullanımda "
-            "**tolerans gelişimi**, **bilişsel yavaşlama** ve **rebound anksiyete** riski."
+            "**Modelde.** mPFC'den BLA'ya giden inhibisyon %50 güçlendirilir, BLA giriş "
+            "akımı %60 azaltılır ve 0,20'lik bir küntleşme terimi uygulanır. Etki, "
+            "çalıştırmanın en başında gecikmesiz başlar.\n\n"
+            "**Çalıştırmadan ne okunur.** BLA ateşleme hızı çalıştırmanın başından itibaren "
+            "düşüktür. Bu yüzden ilk 400 ms ile son 400 ms'yi karşılaştıran azalma ölçüsü "
+            "küçük çıkar: başlangıç penceresi zaten ilacın etkisi altındadır. Hız eğrisinin "
+            "kendisine bakmak daha bilgilendiricidir.\n\n"
+            "**Sınırlar.** Sedasyon, bellek etkileri, tolerans ve bağımlılık "
+            "benzodiazepinlerde bilinen klinik sorunlardır, ancak hiçbiri burada simüle "
+            "edilmez. Karşılaştırma tablosunda elle girilmiş nitelemeler olarak yer alırlar."
         ),
         "en": (
-            "**[DRUG ANALYSIS: Benzodiazepine (Alprazolam/Xanax)]**\n\n"
-            "**Mechanism:** GABA-A receptor activity was potentiated by 50%. "
-            "Global inhibitory tone across the CNS was augmented.\n\n"
-            "**Observation:** Amygdala activity decreased **immediately** (latency ≈ 0). "
-            "BLA firing rate dropped rapidly.\n\n"
-            "**Critical Finding:** Processing speed declined across **all cortical regions**, "
-            "including mPFC (executive function) and hippocampus (memory). "
-            "Dependence risk emerges within 2–4 weeks.\n\n"
-            "**Conclusion:** Effective for acute panic episodes; however, chronic use carries "
-            "risk of **tolerance development**, **cognitive slowing**, and **rebound anxiety**."
+            "**In the model.** Inhibition from mPFC onto BLA is strengthened by 50%, BLA "
+            "input drive is reduced by 60%, and a blunting term of 0.20 is applied. The "
+            "effect starts at the very beginning of the run, with no delay.\n\n"
+            "**What to read from the run.** The BLA firing rate is low from the start of the "
+            "run. The reduction metric, which compares the first 400 ms with the last 400 ms, "
+            "is therefore small: the baseline window is already under the drug. The rate "
+            "trace itself is the more informative view.\n\n"
+            "**Limits.** Sedation, memory effects, tolerance and dependence are known "
+            "clinical concerns with benzodiazepines, but none of them is simulated here. They "
+            "appear in the comparison table as hand-set descriptors."
         ),
         "de": (
-            "**[ARZNEIMITTELANALYSE: Benzodiazepin (Alprazolam/Xanax)]**\n\n"
-            "**Mechanismus:** Die GABA-A-Rezeptoraktivität wurde um 50 % potenziert. "
-            "Der globale inhibitorische Tonus im ZNS wurde verstärkt.\n\n"
-            "**Beobachtung:** Die Amygdala-Aktivität sank **sofort** (Latenz ≈ 0). "
-            "Die BLA-Feuerungsrate nahm rasch ab.\n\n"
-            "**Kritischer Befund:** Die Verarbeitungsgeschwindigkeit sank in **allen kortikalen Regionen**, "
-            "einschließlich mPFC (Exekutivfunktion) und Hippocampus (Gedächtnis). "
-            "Das Abhängigkeitsrisiko tritt innerhalb von 2–4 Wochen auf.\n\n"
-            "**Schlussfolgerung:** Wirksam bei akuten Panikattacken; chronischer Gebrauch birgt jedoch "
-            "das Risiko von **Toleranzentwicklung**, **kognitiver Verlangsamung** und **Rebound-Angst**."
+            "**Im Modell.** Die Hemmung vom mPFC auf die BLA wird um 50 % verstärkt, der "
+            "BLA-Eingangsstrom um 60 % verringert und ein Abstumpfungsterm von 0,20 "
+            "angewendet. Die Wirkung beginnt ohne Verzögerung gleich am Anfang des Laufs.\n\n"
+            "**Was sich aus dem Lauf ablesen lässt.** Die BLA-Feuerungsrate ist von Beginn "
+            "des Laufs an niedrig. Die Reduktionskennzahl, die die ersten 400 ms mit den "
+            "letzten 400 ms vergleicht, fällt deshalb klein aus: Das Ausgangsfenster steht "
+            "bereits unter der Wirkung. Die Ratenkurve selbst ist aufschlussreicher.\n\n"
+            "**Grenzen.** Sedierung, Gedächtniseffekte, Toleranz und Abhängigkeit sind "
+            "bekannte klinische Probleme bei Benzodiazepinen, werden hier aber nicht "
+            "simuliert. In der Vergleichstabelle erscheinen sie als von Hand gesetzte "
+            "Einstufungen."
         ),
     },
     "analysis_ketamine": {
         "tr": (
-            "**[İLAÇ ANALİZİ: Ketamin (Esketamine/Spravato)]**\n\n"
-            "**Mekanizma:** NMDA reseptör blokajı → Glutamat patlaması → "
-            "AMPA reseptör upregülasyonu → **hızlı sinaptogenez** tetiklendi.\n\n"
-            "**Gözlem:** mPFC→BLA sinaptik ağırlık hızla arttı "
-            "(top-down kontrol restorasyonu). Ancak etki **geçici**: sönümlenme başladı.\n\n"
-            "**Kritik Bulgu:** Ketamin **devre-spesifik plastisite** sağladı. "
-            "mPFC-BLA hattı güçlenirken global yan etki profili düşük kaldı.\n\n"
-            "**Sonuç:** Tedaviye dirençli depresyonda **saatler** içinde etki. "
-            "Ancak **sürdürülebilirlik** ana zayıflık — tekrarlayan dozlama gerekli."
+            "**Modelde.** mPFC'den BLA'ya giden sinaptik ağırlık, 0,15'lik başlangıç "
+            "değerinden en fazla 0,50 kadar artırılır; bu, NMDA reseptör blokajından sonraki "
+            "hızlı sinaptogenezi temsil eder. BLA giriş akımı %10 azaltılır ve küntleşme "
+            "terimi küçüktür (0,05). Etki 50 ms civarında başlar, ardından 1200 ms'lik bir "
+            "zaman sabitiyle söner.\n\n"
+            "**Çalıştırmadan ne okunur.** Etki erken başlayıp sonra söndüğü için ilk 400 ms "
+            "penceresi etkinin en güçlü olduğu döneme denk gelir. Bu nedenle azalma ölçüsü "
+            "küçük ya da negatif çıkabilir: BLA aktivitesi, etki söndükçe yeniden yükselir.\n\n"
+            "**Sınırlar.** Sönme, geçici klinik etkiyi ve tekrarlanan doz gereksinimini "
+            "temsil eder; zaman seyri elle seçilmiştir."
         ),
         "en": (
-            "**[DRUG ANALYSIS: Ketamine (Esketamine/Spravato)]**\n\n"
-            "**Mechanism:** NMDA receptor blockade → glutamate surge → "
-            "AMPA receptor upregulation → **rapid synaptogenesis** triggered.\n\n"
-            "**Observation:** mPFC→BLA synaptic weight increased rapidly "
-            "(top-down control restoration). However, the effect is **transient**: decay ensued.\n\n"
-            "**Critical Finding:** Ketamine induced **circuit-specific plasticity**. "
-            "The mPFC-BLA pathway was strengthened while the global side-effect profile remained low.\n\n"
-            "**Conclusion:** Effective within **hours** in treatment-resistant depression. "
-            "However, **sustainability** is the primary limitation — repeated dosing required."
+            "**In the model.** The synaptic weight from mPFC onto BLA is raised from its "
+            "baseline of 0.15 by up to 0.50, standing in for rapid synaptogenesis after NMDA "
+            "receptor blockade. BLA input drive is reduced by 10% and the blunting term is "
+            "small (0.05). The effect starts at about 50 ms and then decays with a time "
+            "constant of 1200 ms.\n\n"
+            "**What to read from the run.** Because the effect starts early and then decays, "
+            "the first 400 ms window falls in the period when the effect is strongest. The "
+            "reduction metric can therefore be small or negative: BLA activity rises again "
+            "as the effect wears off.\n\n"
+            "**Limits.** The decay stands in for the transient clinical effect and the need "
+            "for repeated dosing; its time course is chosen by hand."
         ),
         "de": (
-            "**[ARZNEIMITTELANALYSE: Ketamin (Esketamin/Spravato)]**\n\n"
-            "**Mechanismus:** NMDA-Rezeptorblockade → Glutamat-Burst → "
-            "AMPA-Rezeptor-Hochregulation → **schnelle Synaptogenese** ausgelöst.\n\n"
-            "**Beobachtung:** Das synaptische Gewicht mPFC→BLA stieg rasch an "
-            "(Wiederherstellung der Top-down-Kontrolle). Die Wirkung ist jedoch **vorübergehend**.\n\n"
-            "**Kritischer Befund:** Ketamin induzierte **schaltkreisspezifische Plastizität**. "
-            "Der mPFC-BLA-Pfad wurde gestärkt, während das globale Nebenwirkungsprofil gering blieb.\n\n"
-            "**Schlussfolgerung:** Innerhalb von **Stunden** wirksam bei therapieresistenter Depression. "
-            "**Nachhaltigkeit** ist die Hauptschwäche — Wiederholungsdosen erforderlich."
+            "**Im Modell.** Das synaptische Gewicht vom mPFC auf die BLA wird von seinem "
+            "Ausgangswert 0,15 um bis zu 0,50 erhöht; das steht für die schnelle "
+            "Synaptogenese nach NMDA-Rezeptorblockade. Der BLA-Eingangsstrom wird um 10 % "
+            "verringert, der Abstumpfungsterm ist klein (0,05). Die Wirkung setzt bei etwa "
+            "50 ms ein und klingt dann mit einer Zeitkonstante von 1200 ms ab.\n\n"
+            "**Was sich aus dem Lauf ablesen lässt.** Da die Wirkung früh einsetzt und dann "
+            "abklingt, liegt das Fenster der ersten 400 ms in der Phase der stärksten "
+            "Wirkung. Die Reduktionskennzahl kann deshalb klein oder negativ ausfallen: Die "
+            "BLA-Aktivität steigt wieder, während die Wirkung nachlässt.\n\n"
+            "**Grenzen.** Das Abklingen steht für die vorübergehende klinische Wirkung und "
+            "die Notwendigkeit wiederholter Gaben; sein Zeitverlauf ist von Hand gewählt."
         ),
     },
     "analysis_iclem": {
         "tr": (
-            "**[SİSTEM ANALİZİ: IC-LEM Kapalı Döngü Nöromodülasyon]**\n\n"
-            "**Mekanizma:** Phased Array mikro-elektrot dizilimi ile BLA-mPFC hattında "
-            "**gerçek zamanlı** sense → decode → stimulate döngüsü.\n\n"
-            "**Gözlem:** Patolojik aktivite tespit edildi ve milisaniyeler içinde "
-            "odaklanmış stimülasyon uygulandı. Sadece hedef devre modüle edildi.\n\n"
-            "**Kritik Avantaj:** Sistemin geri kalanı **doğal homeostazında** bırakıldı. "
-            "Ödül devreleri, bellek sistemleri ve motor korteks etkilenmedi.\n\n"
-            "**Sonuç:** Yan etki profili: **%0**. Stimülasyon sadece gerektiğinde aktif."
+            "**Modelde.** 500 ms'den itibaren bir denetleyici, 20 ms'lik bir pencerede BLA "
+            "ateşleme hızını kestirir. Kestirim 60 Hz'i aştığında mPFC'ye akım verir ve aynı "
+            "adımda BLA'ya doğrudan, elle ayarlanmış bir hiperpolarize edici akım uygular. "
+            "Kazanç, giriş akımı ya da küntleşme terimleri değiştirilmez.\n\n"
+            "**Çalıştırmadan ne okunur.** Yukarıdaki ölçüler, bu çalıştırmada BLA "
+            "aktivitesinin ne kadar değiştiğini ve 500 ms'den sonra stimülasyonun zamanın "
+            "yüzde kaçında açık olduğunu verir. %100'e yakın bir değer, BLA hızının eşiğin "
+            "üstünde kaldığını ve döngünün fiilen sürekli stimülasyon gibi davrandığını "
+            "gösterir. NAc yalnızca BLA'dan aldığı girdi üzerinden değişir, çünkü bu koşulda "
+            "küntleşme terimi uygulanmaz.\n\n"
+            "**Sınırlar.** BLA'daki düşüşün bir kısmı, doğrudan uygulanan hiperpolarize edici "
+            "akımla modele önceden konmuştur; dolayısıyla bu çalıştırma, tek başına mPFC "
+            "stimülasyonunun BLA'yı kontrol edebildiğini göstermez. Cerrahi, donanım, dokuda "
+            "algılama gürültüsü ve uzun vadeli etkiler modelin dışındadır. Çalıştırma, kapalı "
+            "döngü fikrini bu varsayımlar altında örnekler; bir implantın ilaçtan üstün "
+            "olduğuna dair kanıt değildir."
         ),
         "en": (
-            "**[SYSTEM ANALYSIS: IC-LEM Closed-Loop Neuromodulation]**\n\n"
-            "**Mechanism:** Phased array micro-electrode configuration implementing a "
-            "**real-time** sense → decode → stimulate loop on the BLA-mPFC pathway.\n\n"
-            "**Observation:** Pathological activity was detected and focal stimulation "
-            "was delivered within milliseconds. Only the target circuit was modulated.\n\n"
-            "**Key Advantage:** The remainder of the neural architecture was maintained in "
-            "**natural homeostasis**. Reward circuitry, memory systems, and motor cortex were unaffected.\n\n"
-            "**Conclusion:** Side-effect profile: **0%**. Stimulation active only on demand."
+            "**In the model.** From 500 ms on, a controller estimates the BLA firing rate "
+            "over a 20 ms window. When the estimate exceeds 60 Hz it injects current into "
+            "mPFC and, in the same step, applies a hand-set hyperpolarising current directly "
+            "to BLA. No gain, drive or blunting terms are changed.\n\n"
+            "**What to read from the run.** The metrics above give how much BLA activity "
+            "changed in this run and what fraction of the time after 500 ms stimulation was "
+            "on. A value near 100% means the BLA rate stayed above the threshold and the loop "
+            "behaved, in effect, like continuous stimulation. NAc changes only through its "
+            "input from BLA, because no blunting term is applied in this condition.\n\n"
+            "**Limits.** Part of the drop in BLA activity is built in by the direct "
+            "hyperpolarising current, so this run does not show that mPFC stimulation alone "
+            "would control BLA. Surgery, hardware, sensing noise in tissue and long-term "
+            "effects are outside the model. The run illustrates the closed-loop idea under "
+            "these assumptions; it is not evidence that an implant outperforms medication."
         ),
         "de": (
-            "**[SYSTEMANALYSE: IC-LEM Closed-Loop-Neuromodulation]**\n\n"
-            "**Mechanismus:** Phased-Array-Mikroelektroden-Konfiguration mit einem "
-            "**Echtzeit**-Sense → Decode → Stimulate-Regelkreis auf dem BLA-mPFC-Pfad.\n\n"
-            "**Beobachtung:** Pathologische Aktivität wurde detektiert und fokale Stimulation "
-            "innerhalb von Millisekunden appliziert. Nur der Zielschaltkreis wurde moduliert.\n\n"
-            "**Entscheidender Vorteil:** Die übrige neuronale Architektur verblieb in "
-            "**natürlicher Homöostase**. Belohnungsschaltkreise, Gedächtnissysteme und Motorkortex "
-            "blieben unbeeinflusst.\n\n"
-            "**Schlussfolgerung:** Nebenwirkungsprofil: **0 %**. Stimulation nur bei Bedarf aktiv."
+            "**Im Modell.** Ab 500 ms schätzt ein Regler die BLA-Feuerungsrate über ein "
+            "Fenster von 20 ms. Überschreitet die Schätzung 60 Hz, speist er Strom in den "
+            "mPFC ein und legt im selben Schritt einen von Hand gesetzten "
+            "hyperpolarisierenden Strom direkt an die BLA an. Verstärkungs-, Eingangs- und "
+            "Abstumpfungsterme bleiben unverändert.\n\n"
+            "**Was sich aus dem Lauf ablesen lässt.** Die Kennzahlen oben geben an, wie stark "
+            "sich die BLA-Aktivität in diesem Lauf geändert hat und in welchem Anteil der "
+            "Zeit nach 500 ms die Stimulation aktiv war. Ein Wert nahe 100 % bedeutet, dass "
+            "die BLA-Rate über der Schwelle blieb und sich der Regelkreis praktisch wie eine "
+            "Dauerstimulation verhielt. Der NAc ändert sich nur über seinen Eingang aus der "
+            "BLA, da in dieser Bedingung kein Abstumpfungsterm angewendet wird.\n\n"
+            "**Grenzen.** Ein Teil des Rückgangs der BLA-Aktivität ist durch den direkten "
+            "hyperpolarisierenden Strom eingebaut; der Lauf zeigt also nicht, dass "
+            "mPFC-Stimulation allein die BLA kontrollieren würde. Operation, Hardware, "
+            "Messrauschen im Gewebe und Langzeiteffekte liegen außerhalb des Modells. Der "
+            "Lauf veranschaulicht die Closed-Loop-Idee unter diesen Annahmen; er ist kein "
+            "Beleg dafür, dass ein Implantat Medikamenten überlegen ist."
         ),
     },
 
-    # ── IC-LEM recommendation (shown under drug analyses) ──
+    # ── Closed-loop comparison (shown under the drug conditions) ──
     "iclem_recommendation": {
         "tr": (
-            "İlacın aksine, IC-LEM sadece Amygdala'nın patolojik ritmini algıladığında "
-            "devreye girer. Global kimyasal değişikliğe gerek kalmadan **Precision Tuning** sağlar. "
-            "Ödül devreleri, bellek sistemleri ve motor korteks **doğal homeostazında** bırakılır."
+            "Modeldeki ilaç koşulları kazanç, giriş akımı ve küntleşme terimlerini ağın "
+            "tamamında değiştirir. Kapalı döngü koşulu bunlara dokunmaz; yalnızca BLA hız "
+            "kestirimi eşiği aştığında mPFC'yi uyarır ve BLA'ya doğrudan bir akım uygular. "
+            "Aşağıdaki sayılar, iki koşulun bu modelde ve bu varsayımlar altında NAc "
+            "aktivitesini nasıl değiştirdiğini verir. Gerçek bir cihazın bunu yapıp "
+            "yapamayacağı burada ele alınmaz."
         ),
         "en": (
-            "Unlike pharmacotherapy, IC-LEM activates only upon detection of pathological "
-            "amygdalar rhythms. It achieves **Precision Tuning** without global neurochemical alteration. "
-            "Reward circuits, memory systems, and motor cortex remain in **natural homeostasis**."
+            "The drug conditions in the model change gain, drive and blunting terms across "
+            "the whole network. The closed-loop condition leaves those untouched; it only "
+            "stimulates mPFC, and applies a direct current to BLA, when the BLA rate estimate "
+            "crosses the threshold. The figures below give how each of the two conditions "
+            "changed NAc activity in this model, under these assumptions. Whether a real "
+            "device could do this is not addressed here."
         ),
         "de": (
-            "Im Gegensatz zur Pharmakotherapie aktiviert sich IC-LEM nur bei Detektion "
-            "pathologischer Amygdala-Rhythmen. Es ermöglicht **Precision Tuning** ohne globale "
-            "neurochemische Veränderung. Belohnungsschaltkreise, Gedächtnissysteme und Motorkortex "
-            "verbleiben in **natürlicher Homöostase**."
+            "Die Medikamentenbedingungen im Modell verändern Verstärkungs-, Eingangs- und "
+            "Abstumpfungsterme im gesamten Netzwerk. Die Closed-Loop-Bedingung lässt diese "
+            "unberührt; sie stimuliert den mPFC und legt einen direkten Strom an die BLA an, "
+            "nur wenn die geschätzte BLA-Rate die Schwelle überschreitet. Die Werte unten "
+            "geben an, wie die beiden Bedingungen die NAc-Aktivität in diesem Modell und "
+            "unter diesen Annahmen verändert haben. Ob ein reales Gerät das leisten könnte, "
+            "wird hier nicht behandelt."
         ),
     },
 
-    # ── Drug detail cards ──
+    # ── Mechanism details ──
     "detail_ssri": {
         "tr": {
-            "Mekanizma": "Sinaptik serotonin geri alımını bloke eder → 5-HT seviyesi artar",
-            "Simülasyon Karşılığı": "Global sinaptik gain +%10, onset 800ms sigmoid, blunting %40",
-            "Klinik Gecikme Nedeni": "Reseptör down-regulation haftalar sürer",
-            "Ana Zayıflık": "Hedef seçiciliği yok — tüm serotonerjik yolaklar etkilenir",
+            "Mekanizma": "Sinaptik serotonin geri alımını bloke eder; 5-HT düzeyi artar",
+            "Modeldeki karşılığı": "Global sinaptik kazanç +%10, 800 ms'de ortalanmış sigmoid başlangıç, küntleşme 0,40",
+            "Klinik gecikmenin nedeni": "Reseptör uyumu haftalar sürer",
+            "Ana zayıflık": "Hedef seçiciliği yoktur; tüm serotonerjik yolaklar etkilenir",
         },
         "en": {
-            "Mechanism": "Blocks synaptic serotonin reuptake → elevated 5-HT levels",
-            "Simulation Equivalent": "Global synaptic gain +10%, onset 800 ms sigmoid, blunting 40%",
-            "Clinical Delay Rationale": "Receptor down-regulation requires weeks",
-            "Primary Limitation": "No target selectivity — all serotonergic pathways affected",
+            "Mechanism": "Blocks synaptic serotonin reuptake; 5-HT levels rise",
+            "Counterpart in the model": "Global synaptic gain +10%, sigmoid onset centred at 800 ms, blunting 0.40",
+            "Reason for the clinical delay": "Receptor adaptation takes weeks",
+            "Main limitation": "No target selectivity; all serotonergic pathways are affected",
         },
         "de": {
-            "Mechanismus": "Blockiert synaptische Serotonin-Wiederaufnahme → erhöhte 5-HT-Spiegel",
-            "Simulationsäquivalent": "Globaler synaptischer Gain +10 %, Onset 800 ms Sigmoid, Abstumpfung 40 %",
-            "Klinische Verzögerungsursache": "Rezeptor-Downregulation benötigt Wochen",
-            "Hauptschwäche": "Keine Zielselektivität — alle serotonergen Bahnen betroffen",
+            "Mechanismus": "Blockiert die synaptische Serotonin-Wiederaufnahme; der 5-HT-Spiegel steigt",
+            "Entsprechung im Modell": "Globale synaptische Verstärkung +10 %, sigmoider Wirkungseintritt um 800 ms, Abstumpfung 0,40",
+            "Grund der klinischen Verzögerung": "Die Rezeptoradaptation dauert Wochen",
+            "Hauptschwäche": "Keine Zielselektivität; alle serotonergen Bahnen sind betroffen",
         },
     },
     "detail_benzo": {
         "tr": {
-            "Mekanizma": "GABA-A reseptör pozitif allosterik modülasyonu → inhibitör tonus artar",
-            "Simülasyon Karşılığı": "GABA boost +%50, anında etki, BLA sürücü -%60",
-            "Klinik Gecikme Nedeni": "Gecikme yok — dakikalar içinde etkili",
-            "Ana Zayıflık": "Tolerans + bağımlılık + bilişsel baskılama + rebound",
+            "Mekanizma": "GABA-A reseptörünün pozitif allosterik modülasyonu; inhibitör tonus artar",
+            "Modeldeki karşılığı": "mPFC-BLA inhibisyonu +%50, gecikmesiz başlangıç, BLA giriş akımı -%60, küntleşme 0,20",
+            "Klinik gecikmenin nedeni": "Gecikme yoktur; dakikalar içinde etki eder",
+            "Ana zayıflık": "Tolerans, bağımlılık, bilişsel baskılanma ve rebound",
         },
         "en": {
-            "Mechanism": "GABA-A receptor positive allosteric modulation → enhanced inhibitory tone",
-            "Simulation Equivalent": "GABA boost +50%, immediate onset, BLA drive −60%",
-            "Clinical Delay Rationale": "No delay — effective within minutes",
-            "Primary Limitation": "Tolerance + dependence + cognitive suppression + rebound",
+            "Mechanism": "Positive allosteric modulation of the GABA-A receptor; inhibitory tone increases",
+            "Counterpart in the model": "mPFC-BLA inhibition +50%, immediate onset, BLA drive -60%, blunting 0.20",
+            "Reason for the clinical delay": "None; it acts within minutes",
+            "Main limitation": "Tolerance, dependence, cognitive suppression and rebound",
         },
         "de": {
-            "Mechanismus": "GABA-A-Rezeptor positiv allosterische Modulation → verstärkter inhibitorischer Tonus",
-            "Simulationsäquivalent": "GABA-Boost +50 %, sofortiger Wirkungseintritt, BLA-Antrieb −60 %",
-            "Klinische Verzögerungsursache": "Keine Verzögerung — innerhalb von Minuten wirksam",
-            "Hauptschwäche": "Toleranz + Abhängigkeit + kognitive Suppression + Rebound",
+            "Mechanismus": "Positive allosterische Modulation des GABA-A-Rezeptors; der inhibitorische Tonus nimmt zu",
+            "Entsprechung im Modell": "mPFC-BLA-Hemmung +50 %, sofortiger Wirkungseintritt, BLA-Eingangsstrom -60 %, Abstumpfung 0,20",
+            "Grund der klinischen Verzögerung": "Keine; die Wirkung tritt innerhalb von Minuten ein",
+            "Hauptschwäche": "Toleranz, Abhängigkeit, kognitive Dämpfung und Rebound",
         },
     },
     "detail_ketamine": {
         "tr": {
-            "Mekanizma": "NMDA blokajı → Glutamat patlaması → AMPA upregülasyon → sinaptogenez",
-            "Simülasyon Karşılığı": "mPFC→BLA plastisite +%45, hızlı onset, decay 1200ms",
-            "Klinik Gecikme Nedeni": "Saatler — sinaptik remodeling gerekli",
-            "Ana Zayıflık": "Etki geçici — haftada 1-2 doz tekrarı gerekli",
+            "Mekanizma": "NMDA blokajı, ardından glutamat artışı, AMPA upregülasyonu ve sinaptogenez",
+            "Modeldeki karşılığı": "mPFC-BLA ağırlığı 0,15'ten en fazla +0,50, hızlı başlangıç, 1200 ms zaman sabitiyle sönme",
+            "Klinik gecikmenin nedeni": "Saatler; sinaptik yeniden yapılanma gerekir",
+            "Ana zayıflık": "Etki geçicidir; haftada 1-2 doz tekrarı gerekir",
         },
         "en": {
-            "Mechanism": "NMDA blockade → glutamate burst → AMPA upregulation → synaptogenesis",
-            "Simulation Equivalent": "mPFC→BLA plasticity +45%, rapid onset, decay 1200 ms",
-            "Clinical Delay Rationale": "Hours — synaptic remodeling required",
-            "Primary Limitation": "Effect transient — weekly re-dosing required",
+            "Mechanism": "NMDA blockade, followed by a glutamate surge, AMPA upregulation and synaptogenesis",
+            "Counterpart in the model": "mPFC-BLA weight raised from 0.15 by up to 0.50, rapid onset, decay with a 1200 ms time constant",
+            "Reason for the clinical delay": "Hours; synaptic remodelling is required",
+            "Main limitation": "The effect is transient; dosing is repeated once or twice a week",
         },
         "de": {
-            "Mechanismus": "NMDA-Blockade → Glutamat-Burst → AMPA-Hochregulation → Synaptogenese",
-            "Simulationsäquivalent": "mPFC→BLA Plastizität +45 %, schneller Onset, Abklingen 1200 ms",
-            "Klinische Verzögerungsursache": "Stunden — synaptisches Remodeling erforderlich",
-            "Hauptschwäche": "Wirkung vorübergehend — wöchentliche Nachdosierung erforderlich",
+            "Mechanismus": "NMDA-Blockade, gefolgt von Glutamatanstieg, AMPA-Hochregulation und Synaptogenese",
+            "Entsprechung im Modell": "mPFC-BLA-Gewicht von 0,15 um bis zu 0,50 erhöht, schneller Wirkungseintritt, Abklingen mit Zeitkonstante 1200 ms",
+            "Grund der klinischen Verzögerung": "Stunden; synaptischer Umbau ist erforderlich",
+            "Hauptschwäche": "Die Wirkung ist vorübergehend; die Gabe wird ein- bis zweimal pro Woche wiederholt",
         },
     },
     "detail_iclem": {
         "tr": {
-            "Mekanizma": "Phased array sense→decode→stimulate kapalı döngü",
-            "Simülasyon Karşılığı": "Real-time threshold decoding, mPFC stimülasyon, BLA inhibisyon",
-            "Klinik Gecikme Nedeni": "Gecikme yok — milisaniye düzeyinde tepki",
-            "Ana Zayıflık": "Cerrahi implantasyon gerekli (invaziv)",
+            "Mekanizma": "Algıla, çöz, uyar adımlarından oluşan kapalı döngü",
+            "Modeldeki karşılığı": "20 ms pencerede eşik (60 Hz) denetimi, mPFC'ye akım, BLA'ya doğrudan elle ayarlanmış hiperpolarize edici akım",
+            "Klinik gecikmenin nedeni": "Modelde gecikme yoktur; döngü milisaniyeler içinde tepki verir",
+            "Ana zayıflık": "Cerrahi implantasyon gerektirir (invaziv); etkinliği burada gösterilmemiştir",
         },
         "en": {
-            "Mechanism": "Phased array sense → decode → stimulate closed loop",
-            "Simulation Equivalent": "Real-time threshold decoding, mPFC stimulation, BLA inhibition",
-            "Clinical Delay Rationale": "No delay — millisecond-level response",
-            "Primary Limitation": "Surgical implantation required (invasive)",
+            "Mechanism": "Closed loop of sensing, decoding and stimulating",
+            "Counterpart in the model": "Threshold check (60 Hz) on a 20 ms window, current into mPFC, hand-set hyperpolarising current directly to BLA",
+            "Reason for the clinical delay": "None in the model; the loop responds within milliseconds",
+            "Main limitation": "Requires surgical implantation (invasive); efficacy is not shown here",
         },
         "de": {
-            "Mechanismus": "Phased Array Sense → Decode → Stimulate Regelkreis",
-            "Simulationsäquivalent": "Echtzeit-Schwellenwertdekodierung, mPFC-Stimulation, BLA-Inhibition",
-            "Klinische Verzögerungsursache": "Keine Verzögerung — Reaktion im Millisekundenbereich",
-            "Hauptschwäche": "Chirurgische Implantation erforderlich (invasiv)",
+            "Mechanismus": "Regelkreis aus Messen, Dekodieren und Stimulieren",
+            "Entsprechung im Modell": "Schwellenprüfung (60 Hz) über ein 20-ms-Fenster, Strom in den mPFC, von Hand gesetzter hyperpolarisierender Strom direkt auf die BLA",
+            "Grund der klinischen Verzögerung": "Im Modell keine; der Regelkreis reagiert innerhalb von Millisekunden",
+            "Hauptschwäche": "Erfordert eine chirurgische Implantation (invasiv); die Wirksamkeit ist hier nicht gezeigt",
         },
     },
 
     # ── Footer ──
     "footer": {
         "tr": (
-            'IC-LEM Simülasyon Platformu | "Beyond the Pill" Araştırma Projesi<br>'
-            "<em>Bu simülasyon eğitim ve araştırma amaçlıdır. Klinik karar desteği sağlamaz.</em>"
+            "IC-LEM simülasyonu, \"Beyond the Pill\" projesi. Eğitim ve araştırma amaçlıdır; "
+            "klinik karar desteği sağlamaz."
         ),
         "en": (
-            'IC-LEM Simulation Platform | "Beyond the Pill" Research Project<br>'
-            "<em>This simulation is intended for educational and research purposes only. "
-            "It does not provide clinical decision support.</em>"
+            "IC-LEM simulation, \"Beyond the Pill\" project. For teaching and research only; "
+            "it does not provide clinical decision support."
         ),
         "de": (
-            'IC-LEM Simulationsplattform | Forschungsprojekt „Beyond the Pill"<br>'
-            "<em>Diese Simulation dient ausschließlich Bildungs- und Forschungszwecken. "
-            "Sie bietet keine klinische Entscheidungsunterstützung.</em>"
+            "IC-LEM-Simulation, Projekt \"Beyond the Pill\". Nur für Lehre und Forschung; "
+            "keine klinische Entscheidungsunterstützung."
         ),
     },
 }
