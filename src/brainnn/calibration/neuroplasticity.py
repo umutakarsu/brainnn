@@ -1,8 +1,8 @@
 """Neuroplasticity Onboarding Controller — gradual intensity ramp for cortical adaptation.
 
-The brain cannot instantly interpret new artificial sensory input.
-If you activate a synesthesia module at 100% intensity on day one,
-the cortex perceives it as meaningless noise and actively suppresses it.
+The premise is that a new artificial sensory signal is introduced gradually.
+That premise is a design assumption of this project, not a finding: no source
+was found showing that a calendar ramp of stimulation strength helps.
 
 This controller implements a gradual onboarding schedule, a logistic ramp:
     - Days 1-4:  10% intensity
@@ -23,6 +23,16 @@ literature. Published adaptation to sensory prostheses and substitution devices
 runs over weeks to months, and stimulation amplitude is in practice set from
 per-electrode perceptual thresholds rather than ramped on a calendar. Treat
 the schedule as an illustration of a conservative ramp, not a clinical protocol.
+
+Two separate things
+-------------------
+1. Stimulation amplitude. In the sandbox each electrode's amplitude is set from
+   its own phosphene threshold. The ramp above only limits what fraction of the
+   range between threshold and the safety ceiling is used on a given day. That
+   use of the ramp is a design placeholder with no source.
+2. The user's learning. How well a person can use a new sensory signal improves
+   with training and saturates. ``LearningCurve`` below describes that, and is
+   independent of stimulation amplitude.
 """
 
 from __future__ import annotations
@@ -265,3 +275,98 @@ class NeuroplasticityController:
                 for k, v in schedule.items()
             }
         self.state.current_intensity = self.schedule.get(self.state.current_day, 0.10)
+
+
+# ---------------------------------------------------------------------------
+# Learning curve (separate from stimulation amplitude)
+# ---------------------------------------------------------------------------
+
+DAYS_PER_MONTH = 30.44
+
+#: Mean CNC word scores (% correct) of adult cochlear-implant users against
+#: months since activation. (months, score) pairs.
+#:
+#: Sladen et al. 2017, Laryngoscope 127(10):2368 (PMC6145808), unilateral
+#: condition: "23.6% ... at the preoperative interval" (N = 21), "49.6% ... at
+#: the 3-month", "57.1% ... at 6-month" (N = 18) and "65.1% ... at the 12-month
+#: postactivation interval" (N = 14). Read through an extraction tool.
+CI_WORD_SCORES_SLADEN_2017 = ((0.0, 23.6), (3.0, 49.6), (6.0, 57.1), (12.0, 65.1))
+
+#: Chang et al. 2010, J Am Acad Audiol 21(1):35 (PMC2850211), simultaneous
+#: bilateral implants: "8% to 49%" from pre-implant to 1 month, then "5%, 1% and
+#: 6% improvements" to 3, 6 and 12 months; plateau "of about 63% correct in CNC
+#: after 2 years". Read through an extraction tool. The 3-, 6- and 12-month
+#: values here are the running sum of those increments.
+CI_WORD_SCORES_CHANG_2010 = ((0.0, 8.0), (1.0, 49.0), (3.0, 54.0), (6.0, 55.0), (12.0, 61.0))
+
+
+def saturating_curve(t, start: float, plateau: float, tau: float):
+    """start + (plateau - start) * (1 - exp(-t / tau))."""
+    return start + (plateau - start) * (1.0 - np.exp(-np.asarray(t, float) / tau))
+
+
+def fit_saturating_curve(points) -> tuple[float, float, float]:
+    """Least-squares fit of ``saturating_curve`` to (t, score) pairs.
+
+    Returns:
+        (start, plateau, tau), tau in the time unit of ``points``.
+    """
+    from scipy.optimize import curve_fit
+
+    t, y = np.asarray(points, float).T
+    popt, _ = curve_fit(
+        saturating_curve, t, y, p0=[y[0], y[-1], 2.0],
+        bounds=([0.0, 0.0, 0.01], [100.0, 100.0, 100.0]),
+    )
+    return tuple(float(v) for v in popt)
+
+
+#: Time constants (months) from ``fit_saturating_curve`` on the two data sets
+#: above: 3.35 for Sladen 2017 and 0.55 for Chang 2010. The six-fold spread is
+#: the honest uncertainty; a single exponential also underfits Chang's slow
+#: late gains (residual -4.2 points at 12 months).
+LEARNING_TAU_MONTHS_SLADEN_2017 = 3.35
+LEARNING_TAU_MONTHS_CHANG_2010 = 0.55
+
+
+@dataclass(frozen=True)
+class LearningCurve:
+    """Saturating learning curve: fraction of the eventual gain reached by day t.
+
+    fraction(t) = 1 - exp(-t / tau)
+
+    The time constant comes from cochlear-implant speech scores, the sensory
+    prosthesis with the best-documented learning trajectory. Carrying that time
+    scale over to a visual cortical implant, or to any audio-to-phosphene
+    mapping, is an assumption: no time course for such a device was found. Two
+    data points on what training in this area looks like, neither of them a
+    time course:
+
+    * Fernandez et al. 2021 (one participant, 96-electrode array in visual
+      cortex): "Two months of almost daily experimentation were required"
+      before the participant could reliably tell evoked phosphenes from
+      spontaneous ones.
+    * Striem-Amit et al. 2012, PLoS ONE 7(3):e33136 (full text read): nine
+      congenitally blind adults were tested on the vOICe visual-to-auditory
+      device after training "for several months in a 2-hour weekly training
+      session" ("the average training here was 73 hours"); only the end result
+      is reported.
+
+    Only the shape and time scale are modelled. The curve says nothing about
+    what level of performance is finally reached.
+    """
+
+    tau_days: float = LEARNING_TAU_MONTHS_SLADEN_2017 * DAYS_PER_MONTH
+
+    def fraction_of_plateau(self, days) -> np.ndarray:
+        d = np.maximum(np.asarray(days, float), 0.0)
+        return 1.0 - np.exp(-d / self.tau_days)
+
+    def days_to_fraction(self, fraction: float) -> float:
+        if not 0.0 <= fraction < 1.0:
+            raise ValueError("fraction must be in [0, 1)")
+        return -self.tau_days * math.log(1.0 - fraction)
+
+
+#: The same curve with the faster of the two fitted time constants.
+FAST_LEARNING_CURVE = LearningCurve(LEARNING_TAU_MONTHS_CHANG_2010 * DAYS_PER_MONTH)

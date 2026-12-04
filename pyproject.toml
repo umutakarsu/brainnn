@@ -26,6 +26,7 @@ dashboard = ["streamlit>=1.30.0"]
 api = ["fastapi>=0.104", "uvicorn>=0.24", "websockets>=12.0"]
 ml = ["scikit-learn>=1.3"]
 implant = ["brian2>=2.5"]  # IC-LEM spiking simulation
+phosphene = ["pulse2percept>=0.11"]  # optional cross-check of calibration/phosphene.py in tests
 
 [project.scripts]
 brainnn = "brainnn.cli.main:app"
