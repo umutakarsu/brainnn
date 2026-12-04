@@ -209,7 +209,7 @@ def main(argv=None):
     from . import experiment as E
 
     ap = argparse.ArgumentParser(description="IC-LEM short demonstration")
-    ap.add_argument("--duration", type=float, default=11.0, help="seconds, including 1 s warm-up")
+    ap.add_argument("--duration", type=float, default=21.0, help="seconds, including 1 s warm-up")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--plot-dir", type=Path, default=None,
                     help="if given, write the 2-D electrode field figure there")

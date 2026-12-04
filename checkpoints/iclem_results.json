@@ -1,0 +1,4534 @@
+{
+ "design": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "duration_s": 41.0,
+  "warmup_s": 1.0,
+  "healthy": {
+   "topdown_scale": 1.0,
+   "episode_ge": 2.0
+  },
+  "pathological": {
+   "topdown_scale": 0.25,
+   "episode_ge": 5.0
+  },
+  "params": {
+   "n_pn": 400,
+   "n_fsi": 70,
+   "n_il": 80,
+   "n_pl": 80,
+   "e_leak": -70.0,
+   "v_thresh": -57.0,
+   "v_reset": -65.0,
+   "t_ref_ms": 2.0,
+   "pn_gl": 7.14,
+   "pn_cm": 214.0,
+   "fsi_gl": 2.7,
+   "fsi_cm": 54.0,
+   "e_exc": 0.0,
+   "e_inh": -75.0,
+   "tau_ampa_pn_ms": 6.9,
+   "tau_ampa_fsi_ms": 2.4,
+   "tau_gaba_ms": 6.8,
+   "w_exc": 1.25,
+   "w_inh": 2.5,
+   "w_sd": 0.1,
+   "delay_local_ms": 2.0,
+   "delay_local_sd_ms": 0.1,
+   "delay_long_ms": 10.0,
+   "p_pn_pn": 0.0625,
+   "p_pn_fsi": 0.28,
+   "p_fsi_pn": 0.5,
+   "p_fsi_fsi": 0.26,
+   "p_pn_il": 0.1,
+   "p_pn_pl": 0.0,
+   "p_il_fsi": 0.3,
+   "p_pl_pn": 0.1,
+   "topdown_scale": 1.0,
+   "pn_ge0": 3.2,
+   "pn_ge_sd": 3.0,
+   "pn_gi0": 21.0,
+   "pn_gi_sd": 8.0,
+   "fsi_ge0": 1.2,
+   "fsi_ge_sd": 0.1,
+   "fsi_gi0": 5.7,
+   "fsi_gi_sd": 2.6,
+   "tau_bg_e_ms": 2.728,
+   "tau_bg_i_ms": 10.49,
+   "episode_ge": 2.0,
+   "episode_mean_on_s": 1.5,
+   "episode_mean_off_s": 3.0,
+   "contacts": [
+    [
+     -0.75,
+     0.0,
+     0.0
+    ],
+    [
+     -0.25,
+     0.0,
+     0.0
+    ],
+    [
+     0.25,
+     0.0,
+     0.0
+    ],
+    [
+     0.75,
+     0.0,
+     0.0
+    ]
+   ],
+   "il_box": [
+    [
+     -1.0,
+     0.0
+    ],
+    [
+     0.1,
+     0.7
+    ],
+    [
+     -0.3,
+     0.3
+    ]
+   ],
+   "pl_box": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.1,
+     0.7
+    ],
+    [
+     -0.3,
+     0.3
+    ]
+   ],
+   "axis_jitter": 0.2,
+   "sigma": 0.3,
+   "pulse_width_ms": 0.2,
+   "pulse_period_steps": 77,
+   "fibre_diameter_um": 1.0,
+   "rho_i_ohm_cm": 150.0,
+   "c_m_uF_cm2": 1.0,
+   "impedance_kohm": 1.0,
+   "fs_sense": 1000.0,
+   "band": [
+    30.0,
+    80.0
+   ],
+   "bandpower_tau_s": 0.2,
+   "sensor_noise_sd": 0.0,
+   "artifact_gain": 0.0,
+   "artifact_tail_samples": 0.5,
+   "artifact_blanking": true,
+   "artifact_blank_samples": 4,
+   "dt_ms": 0.1,
+   "control_tick_ms": 10.0
+  },
+  "provenance": {
+   "n_pn, n_fsi": [
+    "chosen",
+    "85:15 ratio as in Vlachos (3400:600), scaled down ~8.5x for CPU time"
+   ],
+   "n_il, n_pl": [
+    "chosen",
+    ""
+   ],
+   "e_leak": [
+    "chosen",
+    "Feng PN: E_L -75 mV, resting -70.3 mV; -70 used for all cells"
+   ],
+   "v_thresh": [
+    "read",
+    "Vlachos et al. 2011 PLoS Comput Biol (text + Table S1): average EXC threshold -57 mV (Fig. 5 caption); used for all cells"
+   ],
+   "v_reset": [
+    "chosen",
+    "Vlachos resets to E_K but Table S1 gives no value"
+   ],
+   "t_ref_ms": [
+    "read",
+    "Vlachos et al. 2011 PLoS Comput Biol (text + Table S1): 2 ms"
+   ],
+   "pn_gl, pn_cm": [
+    "derived",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): PN R_in ~140 MOhm, tau_m ~30 ms"
+   ],
+   "fsi_gl, fsi_cm": [
+    "derived",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): FSI R_m 20 kOhm cm2, C_m 1 uF/cm2, soma 15x15 um + dendrite 10x150 um"
+   ],
+   "e_exc, e_inh": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): 0 mV, -75 mV"
+   ],
+   "tau_ampa_pn_ms, tau_ampa_fsi_ms, tau_gaba_ms": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): decay constants 6.9, 2.4, 6.8 ms; rise (0.1-0.5 ms) dropped"
+   ],
+   "w_exc, w_inh, w_sd": [
+    "read",
+    "Vlachos et al. 2011 PLoS Comput Biol (text + Table S1): 1.25 and 2.5 nS, sd 0.1 nS"
+   ],
+   "delay_local_ms, delay_local_sd_ms": [
+    "read",
+    "Vlachos et al. 2011 PLoS Comput Biol (text + Table S1): normal(2 ms, 0.1 ms)"
+   ],
+   "delay_long_ms": [
+    "chosen",
+    "BLA-mPFC conduction delay; order of magnitude from memory"
+   ],
+   "p_pn_pn": [
+    "derived",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): 25 PN inputs per PN; probability set to keep that in-degree"
+   ],
+   "p_pn_fsi": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): 12% unidirectional + 16% reciprocal"
+   ],
+   "p_fsi_pn": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): 34% unidirectional + 16% reciprocal"
+   ],
+   "p_fsi_fsi": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): 26%"
+   ],
+   "p_pn_il, p_il_fsi, p_pl_pn": [
+    "chosen",
+    ""
+   ],
+   "p_pn_pl": [
+    "chosen",
+    "0: with a BLA -> PL -> BLA excitatory loop the weakened-top-down circuit is bistable and PNs run away to ~60 Hz (sham calibration)"
+   ],
+   "topdown_scale": [
+    "chosen",
+    "1.0 healthy, 0.25 pathological (ratio kept from the earlier script: 0.6 -> 0.15)"
+   ],
+   "background conductances": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7) Table 7; prefrontal cells reuse the PN values (chosen)"
+   ],
+   "episode_*": [
+    "chosen",
+    ""
+   ],
+   "sigma": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): 0.3 S/m"
+   ],
+   "rho_i_ohm_cm, c_m_uF_cm2": [
+    "read",
+    "Feng et al. 2019 eNeuro (Methods + Tables 3, 5, 6, 7): R_a 150 Ohm cm, C_m 1 uF/cm2 (FSI)"
+   ],
+   "geometry, pulse width, pulse rate, fibre diameter, impedance": [
+    "chosen",
+    ""
+   ],
+   "band": [
+    "chosen",
+    "selected on sham runs only; see scripts/run_iclem.py calibration"
+   ],
+   "bandpower_tau_s, control_tick_ms, artifact_*": [
+    "chosen",
+    ""
+   ]
+  }
+ },
+ "calibration": {
+  "calibration_seeds": [
+   1000,
+   1001,
+   1002
+  ],
+  "target_band_hz": [
+   1.0900000000000003,
+   3.4300000000000006
+  ],
+  "biomarker_upper": 0.007902368158004592,
+  "biomarker_lower": 0.003951184079002296,
+  "biomarker_pathological_p95": 0.08993076430470286,
+  "healthy_lfp_sd": 0.07728080509366769,
+  "artifact_gain": 0.002874199949047418,
+  "corr_biomarker_pn_rate_pathological": 0.9318879609622297,
+  "healthy_pn_rate_hz": 1.8567214444444446,
+  "pathological_pn_rate_hz": 4.170369000000001
+ },
+ "summary": {
+  "conditions": {
+   "healthy": {
+    "pn_rate_hz": {
+     "mean": 1.8171772750000001,
+     "ci_low": 1.7197790281250003,
+     "ci_high": 1.9183028237500002,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 3.0785877347241994,
+     "ci_low": 3.0359339245820625,
+     "ci_high": 3.1184741478876146,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.3018327250887995,
+     "ci_low": 1.2891264962314513,
+     "ci_high": 1.312669759808859,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 14.301533857142857,
+     "ci_low": 13.502808839285716,
+     "ci_high": 15.103806103571433,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 5.747877625000001,
+     "ci_low": 5.519077918750001,
+     "ci_high": 5.985319256250001,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.7781337500000003,
+     "ci_low": 2.7599270625000005,
+     "ci_high": 2.797562378125,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.9454225,
+     "ci_low": 0.938629625,
+     "ci_high": 0.95268075,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.0119925,
+     "ci_low": 0.006437375,
+     "ci_high": 0.017527499999999998,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.042585,
+     "ci_low": 0.033334812500000005,
+     "ci_high": 0.05299787499999999,
+     "n": 10
+    }
+   },
+   "sham": {
+    "pn_rate_hz": {
+     "mean": 4.0654703,
+     "ci_low": 3.6351734168750003,
+     "ci_high": 4.508471529375,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 9.483894304252601,
+     "ci_low": 9.359603838408368,
+     "ci_high": 9.604327563431704,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.8467591843534836,
+     "ci_low": 1.8126532319867896,
+     "ci_high": 1.8741523826361595,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 25.757472,
+     "ci_low": 22.603484835714287,
+     "ci_high": 28.965981167857144,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 14.799630500000003,
+     "ci_low": 13.034443315625005,
+     "ci_high": 16.6133542375,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.7781337500000003,
+     "ci_low": 2.7599270625000005,
+     "ci_high": 2.797562378125,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.6755725,
+     "ci_low": 0.6191375,
+     "ci_high": 0.7317756875000001,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3240075,
+     "ci_low": 0.26765056249999997,
+     "ci_high": 0.38044649999999997,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.00041999999999999996,
+     "ci_low": 0.00012437500000000057,
+     "ci_high": 0.0007850000000000001,
+     "n": 10
+    }
+   },
+   "onoff": {
+    "pn_rate_hz": {
+     "mean": 3.2132892250000005,
+     "ci_low": 2.922247486875001,
+     "ci_high": 3.5244217493750005,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 6.985706129819574,
+     "ci_low": 6.770693836893633,
+     "ci_high": 7.172985371678983,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.6625305879410657,
+     "ci_low": 1.6432935284232264,
+     "ci_high": 1.6807644322516835,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 23.760581714285717,
+     "ci_low": 21.050755775000003,
+     "ci_high": 26.475453435714286,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 33.455973875000005,
+     "ci_low": 28.569759421875006,
+     "ci_high": 38.359681053124994,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8790183750000007,
+     "ci_low": 2.815337871875,
+     "ci_high": 2.9620279781250005,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 197.25007582585735,
+     "ci_low": 108.36986115863145,
+     "ci_high": 287.46823523627245,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 41063.173056295636,
+     "ci_low": 31243.766976546784,
+     "ci_high": 50962.342109567886,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.36277499999999996,
+     "ci_low": 0.302970625,
+     "ci_high": 0.422675,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 1581.2987017033602,
+     "ci_low": 1203.3924113295056,
+     "ci_high": 1962.0543012459416,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 24.15,
+     "ci_low": 20.55,
+     "ci_high": 27.9,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.6308525,
+     "ci_low": 0.5700041250000001,
+     "ci_high": 0.691689375,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3086825,
+     "ci_low": 0.253809375,
+     "ci_high": 0.3648233125,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.060465000000000005,
+     "ci_low": 0.050827375,
+     "ci_high": 0.07059499999999999,
+     "n": 10
+    }
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": {
+     "mean": 2.654924425,
+     "ci_low": 2.2360106656250003,
+     "ci_high": 3.0938922493750005,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 7.536542557166858,
+     "ci_low": 7.271567108277156,
+     "ci_high": 7.813277538940272,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 0.655218621363569,
+     "ci_low": 0.5793735578104254,
+     "ci_high": 0.7438659972382377,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 28.283890000000003,
+     "ci_low": 25.842171,
+     "ci_high": 30.709902496428573,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 62.191079,
+     "ci_low": 58.827526128124994,
+     "ci_high": 64.92091495,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8715410000000006,
+     "ci_low": 2.8159660593749996,
+     "ci_high": 2.94144971875,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 197.31884892914357,
+     "ci_low": 108.38729909781927,
+     "ci_high": 287.5717067530231,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 70215.19669813382,
+     "ci_low": 52322.154079186934,
+     "ci_high": 87459.75394739803,
+     "n": 10
+    },
+    "duty": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 2703.1837034892715,
+     "ci_low": 2014.3273947713924,
+     "ci_high": 3367.0742616900106,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.0377425,
+     "ci_low": 0.031196937499999997,
+     "ci_high": 0.0446825625,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.30113500000000004,
+     "ci_low": 0.24672724999999998,
+     "ci_high": 0.3574205,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.6611225000000001,
+     "ci_low": 0.6035098125,
+     "ci_high": 0.7187975000000001,
+     "n": 10
+    }
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": {
+     "mean": 3.4503672750000005,
+     "ci_low": 3.1415161831250007,
+     "ci_high": 3.7833247962500005,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 8.732395858718958,
+     "ci_low": 8.369095669851415,
+     "ci_high": 9.062795212603538,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.3099168700287107,
+     "ci_low": 1.233363693305555,
+     "ci_high": 1.375309863537061,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 27.146254285714292,
+     "ci_low": 24.247781014285717,
+     "ci_high": 30.10097448214286,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 36.087441375000004,
+     "ci_low": 31.207407828125,
+     "ci_high": 40.93117651874999,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8794097499999998,
+     "ci_low": 2.8167089312499995,
+     "ci_high": 2.9612295375,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 197.34424143449436,
+     "ci_low": 108.41700842848067,
+     "ci_high": 287.56423607596537,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 41079.14212043883,
+     "ci_low": 31264.62983314389,
+     "ci_high": 50974.37573245671,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.36277499999999996,
+     "ci_low": 0.302970625,
+     "ci_high": 0.422675,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 1581.2987017033602,
+     "ci_low": 1203.3924113295054,
+     "ci_high": 1962.0543012459416,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 24.6,
+     "ci_low": 21.0,
+     "ci_high": 28.2,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.4265625,
+     "ci_low": 0.3520249374999999,
+     "ci_high": 0.49949750000000004,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.31380250000000004,
+     "ci_low": 0.26013749999999997,
+     "ci_high": 0.3679676250000001,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.25963499999999995,
+     "ci_low": 0.2354495625,
+     "ci_high": 0.284978625,
+     "n": 10
+    }
+   },
+   "dual": {
+    "pn_rate_hz": {
+     "mean": 3.1651788500000007,
+     "ci_low": 2.8731787093750008,
+     "ci_high": 3.47637554375,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 7.079330921346015,
+     "ci_low": 6.873899980894597,
+     "ci_high": 7.256014714298501,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.5571005314340538,
+     "ci_low": 1.5199334193370693,
+     "ci_high": 1.592206730792695,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 24.34955385714286,
+     "ci_low": 21.598316000000004,
+     "ci_high": 27.089381367857147,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 36.44786475,
+     "ci_low": 31.391626934374997,
+     "ci_high": 41.382089243749995,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8837852500000003,
+     "ci_low": 2.81789678125,
+     "ci_high": 2.971655750000001,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 206.75589411554378,
+     "ci_low": 112.84496716950306,
+     "ci_high": 302.30484141396613,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 44695.405648932385,
+     "ci_low": 33762.30464590066,
+     "ci_high": 55623.909464732664,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.43705,
+     "ci_low": 0.36847375,
+     "ci_high": 0.5041506250000001,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 1720.8509486084906,
+     "ci_low": 1299.944975680692,
+     "ci_high": 2141.671158182027,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 21.45,
+     "ci_low": 18.0,
+     "ci_high": 25.05,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.5729799999999999,
+     "ci_low": 0.5086615625,
+     "ci_high": 0.6389324999999999,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3086375,
+     "ci_low": 0.25376656249999996,
+     "ci_high": 0.36482593750000003,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.11838250000000002,
+     "ci_low": 0.09930974999999999,
+     "ci_high": 0.138097625,
+     "n": 10
+    }
+   },
+   "dual_continuous": {
+    "pn_rate_hz": {
+     "mean": 2.6369559000000002,
+     "ci_low": 2.223204399375,
+     "ci_high": 3.0726334000000004,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 7.504152233503071,
+     "ci_low": 7.248755814216908,
+     "ci_high": 7.763382612722171,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 0.6437176387119219,
+     "ci_low": 0.5687161504828817,
+     "ci_high": 0.7326567585596906,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 28.245123000000007,
+     "ci_low": 25.816109714285723,
+     "ci_high": 30.643770178571437,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 62.552356375,
+     "ci_low": 59.129885487500005,
+     "ci_high": 65.33044013125,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.876560125,
+     "ci_low": 2.8178794437500003,
+     "ci_high": 2.9520186125000003,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 206.7714341990877,
+     "ci_low": 112.84861132902198,
+     "ci_high": 302.3278332333389,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 71768.22932687777,
+     "ci_low": 53290.04665056528,
+     "ci_high": 89582.03917550153,
+     "n": 10
+    },
+    "duty": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 2762.973217589135,
+     "ci_low": 2051.58986142696,
+     "ci_high": 3448.779179037595,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.0384375,
+     "ci_low": 0.0320195625,
+     "ci_high": 0.045155,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3001175,
+     "ci_low": 0.24570781250000004,
+     "ci_high": 0.3561659375,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.6614450000000001,
+     "ci_low": 0.604465,
+     "ci_high": 0.7187061875,
+     "n": 10
+    }
+   },
+   "dual_yoked": {
+    "pn_rate_hz": {
+     "mean": 3.379340925,
+     "ci_low": 3.0611836331250006,
+     "ci_high": 3.7211811312500007,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 8.623931514256403,
+     "ci_low": 8.265367964900976,
+     "ci_high": 8.948683265605984,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.241829342474189,
+     "ci_low": 1.1665152773388436,
+     "ci_high": 1.31253464075718,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 27.327322571428574,
+     "ci_low": 24.325434139285715,
+     "ci_high": 30.292030560714295,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 38.69841275,
+     "ci_low": 33.592207946875,
+     "ci_high": 43.567054603125,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8832247500000006,
+     "ci_low": 2.8190168875,
+     "ci_high": 2.96737155,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 206.76260834066593,
+     "ci_low": 112.84452701974512,
+     "ci_high": 302.30467664130174,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 44697.737382051724,
+     "ci_low": 33767.09700096313,
+     "ci_high": 55626.65874915428,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.43705,
+     "ci_low": 0.36847375,
+     "ci_high": 0.5041506250000001,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 1720.8509486084906,
+     "ci_low": 1299.944975680692,
+     "ci_high": 2141.671158182027,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 21.9,
+     "ci_low": 18.6,
+     "ci_high": 25.5,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.397455,
+     "ci_low": 0.32451962500000003,
+     "ci_high": 0.475710125,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3120975,
+     "ci_low": 0.2587125,
+     "ci_high": 0.3656600625,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.2904475,
+     "ci_low": 0.25795175000000004,
+     "ci_high": 0.3189860625,
+     "n": 10
+    }
+   },
+   "pi": {
+    "pn_rate_hz": {
+     "mean": 2.9213250750000004,
+     "ci_low": 2.6176335368750006,
+     "ci_high": 3.253403439375,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 7.068328538420627,
+     "ci_low": 6.853521899291456,
+     "ci_high": 7.251027361612386,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.2126209207862313,
+     "ci_low": 1.1013263081036522,
+     "ci_high": 1.3218421099750255,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 25.349931571428577,
+     "ci_low": 22.588622489285715,
+     "ci_high": 28.055619707142867,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 46.053814,
+     "ci_low": 40.203811246875006,
+     "ci_high": 51.784963865625,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.880835375,
+     "ci_low": 2.8180940531250007,
+     "ci_high": 2.9649712031249997,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 200.14560447187256,
+     "ci_low": 111.16844864378916,
+     "ci_high": 289.9382964543365,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 53702.451238466296,
+     "ci_low": 41021.23637018341,
+     "ci_high": 66588.66419099222,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.7845,
+     "ci_low": 0.68907375,
+     "ci_high": 0.87775125,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 2067.691930448193,
+     "ci_low": 1579.4044670076948,
+     "ci_high": 2563.9128260796347,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 41.55,
+     "ci_low": 30.75,
+     "ci_high": 51.303749999999944,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.3536475,
+     "ci_low": 0.2622993125,
+     "ci_high": 0.44512199999999996,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3066475,
+     "ci_low": 0.25204250000000006,
+     "ci_high": 0.362915125,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.33970500000000003,
+     "ci_low": 0.279498375,
+     "ci_high": 0.401828625,
+     "n": 10
+    }
+   },
+   "pi_continuous": {
+    "pn_rate_hz": {
+     "mean": 2.6338721500000006,
+     "ci_low": 2.2234838625000006,
+     "ci_high": 3.07074162625,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 7.489112413891687,
+     "ci_low": 7.2206192063565515,
+     "ci_high": 7.760910362217418,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 0.6454211802125872,
+     "ci_low": 0.5720268760353796,
+     "ci_high": 0.7302419719716972,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 28.238838714285713,
+     "ci_low": 25.788190800000006,
+     "ci_high": 30.655804253571425,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 62.55036225,
+     "ci_low": 59.266610193750004,
+     "ci_high": 65.33204668125,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8738892500000004,
+     "ci_low": 2.81689555625,
+     "ci_high": 2.949223078125,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 200.17763132632876,
+     "ci_low": 111.18263590272659,
+     "ci_high": 289.99096878447455,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 70973.81050383273,
+     "ci_low": 53277.07018737373,
+     "ci_high": 88161.68840023967,
+     "n": 10
+    },
+    "duty": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 2732.3892398010676,
+     "ci_low": 2051.0902863281513,
+     "ci_high": 3394.0977247445485,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.0384975,
+     "ci_low": 0.0321121875,
+     "ci_high": 0.045165187499999995,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.30038250000000005,
+     "ci_low": 0.24615381250000004,
+     "ci_high": 0.35621037499999997,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.66112,
+     "ci_low": 0.6042639375,
+     "ci_high": 0.7183551250000001,
+     "n": 10
+    }
+   },
+   "pi_yoked": {
+    "pn_rate_hz": {
+     "mean": 3.0895562500000002,
+     "ci_low": 2.768042543125,
+     "ci_high": 3.438654021875001,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 8.217877134085393,
+     "ci_low": 7.911152069330732,
+     "ci_high": 8.573247505809183,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.0096023217401437,
+     "ci_low": 0.9063726934026051,
+     "ci_high": 1.111311392888877,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 27.660025142857148,
+     "ci_low": 24.797554974999997,
+     "ci_high": 30.537942878571428,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 48.12927375,
+     "ci_low": 42.17404875625001,
+     "ci_high": 53.950026221875,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8805948750000003,
+     "ci_low": 2.8185740468750002,
+     "ci_high": 2.963179084375,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 200.17777241846468,
+     "ci_low": 111.18484825014038,
+     "ci_high": 289.98536321541167,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 53707.73425653928,
+     "ci_low": 41023.37395993923,
+     "ci_high": 66596.98502423943,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.7845,
+     "ci_low": 0.68907375,
+     "ci_high": 0.87775125,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 2067.691930448193,
+     "ci_low": 1579.4044670076948,
+     "ci_high": 2563.9128260796347,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 42.3,
+     "ci_low": 31.5,
+     "ci_high": 52.2,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.26580250000000005,
+     "ci_low": 0.1902616875,
+     "ci_high": 0.34395499999999996,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.30623999999999996,
+     "ci_low": 0.25245206249999996,
+     "ci_high": 0.3616188124999999,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.42795750000000005,
+     "ci_low": 0.38103981249999996,
+     "ci_high": 0.47539250000000005,
+     "n": 10
+    }
+   },
+   "pi_log": {
+    "pn_rate_hz": {
+     "mean": 3.1773504250000006,
+     "ci_low": 2.888163648750001,
+     "ci_high": 3.4850083175000006,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 6.996132497739772,
+     "ci_low": 6.765766694118206,
+     "ci_high": 7.197357139213996,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.6130663272189927,
+     "ci_low": 1.5844271800897156,
+     "ci_high": 1.6408473168785584,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 23.882350571428578,
+     "ci_low": 21.199970442857143,
+     "ci_high": 26.550980435714287,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 34.921779,
+     "ci_low": 30.073199965625,
+     "ci_high": 39.706551778125004,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.8751271250000006,
+     "ci_low": 2.81367845,
+     "ci_high": 2.95593856875,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 188.05823310569036,
+     "ci_low": 104.20734326512884,
+     "ci_high": 272.3808056106217,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 41693.935517365026,
+     "ci_low": 31821.372190960577,
+     "ci_high": 51605.99569652761,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.41732500000000006,
+     "ci_low": 0.35172249999999994,
+     "ci_high": 0.4819549999999999,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 1605.3491470082668,
+     "ci_low": 1225.3168063949659,
+     "ci_high": 1987.1267825922343,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 21.75,
+     "ci_low": 18.45,
+     "ci_high": 25.2,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.601305,
+     "ci_low": 0.540037125,
+     "ci_high": 0.6636741875,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.3086475,
+     "ci_low": 0.25391975000000006,
+     "ci_high": 0.365100375,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.09004750000000002,
+     "ci_low": 0.0749249375,
+     "ci_high": 0.10595056250000001,
+     "n": 10
+    }
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": {
+     "mean": 2.6612668750000004,
+     "ci_low": 2.2458430481250002,
+     "ci_high": 3.095606473125,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 7.547531174502888,
+     "ci_low": 7.290867542024602,
+     "ci_high": 7.807902674842183,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 0.6614692242283795,
+     "ci_low": 0.5850810514890339,
+     "ci_high": 0.7510035753427738,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 28.21503485714286,
+     "ci_low": 25.762613064285716,
+     "ci_high": 30.645023639285718,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 61.781711125,
+     "ci_low": 58.38763039687501,
+     "ci_high": 64.53464444062502,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.86782675,
+     "ci_low": 2.81385323125,
+     "ci_high": 2.936374325,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 188.08619639832028,
+     "ci_low": 104.20755032172015,
+     "ci_high": 272.4117963799167,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 68709.2558257452,
+     "ci_low": 51473.14463486775,
+     "ci_high": 85358.66331872674,
+     "n": 10
+    },
+    "duty": {
+     "mean": 1.0,
+     "ci_low": 1.0,
+     "ci_high": 1.0,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 2645.2071540229144,
+     "ci_low": 1981.6417568765253,
+     "ci_high": 3286.1853058220113,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.038987499999999994,
+     "ci_low": 0.032242124999999996,
+     "ci_high": 0.0459325625,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.30045750000000004,
+     "ci_low": 0.24617700000000003,
+     "ci_high": 0.35657031249999993,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.6605550000000001,
+     "ci_low": 0.603095,
+     "ci_high": 0.7182130625,
+     "n": 10
+    }
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": {
+     "mean": 3.395264975,
+     "ci_low": 3.0719362281250007,
+     "ci_high": 3.7435247193750003,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": 8.508552260196108,
+     "ci_low": 8.24578611717279,
+     "ci_high": 8.748407477739793,
+     "n": 10
+    },
+    "pn_rate_quiet_hz": {
+     "mean": 1.3002735466360673,
+     "ci_low": 1.215674801952464,
+     "ci_high": 1.378832175004532,
+     "n": 10
+    },
+    "fsi_rate_hz": {
+     "mean": 26.940265285714286,
+     "ci_low": 23.883927682142865,
+     "ci_high": 30.01687830714286,
+     "n": 10
+    },
+    "il_rate_hz": {
+     "mean": 37.315053875000004,
+     "ci_low": 32.308920846875004,
+     "ci_high": 42.162975518749995,
+     "n": 10
+    },
+    "pl_rate_hz": {
+     "mean": 2.874695625,
+     "ci_low": 2.8154076218750004,
+     "ci_high": 2.9510951218750003,
+     "n": 10
+    },
+    "episode_fraction": {
+     "mean": 0.29054499999999994,
+     "ci_low": 0.2373319375,
+     "ci_high": 0.3452551875,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 188.10532296772854,
+     "ci_low": 104.20403769816602,
+     "ci_high": 272.46727737629067,
+     "n": 10
+    },
+    "charge_nc_per_s": {
+     "mean": 41700.00486659816,
+     "ci_low": 31825.525912295707,
+     "ci_high": 51613.38055165509,
+     "n": 10
+    },
+    "duty": {
+     "mean": 0.41732500000000006,
+     "ci_low": 0.35172249999999994,
+     "ci_high": 0.4819549999999999,
+     "n": 10
+    },
+    "mean_amplitude_ua": {
+     "mean": 1605.3491470082668,
+     "ci_low": 1225.3168063949659,
+     "ci_high": 1987.1267825922343,
+     "n": 10
+    },
+    "switches_per_min": {
+     "mean": 22.2,
+     "ci_low": 18.9,
+     "ci_high": 25.5,
+     "n": 10
+    },
+    "time_in_band": {
+     "mean": 0.426505,
+     "ci_low": 0.349894875,
+     "ci_high": 0.5030944374999998,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.31210249999999995,
+     "ci_low": 0.25990693750000005,
+     "ci_high": 0.36500831249999993,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.2613925,
+     "ci_low": 0.2327895,
+     "ci_high": 0.29097618750000004,
+     "n": 10
+    }
+   }
+  },
+  "paired_differences": {
+   "onoff - sham": {
+    "time_in_band": {
+     "mean": -0.044719999999999996,
+     "ci_low": -0.05240499999999998,
+     "ci_high": -0.0375846875,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.015324999999999995,
+     "ci_low": -0.018972499999999986,
+     "ci_high": -0.012082374999999998,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.060045,
+     "ci_low": 0.0503525,
+     "ci_high": 0.0701453125,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -2.498188174433026,
+     "ci_low": -2.643487773170194,
+     "ci_high": -2.3576263595612046,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 197.25007582585735,
+     "ci_low": 108.36986115863145,
+     "ci_high": 287.46823523627245,
+     "n": 10
+    }
+   },
+   "onoff - onoff_continuous": {
+    "time_in_band": {
+     "mean": 0.59311,
+     "ci_low": 0.5294543125,
+     "ci_high": 0.6577603125,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.00754750000000001,
+     "ci_low": 0.0044725000000000095,
+     "ci_high": 0.010385062500000009,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.6006575,
+     "ci_low": -0.6641996250000001,
+     "ci_high": -0.5379668124999999,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -0.5508364273472837,
+     "ci_low": -0.7518843724208906,
+     "ci_high": -0.39133398846513606,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.06877310328622102,
+     "ci_low": -0.1442167642847187,
+     "ci_high": 0.005508413789735618,
+     "n": 10
+    }
+   },
+   "onoff - onoff_yoked": {
+    "time_in_band": {
+     "mean": 0.20429,
+     "ci_low": 0.1799374375,
+     "ci_high": 0.23066531249999997,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.005119999999999997,
+     "ci_low": -0.00842762500000001,
+     "ci_high": -0.001904999999999987,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.19916999999999999,
+     "ci_low": -0.22643068749999998,
+     "ci_high": -0.1745425,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -1.7466897288993812,
+     "ci_low": -2.027808450065828,
+     "ci_high": -1.4764791986654022,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.09416560863701484,
+     "ci_low": -0.19182832904546,
+     "ci_high": -0.005554549928074692,
+     "n": 10
+    }
+   },
+   "dual - sham": {
+    "time_in_band": {
+     "mean": -0.1025925,
+     "ci_low": -0.1192951875,
+     "ci_high": -0.08628231250000003,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.015369999999999998,
+     "ci_low": -0.019259999999999982,
+     "ci_high": -0.012037437499999998,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.1179625,
+     "ci_low": 0.0989,
+     "ci_high": 0.1375375,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -2.404563382906586,
+     "ci_low": -2.5431210795815358,
+     "ci_high": -2.2735808278557763,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 206.75589411554378,
+     "ci_low": 112.84496716950306,
+     "ci_high": 302.30484141396613,
+     "n": 10
+    }
+   },
+   "dual - dual_continuous": {
+    "time_in_band": {
+     "mean": 0.5345424999999999,
+     "ci_low": 0.467682875,
+     "ci_high": 0.6045876250000001,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.008520000000000005,
+     "ci_low": 0.005487312500000006,
+     "ci_high": 0.011287562499999999,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.5430625,
+     "ci_low": -0.6116068124999999,
+     "ci_high": -0.4769225,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -0.4248213121570556,
+     "ci_low": -0.6041807684005119,
+     "ci_high": -0.28763717709983694,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.015540083543934458,
+     "ci_low": -0.030673529963414287,
+     "ci_high": -0.001936157448233375,
+     "n": 10
+    }
+   },
+   "dual - dual_yoked": {
+    "time_in_band": {
+     "mean": 0.175525,
+     "ci_low": 0.14617950000000005,
+     "ci_high": 0.20380293749999998,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.003459999999999999,
+     "ci_low": -0.0070425624999999985,
+     "ci_high": 5.499999999999422e-05,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.17206500000000002,
+     "ci_low": -0.2004625625,
+     "ci_high": -0.14367193749999999,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -1.5446005929103896,
+     "ci_low": -1.7926799060462828,
+     "ci_high": -1.2911748882204606,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.006714225122133754,
+     "ci_low": -0.02087106455763764,
+     "ci_high": 0.004662629915665704,
+     "n": 10
+    }
+   },
+   "pi - sham": {
+    "time_in_band": {
+     "mean": -0.32192499999999996,
+     "ci_low": -0.37989349999999994,
+     "ci_high": -0.26486981249999997,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.017360000000000004,
+     "ci_low": -0.02238506249999998,
+     "ci_high": -0.01299750000000002,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.339285,
+     "ci_low": 0.279064875,
+     "ci_high": 0.4014575625000001,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -2.4155657658319747,
+     "ci_low": -2.5589796594874734,
+     "ci_high": -2.2870472185937647,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 200.14560447187256,
+     "ci_low": 111.16844864378916,
+     "ci_high": 289.9382964543365,
+     "n": 10
+    }
+   },
+   "pi - pi_continuous": {
+    "time_in_band": {
+     "mean": 0.31515000000000004,
+     "ci_low": 0.21940393749999998,
+     "ci_high": 0.41073025,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.0062650000000000015,
+     "ci_low": 0.003925000000000007,
+     "ci_high": 0.008332562499999996,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.321415,
+     "ci_low": -0.4165141875,
+     "ci_high": -0.2263923125,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -0.4207838754710611,
+     "ci_low": -0.5865422709229755,
+     "ci_high": -0.2875230274306529,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.03202685445621647,
+     "ci_low": -0.04903432062285905,
+     "ci_high": -0.015277914547943122,
+     "n": 10
+    }
+   },
+   "pi - pi_yoked": {
+    "time_in_band": {
+     "mean": 0.08784500000000002,
+     "ci_low": 0.06563100000000001,
+     "ci_high": 0.11215262499999999,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.0004075000000000051,
+     "ci_low": -0.0017828124999999812,
+     "ci_high": 0.002295000000000008,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.08825249999999998,
+     "ci_low": -0.11181268750000001,
+     "ci_high": -0.06680993750000001,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -1.1495485956647673,
+     "ci_low": -1.426138938387047,
+     "ci_high": -0.9278757285936396,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.03216794659213349,
+     "ci_low": -0.05570950590535254,
+     "ci_high": -0.011108714150412839,
+     "n": 10
+    }
+   },
+   "pi_log - sham": {
+    "time_in_band": {
+     "mean": -0.0742675,
+     "ci_low": -0.08670024999999999,
+     "ci_high": -0.062194749999999986,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.015360000000000004,
+     "ci_low": -0.019409999999999993,
+     "ci_high": -0.011777500000000014,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": 0.08962750000000001,
+     "ci_low": 0.0745024375,
+     "ci_high": 0.10555299999999997,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -2.487761806512828,
+     "ci_low": -2.650916572315889,
+     "ci_high": -2.337758799267104,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": 188.05823310569036,
+     "ci_low": 104.20734326512884,
+     "ci_high": 272.3808056106217,
+     "n": 10
+    }
+   },
+   "pi_log - pi_log_continuous": {
+    "time_in_band": {
+     "mean": 0.5623175,
+     "ci_low": 0.497949375,
+     "ci_high": 0.6284726875,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": 0.008190000000000003,
+     "ci_low": 0.005735000000000001,
+     "ci_high": 0.010520062500000005,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.5705075,
+     "ci_low": -0.6355,
+     "ci_high": -0.5070174375000001,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -0.5513986767631157,
+     "ci_low": -0.7339629721794119,
+     "ci_high": -0.39885406663745315,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.02796329262987989,
+     "ci_low": -0.05537036099831598,
+     "ci_high": -0.005216777710646189,
+     "n": 10
+    }
+   },
+   "pi_log - pi_log_yoked": {
+    "time_in_band": {
+     "mean": 0.17479999999999998,
+     "ci_low": 0.1503391875,
+     "ci_high": 0.20158793749999998,
+     "n": 10
+    },
+    "time_above_band": {
+     "mean": -0.0034549999999999997,
+     "ci_low": -0.007132562500000005,
+     "ci_high": 0.0002599999999999991,
+     "n": 10
+    },
+    "time_below_band": {
+     "mean": -0.17134500000000003,
+     "ci_low": -0.20079043750000003,
+     "ci_high": -0.14459406250000004,
+     "n": 10
+    },
+    "pn_rate_episode_hz": {
+     "mean": -1.5124197624563354,
+     "ci_low": -1.7081867587554795,
+     "ci_high": -1.3128184828945242,
+     "n": 10
+    },
+    "energy_uj_per_s": {
+     "mean": -0.047089862038137295,
+     "ci_low": -0.10240252615726671,
+     "ci_high": -0.002443726934049906,
+     "n": 10
+    }
+   }
+  }
+ },
+ "per_seed": [
+  {
+   "healthy": {
+    "pn_rate_hz": 2.0005202500000006,
+    "pn_rate_episode_hz": 3.0867539601430765,
+    "pn_rate_quiet_hz": 1.3019466809069997,
+    "fsi_rate_hz": 15.830694285714289,
+    "il_rate_hz": 6.155712500000002,
+    "pl_rate_hz": 2.77507625,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.9656,
+    "time_above_band": 0.00905,
+    "time_below_band": 0.02535
+   },
+   "sham": {
+    "pn_rate_hz": 4.880183000000001,
+    "pn_rate_episode_hz": 9.589405978538581,
+    "pn_rate_quiet_hz": 1.8516094314820903,
+    "fsi_rate_hz": 31.657244285714288,
+    "il_rate_hz": 17.897168750000006,
+    "pl_rate_hz": 2.77507625,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.5793,
+    "time_above_band": 0.4207,
+    "time_below_band": 0.0
+   },
+   "onoff": {
+    "pn_rate_hz": 3.7504800000000005,
+    "pn_rate_episode_hz": 6.99814831374553,
+    "pn_rate_quiet_hz": 1.6618546664475846,
+    "fsi_rate_hz": 28.35569428571429,
+    "il_rate_hz": 40.66787875000001,
+    "pl_rate_hz": 2.80726375,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 191.7916038621205,
+    "charge_nc_per_s": 48800.82563152751,
+    "duty": 0.458,
+    "mean_amplitude_ua": 1878.2166503562694,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.533225,
+    "time_above_band": 0.409025,
+    "time_below_band": 0.05775
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 3.3316725000000007,
+    "pn_rate_episode_hz": 7.507567705671947,
+    "pn_rate_quiet_hz": 0.6460902070325337,
+    "fsi_rate_hz": 32.42022142857143,
+    "il_rate_hz": 63.912775,
+    "pl_rate_hz": 2.80632625,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 191.73600041394195,
+    "charge_nc_per_s": 72088.91739022233,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2775.31924505187,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.034325,
+    "time_above_band": 0.398525,
+    "time_below_band": 0.56715
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 4.113967250000001,
+    "pn_rate_episode_hz": 8.837342233009709,
+    "pn_rate_quiet_hz": 1.0762923102201778,
+    "fsi_rate_hz": 33.42212285714286,
+    "il_rate_hz": 44.412968750000005,
+    "pl_rate_hz": 2.80413875,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 191.7916038621205,
+    "charge_nc_per_s": 48800.82563152751,
+    "duty": 0.458,
+    "mean_amplitude_ua": 1878.216650356269,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.2648,
+    "time_above_band": 0.405825,
+    "time_below_band": 0.329375
+   },
+   "dual": {
+    "pn_rate_hz": 3.7099335000000004,
+    "pn_rate_episode_hz": 7.059496039856924,
+    "pn_rate_quiet_hz": 1.5557784258954983,
+    "fsi_rate_hz": 28.961,
+    "il_rate_hz": 43.1697275,
+    "pl_rate_hz": 2.8063262500000006,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 194.90694418650136,
+    "charge_nc_per_s": 51254.81000614146,
+    "duty": 0.52625,
+    "mean_amplitude_ua": 1973.5628012750099,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.48055,
+    "time_above_band": 0.409575,
+    "time_below_band": 0.109875
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 3.3262247500000006,
+    "pn_rate_episode_hz": 7.512465508431273,
+    "pn_rate_quiet_hz": 0.6339890732829445,
+    "fsi_rate_hz": 32.429520000000004,
+    "il_rate_hz": 64.08665375000001,
+    "pl_rate_hz": 2.80695125,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 194.9385777134325,
+    "charge_nc_per_s": 72688.4767794808,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2798.4014159569115,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.035225,
+    "time_above_band": 0.397225,
+    "time_below_band": 0.56755
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 4.0447875,
+    "pn_rate_episode_hz": 8.751009836484416,
+    "pn_rate_quiet_hz": 1.0181436904370689,
+    "fsi_rate_hz": 33.42827571428572,
+    "il_rate_hz": 46.39168375000001,
+    "pl_rate_hz": 2.8057012500000003,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 194.96470730484103,
+    "charge_nc_per_s": 51272.85400889597,
+    "duty": 0.52625,
+    "mean_amplitude_ua": 1973.5628012750099,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.2462,
+    "time_above_band": 0.405225,
+    "time_below_band": 0.348575
+   },
+   "pi": {
+    "pn_rate_hz": 3.4049022500000006,
+    "pn_rate_episode_hz": 7.000891670924886,
+    "pn_rate_quiet_hz": 1.0922662668419325,
+    "fsi_rate_hz": 29.836767142857145,
+    "il_rate_hz": 53.788320000000006,
+    "pl_rate_hz": 2.8097637500000006,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 202.85799328234762,
+    "charge_nc_per_s": 62845.30356465546,
+    "duty": 0.9205,
+    "mean_amplitude_ua": 2419.58991544169,
+    "switches_per_min": 48.0,
+    "time_in_band": 0.19755,
+    "time_above_band": 0.40595,
+    "time_below_band": 0.3965
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 3.308525,
+    "pn_rate_episode_hz": 7.475190981093512,
+    "pn_rate_quiet_hz": 0.6288781629970425,
+    "fsi_rate_hz": 32.406780000000005,
+    "il_rate_hz": 64.56310124999999,
+    "pl_rate_hz": 2.80757625,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 202.88622573985367,
+    "charge_nc_per_s": 74155.42924189592,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2854.8769679266966,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.034375,
+    "time_above_band": 0.398075,
+    "time_below_band": 0.56755
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 3.7361862500000003,
+    "pn_rate_episode_hz": 8.3133105518651,
+    "pn_rate_quiet_hz": 0.7925673677292147,
+    "fsi_rate_hz": 33.633495714285715,
+    "il_rate_hz": 57.060977500000014,
+    "pl_rate_hz": 2.8069512500000005,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 202.91644491115514,
+    "charge_nc_per_s": 62855.34827015506,
+    "duty": 0.9205,
+    "mean_amplitude_ua": 2419.5899154416898,
+    "switches_per_min": 48.0,
+    "time_in_band": 0.1136,
+    "time_above_band": 0.404475,
+    "time_below_band": 0.481925
+   },
+   "pi_log": {
+    "pn_rate_hz": 3.688675000000001,
+    "pn_rate_episode_hz": 6.910938298415944,
+    "pn_rate_quiet_hz": 1.6163880216891229,
+    "fsi_rate_hz": 28.33369714285715,
+    "il_rate_hz": 41.65516625,
+    "pl_rate_hz": 2.80726375,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 187.2135436491181,
+    "charge_nc_per_s": 49411.27397063821,
+    "duty": 0.5065,
+    "mean_amplitude_ua": 1902.233794467243,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.511,
+    "time_above_band": 0.408775,
+    "time_below_band": 0.080225
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 3.3660935000000003,
+    "pn_rate_episode_hz": 7.584133878385284,
+    "pn_rate_quiet_hz": 0.6534069996713769,
+    "fsi_rate_hz": 32.48840857142857,
+    "il_rate_hz": 63.70888125,
+    "pl_rate_hz": 2.8057012500000003,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 187.2087051043605,
+    "charge_nc_per_s": 71232.74676218463,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2742.357911922411,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03415,
+    "time_above_band": 0.399125,
+    "time_below_band": 0.566725
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 4.089869500000001,
+    "pn_rate_episode_hz": 8.838125319366377,
+    "pn_rate_quiet_hz": 1.0361933125205391,
+    "fsi_rate_hz": 33.49925714285715,
+    "il_rate_hz": 45.700655000000005,
+    "pl_rate_hz": 2.80445125,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 187.19454139821235,
+    "charge_nc_per_s": 49405.611539803074,
+    "duty": 0.5065,
+    "mean_amplitude_ua": 1902.233794467243,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.2516,
+    "time_above_band": 0.403375,
+    "time_below_band": 0.345025
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.81285325,
+    "pn_rate_episode_hz": 2.9672478536467954,
+    "pn_rate_quiet_hz": 1.2903845734829504,
+    "fsi_rate_hz": 14.779435714285716,
+    "il_rate_hz": 5.720340000000002,
+    "pl_rate_hz": 2.7609637500000006,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.93445,
+    "time_above_band": 0.000925,
+    "time_below_band": 0.064625
+   },
+   "sham": {
+    "pn_rate_hz": 4.16094275,
+    "pn_rate_episode_hz": 9.186049105351842,
+    "pn_rate_quiet_hz": 1.8866245415259473,
+    "fsi_rate_hz": 27.11768428571429,
+    "il_rate_hz": 15.200697500000004,
+    "pl_rate_hz": 2.7609637500000006,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.64145,
+    "time_above_band": 0.35855,
+    "time_below_band": 0.0
+   },
+   "onoff": {
+    "pn_rate_hz": 3.0625287500000007,
+    "pn_rate_episode_hz": 6.244874428307792,
+    "pn_rate_quiet_hz": 1.6222275483894402,
+    "fsi_rate_hz": 24.85862428571429,
+    "il_rate_hz": 38.52103,
+    "pl_rate_hz": 3.1848950000000005,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 65.46502904745243,
+    "charge_nc_per_s": 33013.49337196372,
+    "duty": 0.40675,
+    "mean_amplitude_ua": 1271.6134875990758,
+    "switches_per_min": 33.0,
+    "time_in_band": 0.587825,
+    "time_above_band": 0.332625,
+    "time_below_band": 0.07955
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 2.5060435000000005,
+    "pn_rate_episode_hz": 6.800652330899462,
+    "pn_rate_quiet_hz": 0.5623419399353597,
+    "fsi_rate_hz": 30.17885285714286,
+    "il_rate_hz": 67.70140500000001,
+    "pl_rate_hz": 3.1259612500000005,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 65.49807927814459,
+    "charge_nc_per_s": 51790.11807010174,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1993.8447765197968,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.057625,
+    "time_above_band": 0.31805,
+    "time_below_band": 0.624325
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 3.29437375,
+    "pn_rate_episode_hz": 7.574927385059778,
+    "pn_rate_quiet_hz": 1.3570334459091407,
+    "fsi_rate_hz": 28.068742857142865,
+    "il_rate_hz": 40.55011375000001,
+    "pl_rate_hz": 3.1780200000000005,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 65.49602574681202,
+    "charge_nc_per_s": 33029.124760870895,
+    "duty": 0.40675,
+    "mean_amplitude_ua": 1271.6134875990758,
+    "switches_per_min": 33.0,
+    "time_in_band": 0.430125,
+    "time_above_band": 0.337825,
+    "time_below_band": 0.23205
+   },
+   "dual": {
+    "pn_rate_hz": 2.9872622500000006,
+    "pn_rate_episode_hz": 6.363820909893286,
+    "pn_rate_quiet_hz": 1.4590619893234558,
+    "fsi_rate_hz": 26.034041428571435,
+    "il_rate_hz": 43.393446250000004,
+    "pl_rate_hz": 3.2092362500000005,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 69.69486343942147,
+    "charge_nc_per_s": 36896.330376507176,
+    "duty": 0.51725,
+    "mean_amplitude_ua": 1420.5806238844993,
+    "switches_per_min": 27.0,
+    "time_in_band": 0.509125,
+    "time_above_band": 0.3311,
+    "time_below_band": 0.159775
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 2.4723987500000004,
+    "pn_rate_episode_hz": 6.727547139533018,
+    "pn_rate_quiet_hz": 0.5465566328939246,
+    "fsi_rate_hz": 30.160518571428575,
+    "il_rate_hz": 68.366455,
+    "pl_rate_hz": 3.15408625,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 69.70200123536321,
+    "charge_nc_per_s": 53426.31772509201,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2056.836101062253,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.05785,
+    "time_above_band": 0.317425,
+    "time_below_band": 0.624725
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 3.2001165000000005,
+    "pn_rate_episode_hz": 7.576287410735779,
+    "pn_rate_quiet_hz": 1.2195006718233652,
+    "fsi_rate_hz": 28.658520000000006,
+    "il_rate_hz": 44.97438625,
+    "pl_rate_hz": 3.1908387500000006,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 69.69630168627175,
+    "charge_nc_per_s": 36895.70512095089,
+    "duty": 0.51725,
+    "mean_amplitude_ua": 1420.5806238844993,
+    "switches_per_min": 27.0,
+    "time_in_band": 0.36475,
+    "time_above_band": 0.33505,
+    "time_below_band": 0.3002
+   },
+   "pi": {
+    "pn_rate_hz": 2.6404830000000006,
+    "pn_rate_episode_hz": 6.307963572173635,
+    "pn_rate_quiet_hz": 0.9806140828703201,
+    "fsi_rate_hz": 27.357,
+    "il_rate_hz": 55.95361750000001,
+    "pl_rate_hz": 3.1945825000000005,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 69.80847017068918,
+    "charge_nc_per_s": 45433.73938109931,
+    "duty": 0.949,
+    "mean_amplitude_ua": 1749.122699847936,
+    "switches_per_min": 57.0,
+    "time_in_band": 0.21285,
+    "time_above_band": 0.32805,
+    "time_below_band": 0.4591
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 2.4724722500000005,
+    "pn_rate_episode_hz": 6.722040439701517,
+    "pn_rate_quiet_hz": 0.5491556814467807,
+    "fsi_rate_hz": 30.203524285714295,
+    "il_rate_hz": 68.36306875,
+    "pl_rate_hz": 3.1543987500000004,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 69.80869310918945,
+    "charge_nc_per_s": 53467.191546719696,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2058.4096841855508,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.056025,
+    "time_above_band": 0.3187,
+    "time_below_band": 0.625275
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 2.8512400000000007,
+    "pn_rate_episode_hz": 7.330365883013721,
+    "pn_rate_quiet_hz": 0.8240276718596797,
+    "fsi_rate_hz": 29.971317142857146,
+    "il_rate_hz": 57.87105,
+    "pl_rate_hz": 3.1877075000000006,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 69.80968596095877,
+    "charge_nc_per_s": 45432.76193127846,
+    "duty": 0.949,
+    "mean_amplitude_ua": 1749.1226998479358,
+    "switches_per_min": 57.0,
+    "time_in_band": 0.16295,
+    "time_above_band": 0.327025,
+    "time_below_band": 0.510025
+   },
+   "pi_log": {
+    "pn_rate_hz": 2.9860067500000005,
+    "pn_rate_episode_hz": 6.198103185428871,
+    "pn_rate_quiet_hz": 1.532240621708974,
+    "fsi_rate_hz": 25.168047142857148,
+    "il_rate_hz": 41.11335,
+    "pl_rate_hz": 3.1742700000000004,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 64.22133217587484,
+    "charge_nc_per_s": 34482.62946467132,
+    "duty": 0.49,
+    "mean_amplitude_ua": 1327.4578808140573,
+    "switches_per_min": 27.0,
+    "time_in_band": 0.54075,
+    "time_above_band": 0.331475,
+    "time_below_band": 0.127775
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 2.50473675,
+    "pn_rate_episode_hz": 6.80089143865843,
+    "pn_rate_quiet_hz": 0.5603355485346988,
+    "fsi_rate_hz": 30.125187142857154,
+    "il_rate_hz": 67.38299875,
+    "pl_rate_hz": 3.1187737500000003,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 64.22129812016793,
+    "charge_nc_per_s": 51282.85071135378,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1974.3157155477866,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.058475,
+    "time_above_band": 0.317075,
+    "time_below_band": 0.62445
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 3.27990875,
+    "pn_rate_episode_hz": 7.887364198026159,
+    "pn_rate_quiet_hz": 1.1946156080909325,
+    "fsi_rate_hz": 29.093377142857143,
+    "il_rate_hz": 43.6154675,
+    "pl_rate_hz": 3.1556512500000005,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 64.20819523569509,
+    "charge_nc_per_s": 34477.27448448312,
+    "duty": 0.49,
+    "mean_amplitude_ua": 1327.4578808140573,
+    "switches_per_min": 27.0,
+    "time_in_band": 0.350525,
+    "time_above_band": 0.3371,
+    "time_below_band": 0.312375
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.5715660000000002,
+    "pn_rate_episode_hz": 3.0273593440769013,
+    "pn_rate_quiet_hz": 1.2587954807750716,
+    "fsi_rate_hz": 12.702711428571432,
+    "il_rate_hz": 5.1421962500000005,
+    "pl_rate_hz": 2.822855,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.929325,
+    "time_above_band": 0.000575,
+    "time_below_band": 0.0701
+   },
+   "sham": {
+    "pn_rate_hz": 3.0732807500000003,
+    "pn_rate_episode_hz": 9.366047497879558,
+    "pn_rate_quiet_hz": 1.7213086922189156,
+    "fsi_rate_hz": 19.113457142857143,
+    "il_rate_hz": 10.661095000000001,
+    "pl_rate_hz": 2.822855,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.804475,
+    "time_above_band": 0.194525,
+    "time_below_band": 0.001
+   },
+   "onoff": {
+    "pn_rate_hz": 2.54487925,
+    "pn_rate_episode_hz": 6.827842804636698,
+    "pn_rate_quiet_hz": 1.6247041851424409,
+    "fsi_rate_hz": 17.814810000000005,
+    "il_rate_hz": 21.4959825,
+    "pl_rate_hz": 2.8525425,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 257.92118823644273,
+    "charge_nc_per_s": 41310.5177868765,
+    "duty": 0.21975,
+    "mean_amplitude_ua": 1591.2333538415623,
+    "switches_per_min": 15.0,
+    "time_in_band": 0.77805,
+    "time_above_band": 0.186425,
+    "time_below_band": 0.035525
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 1.6950857499999998,
+    "pn_rate_episode_hz": 7.290575346338706,
+    "pn_rate_quiet_hz": 0.49292048836785524,
+    "fsi_rate_hz": 23.34264285714286,
+    "il_rate_hz": 60.4738,
+    "pl_rate_hz": 2.8512925000000005,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 258.0570998178863,
+    "charge_nc_per_s": 88170.84192802942,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3394.450122349546,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.02035,
+    "time_above_band": 0.182025,
+    "time_below_band": 0.797625
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 2.744128250000001,
+    "pn_rate_episode_hz": 9.009533502968619,
+    "pn_rate_quiet_hz": 1.398034683836482,
+    "fsi_rate_hz": 20.660928571428574,
+    "il_rate_hz": 23.878446250000003,
+    "pl_rate_hz": 2.8493887500000006,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 257.92118823644273,
+    "charge_nc_per_s": 41310.5177868765,
+    "duty": 0.21975,
+    "mean_amplitude_ua": 1591.2333538415623,
+    "switches_per_min": 15.0,
+    "time_in_band": 0.61745,
+    "time_above_band": 0.191675,
+    "time_below_band": 0.190875
+   },
+   "dual": {
+    "pn_rate_hz": 2.524342500000001,
+    "pn_rate_episode_hz": 6.942133163698051,
+    "pn_rate_quiet_hz": 1.5752004494928022,
+    "fsi_rate_hz": 18.26982571428572,
+    "il_rate_hz": 23.456215000000004,
+    "pl_rate_hz": 2.8537925000000004,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 267.6513950404743,
+    "charge_nc_per_s": 44434.331524520414,
+    "duty": 0.26125,
+    "mean_amplitude_ua": 1710.711626143659,
+    "switches_per_min": 12.0,
+    "time_in_band": 0.7418,
+    "time_above_band": 0.185375,
+    "time_below_band": 0.072825
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 1.6879910000000002,
+    "pn_rate_episode_hz": 7.268148148148149,
+    "pn_rate_quiet_hz": 0.48911984449978746,
+    "fsi_rate_hz": 23.37180142857143,
+    "il_rate_hz": 60.70729,
+    "pl_rate_hz": 2.8522300000000005,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 267.6630478338604,
+    "charge_nc_per_s": 89796.88906895829,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3457.0505897577796,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.01935,
+    "time_above_band": 0.182325,
+    "time_below_band": 0.798325
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 2.6470222500000005,
+    "pn_rate_episode_hz": 8.441388182075206,
+    "pn_rate_quiet_hz": 1.4021293202939928,
+    "fsi_rate_hz": 20.11169142857143,
+    "il_rate_hz": 25.152268750000005,
+    "pl_rate_hz": 2.8525425,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 267.6575435560922,
+    "charge_nc_per_s": 44435.77974600286,
+    "duty": 0.26125,
+    "mean_amplitude_ua": 1710.711626143659,
+    "switches_per_min": 12.0,
+    "time_in_band": 0.630875,
+    "time_above_band": 0.186925,
+    "time_below_band": 0.1822
+   },
+   "pi": {
+    "pn_rate_hz": 2.3076412500000005,
+    "pn_rate_episode_hz": 6.94919423240034,
+    "pn_rate_quiet_hz": 1.3104248921824702,
+    "fsi_rate_hz": 19.272181428571432,
+    "il_rate_hz": 32.63932,
+    "pl_rate_hz": 2.8534800000000002,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 267.3122021650337,
+    "charge_nc_per_s": 55410.31342013196,
+    "duty": 0.54725,
+    "mean_amplitude_ua": 2133.466477673776,
+    "switches_per_min": 57.0,
+    "time_in_band": 0.54795,
+    "time_above_band": 0.1858,
+    "time_below_band": 0.26625
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 1.6834195,
+    "pn_rate_episode_hz": 7.256419281877298,
+    "pn_rate_quiet_hz": 0.48608607179736385,
+    "fsi_rate_hz": 23.348274285714286,
+    "il_rate_hz": 60.69434375,
+    "pl_rate_hz": 2.8522300000000005,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 267.3512476895787,
+    "charge_nc_per_s": 89744.5717209915,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3455.0364473913946,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.02055,
+    "time_above_band": 0.181725,
+    "time_below_band": 0.797725
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 2.3930667500000005,
+    "pn_rate_episode_hz": 8.144660729431722,
+    "pn_rate_quiet_hz": 1.157363178035595,
+    "fsi_rate_hz": 20.90195285714286,
+    "il_rate_hz": 34.09848250000001,
+    "pl_rate_hz": 2.8550424999999997,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 267.3208204997296,
+    "charge_nc_per_s": 55411.66483365807,
+    "duty": 0.54725,
+    "mean_amplitude_ua": 2133.4664776737764,
+    "switches_per_min": 57.0,
+    "time_in_band": 0.471125,
+    "time_above_band": 0.1838,
+    "time_below_band": 0.345075
+   },
+   "pi_log": {
+    "pn_rate_hz": 2.5415300000000003,
+    "pn_rate_episode_hz": 6.948077466779758,
+    "pn_rate_quiet_hz": 1.5948034987547839,
+    "fsi_rate_hz": 18.02518285714286,
+    "il_rate_hz": 22.668090000000003,
+    "pl_rate_hz": 2.8506675,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 246.3100377702114,
+    "charge_nc_per_s": 41622.308915919115,
+    "duty": 0.24975,
+    "mean_amplitude_ua": 1602.6866111427858,
+    "switches_per_min": 12.0,
+    "time_in_band": 0.755025,
+    "time_above_band": 0.18675,
+    "time_below_band": 0.058225
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 1.69888125,
+    "pn_rate_episode_hz": 7.295651682216568,
+    "pn_rate_quiet_hz": 0.4964408066573529,
+    "fsi_rate_hz": 23.318002857142854,
+    "il_rate_hz": 60.13410749999999,
+    "pl_rate_hz": 2.8500425000000003,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 246.32989064985796,
+    "charge_nc_per_s": 86144.11998531983,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3316.4242535253065,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0198,
+    "time_above_band": 0.18215,
+    "time_below_band": 0.79805
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 2.7253152500000004,
+    "pn_rate_episode_hz": 8.992646310432571,
+    "pn_rate_quiet_hz": 1.3788079329405336,
+    "fsi_rate_hz": 20.794040000000003,
+    "il_rate_hz": 25.089505000000003,
+    "pl_rate_hz": 2.8509800000000003,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 246.3185213546617,
+    "charge_nc_per_s": 41626.82342517883,
+    "duty": 0.24975,
+    "mean_amplitude_ua": 1602.6866111427858,
+    "switches_per_min": 12.0,
+    "time_in_band": 0.5938,
+    "time_above_band": 0.1939,
+    "time_below_band": 0.2123
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.7554857500000003,
+    "pn_rate_episode_hz": 3.153560323383085,
+    "pn_rate_quiet_hz": 1.3110793357933581,
+    "fsi_rate_hz": 13.404221428571432,
+    "il_rate_hz": 5.564075000000002,
+    "pl_rate_hz": 2.7904762500000007,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.95015,
+    "time_above_band": 0.020025,
+    "time_below_band": 0.029825
+   },
+   "sham": {
+    "pn_rate_hz": 3.725856000000001,
+    "pn_rate_episode_hz": 9.716418946932007,
+    "pn_rate_quiet_hz": 1.8216338297311547,
+    "fsi_rate_hz": 22.830718571428577,
+    "il_rate_hz": 13.483358750000003,
+    "pl_rate_hz": 2.7904762500000007,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.732475,
+    "time_above_band": 0.267025,
+    "time_below_band": 0.0005
+   },
+   "onoff": {
+    "pn_rate_hz": 2.9777910000000003,
+    "pn_rate_episode_hz": 7.019234038142621,
+    "pn_rate_quiet_hz": 1.6931362018977334,
+    "fsi_rate_hz": 21.032511428571432,
+    "il_rate_hz": 29.061262500000005,
+    "pl_rate_hz": 2.8569987500000003,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.61058080286573,
+    "charge_nc_per_s": 14921.27962698836,
+    "duty": 0.297,
+    "mean_amplitude_ua": 574.7885926349601,
+    "switches_per_min": 19.5,
+    "time_in_band": 0.698375,
+    "time_above_band": 0.255325,
+    "time_below_band": 0.0463
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 2.69007875,
+    "pn_rate_episode_hz": 8.30595460199005,
+    "pn_rate_quiet_hz": 0.904958487084871,
+    "fsi_rate_hz": 24.705062857142863,
+    "il_rate_hz": 49.877513750000006,
+    "pl_rate_hz": 2.8586012500000004,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.622810816766265,
+    "charge_nc_per_s": 27395.89367541379,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1054.7023551651125,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0271,
+    "time_above_band": 0.25755,
+    "time_below_band": 0.71535
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 3.2995824999999996,
+    "pn_rate_episode_hz": 9.471640754560532,
+    "pn_rate_quiet_hz": 1.3376683579335795,
+    "fsi_rate_hz": 24.842127142857144,
+    "il_rate_hz": 31.61673125,
+    "pl_rate_hz": 2.8576637499999995,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.62394693827615,
+    "charge_nc_per_s": 14930.956202621945,
+    "duty": 0.297,
+    "mean_amplitude_ua": 574.7885926349601,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.459525,
+    "time_above_band": 0.2642,
+    "time_below_band": 0.276275
+   },
+   "dual": {
+    "pn_rate_hz": 2.9680995,
+    "pn_rate_episode_hz": 7.138013059701493,
+    "pn_rate_quiet_hz": 1.6426077358987878,
+    "fsi_rate_hz": 21.24744571428572,
+    "il_rate_hz": 30.40352125,
+    "pl_rate_hz": 2.8578262500000005,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.90632526141082,
+    "charge_nc_per_s": 15708.952883562195,
+    "duty": 0.34675,
+    "mean_amplitude_ua": 604.8440365528757,
+    "switches_per_min": 16.5,
+    "time_in_band": 0.662725,
+    "time_above_band": 0.256125,
+    "time_below_band": 0.08115
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 2.6602020000000004,
+    "pn_rate_episode_hz": 8.205177238805971,
+    "pn_rate_quiet_hz": 0.897618937796521,
+    "fsi_rate_hz": 24.57912571428572,
+    "il_rate_hz": 50.026328750000005,
+    "pl_rate_hz": 2.8595387500000005,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.908752685262705,
+    "charge_nc_per_s": 27585.166267123528,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1061.9890766938804,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03165,
+    "time_above_band": 0.25705,
+    "time_below_band": 0.7113
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 3.2851955000000004,
+    "pn_rate_episode_hz": 9.494505597014927,
+    "pn_rate_quiet_hz": 1.3114401027938853,
+    "fsi_rate_hz": 25.00173285714286,
+    "il_rate_hz": 32.70269625,
+    "pl_rate_hz": 2.8620387500000004,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.909768377892544,
+    "charge_nc_per_s": 15710.888198688912,
+    "duty": 0.34675,
+    "mean_amplitude_ua": 604.8440365528757,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.44135,
+    "time_above_band": 0.266075,
+    "time_below_band": 0.292575
+   },
+   "pi": {
+    "pn_rate_hz": 2.845791,
+    "pn_rate_episode_hz": 7.19490464344942,
+    "pn_rate_quiet_hz": 1.4633368476541913,
+    "fsi_rate_hz": 21.847565714285714,
+    "il_rate_hz": 36.09162,
+    "pl_rate_hz": 2.8639137500000005,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 22.351192026015934,
+    "charge_nc_per_s": 19916.707904779763,
+    "duty": 0.662,
+    "mean_amplitude_ua": 766.8657729012803,
+    "switches_per_min": 61.49999999999999,
+    "time_in_band": 0.522225,
+    "time_above_band": 0.255725,
+    "time_below_band": 0.22205
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 2.6431140000000006,
+    "pn_rate_episode_hz": 8.188253524046434,
+    "pn_rate_quiet_hz": 0.880478716394307,
+    "fsi_rate_hz": 24.695188571428574,
+    "il_rate_hz": 51.21555,
+    "pl_rate_hz": 2.8632887500000006,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 22.35426891148591,
+    "charge_nc_per_s": 28522.775169717224,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1098.085665821645,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03125,
+    "time_above_band": 0.25755,
+    "time_below_band": 0.7112
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 2.9979940000000003,
+    "pn_rate_episode_hz": 8.438398631840798,
+    "pn_rate_quiet_hz": 1.268650830258303,
+    "fsi_rate_hz": 23.909584285714285,
+    "il_rate_hz": 37.77647375000001,
+    "pl_rate_hz": 2.86418,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 22.350426145409646,
+    "charge_nc_per_s": 19916.77487430629,
+    "duty": 0.662,
+    "mean_amplitude_ua": 766.8657729012803,
+    "switches_per_min": 63.0,
+    "time_in_band": 0.426775,
+    "time_above_band": 0.256725,
+    "time_below_band": 0.3165
+   },
+   "pi_log": {
+    "pn_rate_hz": 2.980168000000001,
+    "pn_rate_episode_hz": 7.085005182421228,
+    "pn_rate_quiet_hz": 1.675362084870849,
+    "fsi_rate_hz": 21.03466142857143,
+    "il_rate_hz": 29.710861250000004,
+    "pl_rate_hz": 2.85402375,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 19.99955744836344,
+    "charge_nc_per_s": 15230.469277868997,
+    "duty": 0.3415,
+    "mean_amplitude_ua": 586.5082561622514,
+    "switches_per_min": 19.5,
+    "time_in_band": 0.683,
+    "time_above_band": 0.256725,
+    "time_below_band": 0.060275
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 2.6874227499999996,
+    "pn_rate_episode_hz": 8.265344112769487,
+    "pn_rate_quiet_hz": 0.9143670927780707,
+    "fsi_rate_hz": 24.565248571428576,
+    "il_rate_hz": 49.363890000000005,
+    "pl_rate_hz": 2.8570387500000005,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 20.005233602894624,
+    "charge_nc_per_s": 26982.572748510214,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1038.7900961890357,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03235,
+    "time_above_band": 0.25615,
+    "time_below_band": 0.7115
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 3.1590837500000006,
+    "pn_rate_episode_hz": 8.523060737976785,
+    "pn_rate_quiet_hz": 1.4540346599894576,
+    "fsi_rate_hz": 23.367200000000004,
+    "il_rate_hz": 31.2962125,
+    "pl_rate_hz": 2.8576637500000004,
+    "episode_fraction": 0.2412,
+    "energy_uj_per_s": 19.997716220807174,
+    "charge_nc_per_s": 15229.264873587119,
+    "duty": 0.3415,
+    "mean_amplitude_ua": 586.5082561622514,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.54005,
+    "time_above_band": 0.262025,
+    "time_below_band": 0.197925
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 2.0712620000000004,
+    "pn_rate_episode_hz": 3.1330106813107244,
+    "pn_rate_quiet_hz": 1.320302189594093,
+    "fsi_rate_hz": 15.923297142857145,
+    "il_rate_hz": 6.3457275000000015,
+    "pl_rate_hz": 2.8218975000000004,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.9381,
+    "time_above_band": 0.025175,
+    "time_below_band": 0.036725
+   },
+   "sham": {
+    "pn_rate_hz": 5.150840250000001,
+    "pn_rate_episode_hz": 9.755405225997224,
+    "pn_rate_quiet_hz": 1.8940966323786763,
+    "fsi_rate_hz": 32.82893142857144,
+    "il_rate_hz": 19.238081250000008,
+    "pl_rate_hz": 2.8218975000000004,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.548175,
+    "time_above_band": 0.451825,
+    "time_below_band": 0.0
+   },
+   "onoff": {
+    "pn_rate_hz": 4.009510500000001,
+    "pn_rate_episode_hz": 7.288495564540463,
+    "pn_rate_quiet_hz": 1.6903307866319524,
+    "fsi_rate_hz": 29.65518285714286,
+    "il_rate_hz": 44.28592875,
+    "pl_rate_hz": 2.9241575000000006,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 36.63541909998621,
+    "charge_nc_per_s": 26884.3781329842,
+    "duty": 0.48475,
+    "mean_amplitude_ua": 1034.7123699852393,
+    "switches_per_min": 22.5,
+    "time_in_band": 0.512575,
+    "time_above_band": 0.434925,
+    "time_below_band": 0.0525
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 3.8533232500000008,
+    "pn_rate_episode_hz": 8.058365819805685,
+    "pn_rate_quiet_hz": 0.8791561739724275,
+    "fsi_rate_hz": 33.24290857142857,
+    "il_rate_hz": 60.5465675,
+    "pl_rate_hz": 2.91906,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 36.62489314342662,
+    "charge_nc_per_s": 38602.5761589945,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1486.1434517418481,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03435,
+    "time_above_band": 0.433125,
+    "time_below_band": 0.532525
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 4.324358250000001,
+    "pn_rate_episode_hz": 8.793608110554583,
+    "pn_rate_quiet_hz": 1.1633210977847968,
+    "fsi_rate_hz": 33.75799285714287,
+    "il_rate_hz": 46.481443750000004,
+    "pl_rate_hz": 2.92471,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 36.62087546397986,
+    "charge_nc_per_s": 26873.705493788893,
+    "duty": 0.48475,
+    "mean_amplitude_ua": 1034.7123699852393,
+    "switches_per_min": 24.0,
+    "time_in_band": 0.2506,
+    "time_above_band": 0.4398,
+    "time_below_band": 0.3096
+   },
+   "dual": {
+    "pn_rate_hz": 3.9685145000000004,
+    "pn_rate_episode_hz": 7.332071088045381,
+    "pn_rate_quiet_hz": 1.5895185453924627,
+    "fsi_rate_hz": 30.028708571428574,
+    "il_rate_hz": 46.037603749999995,
+    "pl_rate_hz": 2.9266575000000006,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 37.425708645662255,
+    "charge_nc_per_s": 28329.880385596898,
+    "duty": 0.556,
+    "mean_amplitude_ua": 1090.7437257606134,
+    "switches_per_min": 22.5,
+    "time_in_band": 0.460375,
+    "time_above_band": 0.43575,
+    "time_below_band": 0.103875
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 3.8292230000000003,
+    "pn_rate_episode_hz": 8.025636352664293,
+    "pn_rate_quiet_hz": 0.8611592470869436,
+    "fsi_rate_hz": 33.05158428571429,
+    "il_rate_hz": 60.86200875,
+    "pl_rate_hz": 2.9212474999999998,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 37.42954525684075,
+    "charge_nc_per_s": 39024.32328032232,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1502.3801070383956,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.035825,
+    "time_above_band": 0.4304,
+    "time_below_band": 0.533775
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 4.298190250000001,
+    "pn_rate_episode_hz": 8.804264679258948,
+    "pn_rate_quiet_hz": 1.111107601690213,
+    "fsi_rate_hz": 33.917008571428575,
+    "il_rate_hz": 48.07892375,
+    "pl_rate_hz": 2.9243975000000004,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 37.422404331561616,
+    "charge_nc_per_s": 28326.4651410544,
+    "duty": 0.556,
+    "mean_amplitude_ua": 1090.7437257606134,
+    "switches_per_min": 24.0,
+    "time_in_band": 0.25355,
+    "time_above_band": 0.432225,
+    "time_below_band": 0.314225
+   },
+   "pi": {
+    "pn_rate_hz": 3.8948457500000004,
+    "pn_rate_episode_hz": 7.412629895600748,
+    "pn_rate_quiet_hz": 1.4067668274360838,
+    "fsi_rate_hz": 30.52644714285715,
+    "il_rate_hz": 49.914170000000006,
+    "pl_rate_hz": 2.9297825,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 36.78577981739109,
+    "charge_nc_per_s": 32813.82176969291,
+    "duty": 0.9225,
+    "mean_amplitude_ua": 1263.4058382214591,
+    "switches_per_min": 16.5,
+    "time_in_band": 0.348525,
+    "time_above_band": 0.4373,
+    "time_below_band": 0.214175
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 3.8593889999999997,
+    "pn_rate_episode_hz": 8.083893548971094,
+    "pn_rate_quiet_hz": 0.8714567416449699,
+    "fsi_rate_hz": 33.19565142857143,
+    "il_rate_hz": 60.68297125,
+    "pl_rate_hz": 2.919685,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 36.79089663017572,
+    "charge_nc_per_s": 38689.96095114765,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1489.5076400826813,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0351,
+    "time_above_band": 0.430925,
+    "time_below_band": 0.533975
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 4.06943925,
+    "pn_rate_episode_hz": 8.240692776537326,
+    "pn_rate_quiet_hz": 1.1191706859020873,
+    "fsi_rate_hz": 32.91968285714286,
+    "il_rate_hz": 52.198682500000004,
+    "pl_rate_hz": 2.925935,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 36.78541223392454,
+    "charge_nc_per_s": 32813.24006761039,
+    "duty": 0.9225,
+    "mean_amplitude_ua": 1263.4058382214591,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.23605,
+    "time_above_band": 0.437225,
+    "time_below_band": 0.326725
+   },
+   "pi_log": {
+    "pn_rate_hz": 3.9895262500000004,
+    "pn_rate_episode_hz": 7.271698147365881,
+    "pn_rate_quiet_hz": 1.6680925348926545,
+    "fsi_rate_hz": 29.592398571428575,
+    "il_rate_hz": 44.607763750000004,
+    "pl_rate_hz": 2.9225950000000003,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 35.69275119253434,
+    "charge_nc_per_s": 27205.699219632144,
+    "duty": 0.53575,
+    "mean_amplitude_ua": 1047.305413849343,
+    "switches_per_min": 22.5,
+    "time_in_band": 0.494375,
+    "time_above_band": 0.437175,
+    "time_below_band": 0.06845
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 3.8405910000000003,
+    "pn_rate_episode_hz": 8.01819202220747,
+    "pn_rate_quiet_hz": 0.8858329420803279,
+    "fsi_rate_hz": 33.050937142857144,
+    "il_rate_hz": 59.924195,
+    "pl_rate_hz": 2.9162475,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 35.69324258420726,
+    "charge_nc_per_s": 38108.43440138862,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1467.1197074644322,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0363,
+    "time_above_band": 0.431675,
+    "time_below_band": 0.532025
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 4.30480775,
+    "pn_rate_episode_hz": 8.704080019310844,
+    "pn_rate_quiet_hz": 1.1932647573519999,
+    "fsi_rate_hz": 33.389720000000004,
+    "il_rate_hz": 46.69693125,
+    "pl_rate_hz": 2.91772125,
+    "episode_fraction": 0.414275,
+    "energy_uj_per_s": 35.699012593639665,
+    "charge_nc_per_s": 27205.060553096944,
+    "duty": 0.53575,
+    "mean_amplitude_ua": 1047.305413849343,
+    "switches_per_min": 24.0,
+    "time_in_band": 0.2756,
+    "time_above_band": 0.433025,
+    "time_below_band": 0.291375
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.7252737500000004,
+    "pn_rate_episode_hz": 2.983842983128835,
+    "pn_rate_quiet_hz": 1.28123308982684,
+    "fsi_rate_hz": 13.95619142857143,
+    "il_rate_hz": 5.531991250000002,
+    "pl_rate_hz": 2.7773,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.9339,
+    "time_above_band": 0.001725,
+    "time_below_band": 0.064375
+   },
+   "sham": {
+    "pn_rate_hz": 3.7529210000000006,
+    "pn_rate_episode_hz": 9.231130176380368,
+    "pn_rate_quiet_hz": 1.8201329139610394,
+    "fsi_rate_hz": 24.007137142857143,
+    "il_rate_hz": 13.457841250000003,
+    "pl_rate_hz": 2.7773,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.707275,
+    "time_above_band": 0.292725,
+    "time_below_band": 0.0
+   },
+   "onoff": {
+    "pn_rate_hz": 3.0756087500000002,
+    "pn_rate_episode_hz": 7.076527032208591,
+    "pn_rate_quiet_hz": 1.6640293560606065,
+    "fsi_rate_hz": 22.724744285714287,
+    "il_rate_hz": 29.542806250000005,
+    "pl_rate_hz": 2.9753075000000004,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 421.47923597856044,
+    "charge_nc_per_s": 62262.88500381486,
+    "duty": 0.3295,
+    "mean_amplitude_ua": 2398.0854013742833,
+    "switches_per_min": 25.5,
+    "time_in_band": 0.669025,
+    "time_above_band": 0.278475,
+    "time_below_band": 0.0525
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 2.2974525000000003,
+    "pn_rate_episode_hz": 7.220832055214724,
+    "pn_rate_quiet_hz": 0.5604159902597403,
+    "fsi_rate_hz": 27.52050857142857,
+    "il_rate_hz": 64.73745124999999,
+    "pl_rate_hz": 2.95098625,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 421.664603088481,
+    "charge_nc_per_s": 108515.67895739153,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4177.696976222965,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.04475,
+    "time_above_band": 0.267125,
+    "time_below_band": 0.688125
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 3.27096525,
+    "pn_rate_episode_hz": 8.839315567484663,
+    "pn_rate_quiet_hz": 1.306374120670996,
+    "fsi_rate_hz": 26.089307142857148,
+    "il_rate_hz": 33.003725,
+    "pl_rate_hz": 2.976675,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 421.725571008355,
+    "charge_nc_per_s": 62299.2747671134,
+    "duty": 0.3295,
+    "mean_amplitude_ua": 2398.0854013742833,
+    "switches_per_min": 27.0,
+    "time_in_band": 0.4263,
+    "time_above_band": 0.288175,
+    "time_below_band": 0.285525
+   },
+   "dual": {
+    "pn_rate_hz": 3.0252802500000002,
+    "pn_rate_episode_hz": 7.139627108895705,
+    "pn_rate_quiet_hz": 1.5736816829004332,
+    "fsi_rate_hz": 23.17056428571429,
+    "il_rate_hz": 32.655875,
+    "pl_rate_hz": 2.9815575,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 438.04713887847373,
+    "charge_nc_per_s": 67339.98477922821,
+    "duty": 0.39575,
+    "mean_amplitude_ua": 2592.916194074707,
+    "switches_per_min": 19.5,
+    "time_in_band": 0.610925,
+    "time_above_band": 0.278725,
+    "time_below_band": 0.11035
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 2.31062625,
+    "pn_rate_episode_hz": 7.2790692101226995,
+    "pn_rate_quiet_hz": 0.5576907467532468,
+    "fsi_rate_hz": 27.510211428571434,
+    "il_rate_hz": 65.03277875,
+    "pl_rate_hz": 2.9574275,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 438.1150253639947,
+    "charge_nc_per_s": 110612.19057295201,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4258.4096466968995,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.04455,
+    "time_above_band": 0.26665,
+    "time_below_band": 0.6888
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 3.180627500000001,
+    "pn_rate_episode_hz": 8.665109279141106,
+    "pn_rate_quiet_hz": 1.2456263528138531,
+    "fsi_rate_hz": 26.12184428571429,
+    "il_rate_hz": 35.668479999999995,
+    "pl_rate_hz": 2.9851125000000005,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 438.0439857900924,
+    "charge_nc_per_s": 67339.98477922821,
+    "duty": 0.39575,
+    "mean_amplitude_ua": 2592.9161940747067,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.411125,
+    "time_above_band": 0.283875,
+    "time_below_band": 0.305
+   },
+   "pi": {
+    "pn_rate_hz": 2.82655475,
+    "pn_rate_episode_hz": 7.120833013803681,
+    "pn_rate_quiet_hz": 1.311473890692641,
+    "fsi_rate_hz": 23.93456428571429,
+    "il_rate_hz": 39.969136250000005,
+    "pl_rate_hz": 2.9559325000000003,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 388.48296976566127,
+    "charge_nc_per_s": 71462.3445412179,
+    "duty": 0.65525,
+    "mean_amplitude_ua": 2751.5502357809337,
+    "switches_per_min": 55.5,
+    "time_in_band": 0.446825,
+    "time_above_band": 0.2768,
+    "time_below_band": 0.276375
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 2.30613475,
+    "pn_rate_episode_hz": 7.253697277607363,
+    "pn_rate_quiet_hz": 0.5605661525974027,
+    "fsi_rate_hz": 27.39806857142857,
+    "il_rate_hz": 64.23432625000001,
+    "pl_rate_hz": 2.9338437500000003,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 388.5555755316081,
+    "charge_nc_per_s": 104168.27968028422,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4010.328380376677,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0458,
+    "time_above_band": 0.265475,
+    "time_below_band": 0.688725
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 2.9579800000000005,
+    "pn_rate_episode_hz": 8.229556173312885,
+    "pn_rate_quiet_hz": 1.098094899891775,
+    "fsi_rate_hz": 26.089614285714287,
+    "il_rate_hz": 42.12356750000001,
+    "pl_rate_hz": 2.9577400000000003,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 388.5344720452128,
+    "charge_nc_per_s": 71471.17630709831,
+    "duty": 0.65525,
+    "mean_amplitude_ua": 2751.5502357809332,
+    "switches_per_min": 57.0,
+    "time_in_band": 0.32205,
+    "time_above_band": 0.27435,
+    "time_below_band": 0.4036
+   },
+   "pi_log": {
+    "pn_rate_hz": 3.0328197500000007,
+    "pn_rate_episode_hz": 7.055649923312885,
+    "pn_rate_quiet_hz": 1.6135095373376627,
+    "fsi_rate_hz": 22.80692428571429,
+    "il_rate_hz": 31.10254375,
+    "pl_rate_hz": 2.9609325,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 394.97156140097843,
+    "charge_nc_per_s": 62021.392202736264,
+    "duty": 0.3765,
+    "mean_amplitude_ua": 2387.5627896007727,
+    "switches_per_min": 19.5,
+    "time_in_band": 0.639425,
+    "time_above_band": 0.277225,
+    "time_below_band": 0.08335
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 2.3054495000000004,
+    "pn_rate_episode_hz": 7.231233703987731,
+    "pn_rate_quiet_hz": 0.5675645968614719,
+    "fsi_rate_hz": 27.43483285714286,
+    "il_rate_hz": 64.325525,
+    "pl_rate_hz": 2.93790625,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 395.01341583433884,
+    "charge_nc_per_s": 105030.35713898472,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4043.517117958988,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.045,
+    "time_above_band": 0.26675,
+    "time_below_band": 0.68825
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 3.22371025,
+    "pn_rate_episode_hz": 8.740913535276075,
+    "pn_rate_quiet_hz": 1.2771645021645026,
+    "fsi_rate_hz": 26.03048,
+    "il_rate_hz": 34.46936625,
+    "pl_rate_hz": 2.9616750000000005,
+    "episode_fraction": 0.2608,
+    "energy_uj_per_s": 395.1595346150482,
+    "charge_nc_per_s": 62037.08639359389,
+    "duty": 0.3765,
+    "mean_amplitude_ua": 2387.562789600773,
+    "switches_per_min": 21.0,
+    "time_in_band": 0.4314,
+    "time_above_band": 0.282975,
+    "time_below_band": 0.285625
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.7132002500000003,
+    "pn_rate_episode_hz": 3.1050022436616564,
+    "pn_rate_quiet_hz": 1.314097021167085,
+    "fsi_rate_hz": 13.267710000000003,
+    "il_rate_hz": 5.5681925,
+    "pl_rate_hz": 2.7515025,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.9427,
+    "time_above_band": 0.015425,
+    "time_below_band": 0.041875
+   },
+   "sham": {
+    "pn_rate_hz": 3.5601065000000003,
+    "pn_rate_episode_hz": 9.389965223244335,
+    "pn_rate_quiet_hz": 1.888377726307663,
+    "fsi_rate_hz": 21.857075714285717,
+    "il_rate_hz": 12.784593750000003,
+    "pl_rate_hz": 2.7515025,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.7302,
+    "time_above_band": 0.2681,
+    "time_below_band": 0.0017
+   },
+   "onoff": {
+    "pn_rate_hz": 2.7954482500000006,
+    "pn_rate_episode_hz": 6.717130356742205,
+    "pn_rate_quiet_hz": 1.6708946149392014,
+    "fsi_rate_hz": 20.478518571428577,
+    "il_rate_hz": 29.66149375,
+    "pl_rate_hz": 2.8243150000000004,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 392.94093381529575,
+    "charge_nc_per_s": 58947.73035774012,
+    "duty": 0.31125,
+    "mean_amplitude_ua": 2270.727855674086,
+    "switches_per_min": 33.0,
+    "time_in_band": 0.676675,
+    "time_above_band": 0.243875,
+    "time_below_band": 0.07945
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 1.9845760000000001,
+    "pn_rate_episode_hz": 7.068306035449854,
+    "pn_rate_quiet_hz": 0.5268017757189731,
+    "fsi_rate_hz": 26.064760000000003,
+    "il_rate_hz": 66.64433375,
+    "pl_rate_hz": 2.8305700000000003,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 393.170412779583,
+    "charge_nc_per_s": 105722.14446904545,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4070.149931435822,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0498,
+    "time_above_band": 0.23305,
+    "time_below_band": 0.71715
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 3.0181572500000002,
+    "pn_rate_episode_hz": 8.590007852815797,
+    "pn_rate_quiet_hz": 1.4204130476741943,
+    "fsi_rate_hz": 23.631298571428577,
+    "il_rate_hz": 32.241858750000006,
+    "pl_rate_hz": 2.82869,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 393.1840903337458,
+    "charge_nc_per_s": 58984.207913654565,
+    "duty": 0.31125,
+    "mean_amplitude_ua": 2270.727855674086,
+    "switches_per_min": 33.0,
+    "time_in_band": 0.493275,
+    "time_above_band": 0.2594,
+    "time_below_band": 0.247325
+   },
+   "dual": {
+    "pn_rate_hz": 2.6875560000000003,
+    "pn_rate_episode_hz": 6.814012788871439,
+    "pn_rate_quiet_hz": 1.5042826352698966,
+    "fsi_rate_hz": 21.29653142857143,
+    "il_rate_hz": 34.84516875,
+    "pl_rate_hz": 2.83244,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 424.3941048402773,
+    "charge_nc_per_s": 67606.04302959234,
+    "duty": 0.41675,
+    "mean_amplitude_ua": 2602.6736144955184,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.590625,
+    "time_above_band": 0.243625,
+    "time_below_band": 0.16575
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 1.9759292499999999,
+    "pn_rate_episode_hz": 7.090753870316357,
+    "pn_rate_quiet_hz": 0.509238563983787,
+    "fsi_rate_hz": 26.192394285714293,
+    "il_rate_hz": 67.2778175,
+    "pl_rate_hz": 2.83682,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 424.3714061792798,
+    "charge_nc_per_s": 109836.98584347029,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4228.565383771717,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0514,
+    "time_above_band": 0.230475,
+    "time_below_band": 0.718125
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 2.908844,
+    "pn_rate_episode_hz": 8.636710792012567,
+    "pn_rate_quiet_hz": 1.266361706234318,
+    "fsi_rate_hz": 24.338575714285714,
+    "il_rate_hz": 37.17300125,
+    "pl_rate_hz": 2.8405650000000002,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 424.37153991536513,
+    "charge_nc_per_s": 67606.04302959234,
+    "duty": 0.41675,
+    "mean_amplitude_ua": 2602.6736144955184,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.4111,
+    "time_above_band": 0.257525,
+    "time_below_band": 0.331375
+   },
+   "pi": {
+    "pn_rate_hz": 2.3000585000000004,
+    "pn_rate_episode_hz": 6.82222907785506,
+    "pn_rate_quiet_hz": 1.0033130669754875,
+    "fsi_rate_hz": 23.411338571428573,
+    "il_rate_hz": 51.132557500000004,
+    "pl_rate_hz": 2.8299450000000004,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 419.17618314964255,
+    "charge_nc_per_s": 86836.97733259437,
+    "duty": 0.80625,
+    "mean_amplitude_ua": 3343.607485820274,
+    "switches_per_min": 28.5,
+    "time_in_band": 0.278725,
+    "time_above_band": 0.236825,
+    "time_below_band": 0.48445
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 1.9751327500000002,
+    "pn_rate_episode_hz": 7.025181736594123,
+    "pn_rate_quiet_hz": 0.5270166634497845,
+    "fsi_rate_hz": 26.12692571428572,
+    "il_rate_hz": 67.15907125000001,
+    "pl_rate_hz": 2.83557,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 419.2390777725235,
+    "charge_nc_per_s": 109170.78371630414,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4202.917563669072,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.05065,
+    "time_above_band": 0.23365,
+    "time_below_band": 0.7157
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 2.45639075,
+    "pn_rate_episode_hz": 7.984070002243661,
+    "pn_rate_quiet_hz": 0.8713128096249116,
+    "fsi_rate_hz": 25.453917142857147,
+    "il_rate_hz": 52.88981,
+    "pl_rate_hz": 2.8355650000000003,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 419.27930951803773,
+    "charge_nc_per_s": 86855.23353439725,
+    "duty": 0.80625,
+    "mean_amplitude_ua": 3343.607485820274,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.20735,
+    "time_above_band": 0.244,
+    "time_below_band": 0.54865
+   },
+   "pi_log": {
+    "pn_rate_hz": 2.716845,
+    "pn_rate_episode_hz": 6.679706080323088,
+    "pn_rate_quiet_hz": 1.580483175706106,
+    "fsi_rate_hz": 20.65441285714286,
+    "il_rate_hz": 32.27790125,
+    "pl_rate_hz": 2.8171275000000002,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 367.3415338570691,
+    "charge_nc_per_s": 60028.44880699599,
+    "duty": 0.3825,
+    "mean_amplitude_ua": 2311.905609216177,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.63385,
+    "time_above_band": 0.242325,
+    "time_below_band": 0.123825
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 2.0136310000000006,
+    "pn_rate_episode_hz": 7.153083912945929,
+    "pn_rate_quiet_hz": 0.5398780801647044,
+    "fsi_rate_hz": 26.04851428571429,
+    "il_rate_hz": 66.18008125,
+    "pl_rate_hz": 2.8246325,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 367.4488244498411,
+    "charge_nc_per_s": 102205.4325820987,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3934.7616008507684,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.051025,
+    "time_above_band": 0.2324,
+    "time_below_band": 0.716575
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 2.8812022500000007,
+    "pn_rate_episode_hz": 7.936275521651336,
+    "pn_rate_quiet_hz": 1.4316454352441614,
+    "fsi_rate_hz": 22.786417142857147,
+    "il_rate_hz": 33.93329250000001,
+    "pl_rate_hz": 2.8249400000000002,
+    "episode_fraction": 0.22285,
+    "energy_uj_per_s": 367.5616864981772,
+    "charge_nc_per_s": 60069.69856501307,
+    "duty": 0.3825,
+    "mean_amplitude_ua": 2311.905609216177,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.50665,
+    "time_above_band": 0.257,
+    "time_below_band": 0.23635
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.6224005000000001,
+    "pn_rate_episode_hz": 3.1561048460835113,
+    "pn_rate_quiet_hz": 1.3214205395059515,
+    "fsi_rate_hz": 12.354420000000003,
+    "il_rate_hz": 5.292506250000001,
+    "pl_rate_hz": 2.80865125,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.951475,
+    "time_above_band": 0.02075,
+    "time_below_band": 0.027775
+   },
+   "sham": {
+    "pn_rate_hz": 3.1074722500000007,
+    "pn_rate_episode_hz": 9.606871380676624,
+    "pn_rate_quiet_hz": 1.832005502721455,
+    "fsi_rate_hz": 18.12414571428572,
+    "il_rate_hz": 10.801257500000004,
+    "pl_rate_hz": 2.80865125,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.808475,
+    "time_above_band": 0.191275,
+    "time_below_band": 0.00025
+   },
+   "onoff": {
+    "pn_rate_hz": 2.6124875000000007,
+    "pn_rate_episode_hz": 7.224571776897289,
+    "pn_rate_quiet_hz": 1.7073945810156113,
+    "fsi_rate_hz": 17.275730000000003,
+    "il_rate_hz": 22.32069125,
+    "pl_rate_hz": 2.83927625,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 171.27141089506023,
+    "charge_nc_per_s": 32030.171237190738,
+    "duty": 0.2225,
+    "mean_amplitude_ua": 1235.1322530805785,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.770275,
+    "time_above_band": 0.180575,
+    "time_below_band": 0.04915
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 1.7866625,
+    "pn_rate_episode_hz": 7.7408747333130155,
+    "pn_rate_quiet_hz": 0.6181852981637659,
+    "fsi_rate_hz": 22.02417857142857,
+    "il_rate_hz": 58.36858250000001,
+    "pl_rate_hz": 2.8458375,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 171.55154502683183,
+    "charge_nc_per_s": 68014.89175074078,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2618.4751395857847,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.028975,
+    "time_above_band": 0.17265,
+    "time_below_band": 0.798375
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 2.7771880000000007,
+    "pn_rate_episode_hz": 9.5124154221274,
+    "pn_rate_quiet_hz": 1.4554414139601655,
+    "fsi_rate_hz": 19.99582571428572,
+    "il_rate_hz": 24.922743750000002,
+    "pl_rate_hz": 2.84458875,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 171.71665719721375,
+    "charge_nc_per_s": 32113.438580095048,
+    "duty": 0.2225,
+    "mean_amplitude_ua": 1235.1322530805787,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.6012,
+    "time_above_band": 0.183025,
+    "time_below_band": 0.215775
+   },
+   "dual": {
+    "pn_rate_hz": 2.5729097500000004,
+    "pn_rate_episode_hz": 7.389145077720208,
+    "pn_rate_quiet_hz": 1.627753454153957,
+    "fsi_rate_hz": 17.748788571428573,
+    "il_rate_hz": 25.0187575,
+    "pl_rate_hz": 2.8392762500000006,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 180.03718262716455,
+    "charge_nc_per_s": 35467.4471522806,
+    "duty": 0.282,
+    "mean_amplitude_ua": 1365.5844236306623,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.720675,
+    "time_above_band": 0.181675,
+    "time_below_band": 0.09765
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 1.76902425,
+    "pn_rate_episode_hz": 7.711144468149954,
+    "pn_rate_quiet_hz": 0.6029200311023387,
+    "fsi_rate_hz": 22.074460000000002,
+    "il_rate_hz": 58.9888125,
+    "pl_rate_hz": 2.84865,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 180.0481653692844,
+    "charge_nc_per_s": 69678.86126110856,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2682.535563469049,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0306,
+    "time_above_band": 0.17075,
+    "time_below_band": 0.79865
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 2.6961595000000003,
+    "pn_rate_episode_hz": 9.136042365132582,
+    "pn_rate_quiet_hz": 1.4323724505054134,
+    "fsi_rate_hz": 19.843295714285716,
+    "il_rate_hz": 26.885101250000005,
+    "pl_rate_hz": 2.84302625,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 180.03100854510802,
+    "charge_nc_per_s": 35467.4471522806,
+    "duty": 0.282,
+    "mean_amplitude_ua": 1365.5844236306623,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.59,
+    "time_above_band": 0.18565,
+    "time_below_band": 0.22435
+   },
+   "pi": {
+    "pn_rate_hz": 2.3672557500000004,
+    "pn_rate_episode_hz": 7.316973483693998,
+    "pn_rate_quiet_hz": 1.3959043603086314,
+    "fsi_rate_hz": 18.444918571428573,
+    "il_rate_hz": 32.4260625,
+    "pl_rate_hz": 2.8405262500000004,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 164.0972516205569,
+    "charge_nc_per_s": 41906.850230788456,
+    "duty": 0.591,
+    "mean_amplitude_ua": 1613.622241360004,
+    "switches_per_min": 45.0,
+    "time_in_band": 0.563025,
+    "time_above_band": 0.18045,
+    "time_below_band": 0.256525
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 1.7928857500000002,
+    "pn_rate_episode_hz": 7.7429884181651945,
+    "pn_rate_quiet_hz": 0.6252150248220588,
+    "fsi_rate_hz": 21.92391,
+    "il_rate_hz": 57.80170749999999,
+    "pl_rate_hz": 2.84365,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 164.13302531215925,
+    "charge_nc_per_s": 66528.03277052853,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2561.2332154197697,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0293,
+    "time_above_band": 0.1724,
+    "time_below_band": 0.7983
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 2.5273082500000004,
+    "pn_rate_episode_hz": 9.537788783907345,
+    "pn_rate_quiet_hz": 1.151544948860578,
+    "fsi_rate_hz": 21.07756285714286,
+    "il_rate_hz": 34.730987500000005,
+    "pl_rate_hz": 2.8414625000000004,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 164.1126536179596,
+    "charge_nc_per_s": 41910.83593742249,
+    "duty": 0.591,
+    "mean_amplitude_ua": 1613.6222413600042,
+    "switches_per_min": 45.0,
+    "time_in_band": 0.39165,
+    "time_above_band": 0.183375,
+    "time_below_band": 0.424975
+   },
+   "pi_log": {
+    "pn_rate_hz": 2.59834725,
+    "pn_rate_episode_hz": 7.3301386772325525,
+    "pn_rate_quiet_hz": 1.669762545606795,
+    "fsi_rate_hz": 17.46843142857143,
+    "il_rate_hz": 23.9393825,
+    "pl_rate_hz": 2.8386512500000003,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 164.23605301894384,
+    "charge_nc_per_s": 32983.07861412391,
+    "duty": 0.26875,
+    "mean_amplitude_ua": 1269.9729804544797,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.7415,
+    "time_above_band": 0.181625,
+    "time_below_band": 0.076875
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 1.8043190000000002,
+    "pn_rate_episode_hz": 7.813453215483086,
+    "pn_rate_quiet_hz": 0.6250636999820564,
+    "fsi_rate_hz": 21.97265142857143,
+    "il_rate_hz": 57.8438675,
+    "pl_rate_hz": 2.84365,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 164.2344569735762,
+    "charge_nc_per_s": 66548.58624127743,
+    "duty": 1.0,
+    "mean_amplitude_ua": 2562.024494370642,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0295,
+    "time_above_band": 0.172175,
+    "time_below_band": 0.798325
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 2.6999997500000004,
+    "pn_rate_episode_hz": 8.884945138677233,
+    "pn_rate_quiet_hz": 1.486242598241522,
+    "fsi_rate_hz": 19.423282857142862,
+    "il_rate_hz": 25.743271250000003,
+    "pl_rate_hz": 2.8455262500000003,
+    "episode_fraction": 0.16405,
+    "energy_uj_per_s": 164.2517038087886,
+    "charge_nc_per_s": 32988.14350504198,
+    "duty": 0.26875,
+    "mean_amplitude_ua": 1269.9729804544797,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.613325,
+    "time_above_band": 0.186975,
+    "time_below_band": 0.1997
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 2.0045722500000003,
+    "pn_rate_episode_hz": 3.0368500585949554,
+    "pn_rate_quiet_hz": 1.3009812082229792,
+    "fsi_rate_hz": 16.062645714285715,
+    "il_rate_hz": 6.167600000000001,
+    "pl_rate_hz": 2.7365075000000005,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.960725,
+    "time_above_band": 0.00595,
+    "time_below_band": 0.033325
+   },
+   "sham": {
+    "pn_rate_hz": 4.91136975,
+    "pn_rate_episode_hz": 9.33744217603158,
+    "pn_rate_quiet_hz": 1.8945995711943504,
+    "fsi_rate_hz": 32.57273714285715,
+    "il_rate_hz": 18.298855000000003,
+    "pl_rate_hz": 2.7365075000000005,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.55425,
+    "time_above_band": 0.44575,
+    "time_below_band": 0.0
+   },
+   "onoff": {
+    "pn_rate_hz": 3.7817160000000003,
+    "pn_rate_episode_hz": 6.959354838709679,
+    "pn_rate_quiet_hz": 1.6158666498507592,
+    "fsi_rate_hz": 29.76221571428572,
+    "il_rate_hz": 44.07560000000001,
+    "pl_rate_hz": 2.7483825000000004,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 59.954720588590554,
+    "charge_nc_per_s": 29005.727908784647,
+    "duty": 0.50375,
+    "mean_amplitude_ua": 1116.2441126088822,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.484275,
+    "time_above_band": 0.4282,
+    "time_below_band": 0.087525
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 3.4677722500000003,
+    "pn_rate_episode_hz": 7.511840498365509,
+    "pn_rate_quiet_hz": 0.7113725984781603,
+    "fsi_rate_hz": 33.674194285714286,
+    "il_rate_hz": 65.77794125000001,
+    "pl_rate_hz": 2.7480700000000002,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 59.93139023274655,
+    "charge_nc_per_s": 40851.4247697408,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1572.7208766021479,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.04575,
+    "time_above_band": 0.418575,
+    "time_below_band": 0.535675
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 3.983042250000001,
+    "pn_rate_episode_hz": 8.038868192191453,
+    "pn_rate_quiet_hz": 1.2186286627149285,
+    "fsi_rate_hz": 32.740745714285715,
+    "il_rate_hz": 46.20023625,
+    "pl_rate_hz": 2.7499450000000003,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 59.93181962579888,
+    "charge_nc_per_s": 28994.648562753788,
+    "duty": 0.50375,
+    "mean_amplitude_ua": 1116.2441126088822,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.308775,
+    "time_above_band": 0.425575,
+    "time_below_band": 0.26565
+   },
+   "dual": {
+    "pn_rate_hz": 3.7488375,
+    "pn_rate_episode_hz": 7.086573737124532,
+    "pn_rate_quiet_hz": 1.4738672384075338,
+    "fsi_rate_hz": 30.575325714285718,
+    "il_rate_hz": 47.3672625,
+    "pl_rate_hz": 2.7499450000000003,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 61.591095144291614,
+    "charge_nc_per_s": 31007.544149639965,
+    "duty": 0.60275,
+    "mean_amplitude_ua": 1193.8660109010689,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.411675,
+    "time_above_band": 0.429075,
+    "time_below_band": 0.15925
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 3.438158,
+    "pn_rate_episode_hz": 7.460009251834948,
+    "pn_rate_quiet_hz": 0.6969012485811579,
+    "fsi_rate_hz": 33.55062,
+    "il_rate_hz": 66.05300625,
+    "pl_rate_hz": 2.7483825000000004,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 61.59769107959487,
+    "charge_nc_per_s": 41415.437034419934,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1594.4345345301226,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.042675,
+    "time_above_band": 0.419,
+    "time_below_band": 0.538325
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 3.88890575,
+    "pn_rate_episode_hz": 7.791836180842535,
+    "pn_rate_quiet_hz": 1.2287043343002484,
+    "fsi_rate_hz": 32.48745,
+    "il_rate_hz": 48.62765,
+    "pl_rate_hz": 2.7483825000000004,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 61.596701299983025,
+    "charge_nc_per_s": 31009.76001884613,
+    "duty": 0.60275,
+    "mean_amplitude_ua": 1193.866010901069,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.307125,
+    "time_above_band": 0.42545,
+    "time_below_band": 0.267425
+   },
+   "pi": {
+    "pn_rate_hz": 3.4437052500000007,
+    "pn_rate_episode_hz": 7.035141553074693,
+    "pn_rate_quiet_hz": 0.99581536133182,
+    "fsi_rate_hz": 31.636941428571433,
+    "il_rate_hz": 59.27895875,
+    "pl_rate_hz": 2.7499450000000003,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 65.78364453202082,
+    "charge_nc_per_s": 39123.986103333664,
+    "duty": 0.99275,
+    "mean_amplitude_ua": 1506.2674115303048,
+    "switches_per_min": 12.0,
+    "time_in_band": 0.13155,
+    "time_above_band": 0.423675,
+    "time_below_band": 0.444775
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 3.39530475,
+    "pn_rate_episode_hz": 7.374805403071609,
+    "pn_rate_quiet_hz": 0.6829137764325052,
+    "fsi_rate_hz": 33.52807,
+    "il_rate_hz": 66.7975875,
+    "pl_rate_hz": 2.7493200000000004,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 65.7870239558191,
+    "charge_nc_per_s": 42800.62906068145,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1647.7624277451944,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.047425,
+    "time_above_band": 0.41495,
+    "time_below_band": 0.537625
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 3.6132715,
+    "pn_rate_episode_hz": 7.701926232036022,
+    "pn_rate_quiet_hz": 0.8264821120780259,
+    "fsi_rate_hz": 33.73206285714286,
+    "il_rate_hz": 61.27702875000001,
+    "pl_rate_hz": 2.75057,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 65.79040429395083,
+    "charge_nc_per_s": 39125.55323030357,
+    "duty": 0.99275,
+    "mean_amplitude_ua": 1506.2674115303048,
+    "switches_per_min": 12.0,
+    "time_in_band": 0.0998,
+    "time_above_band": 0.418325,
+    "time_below_band": 0.481875
+   },
+   "pi_log": {
+    "pn_rate_hz": 3.7463250000000015,
+    "pn_rate_episode_hz": 6.951788071300809,
+    "pn_rate_quiet_hz": 1.561510909320217,
+    "fsi_rate_hz": 29.97057857142858,
+    "il_rate_hz": 45.440075,
+    "pl_rate_hz": 2.7486950000000006,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 58.19452190346836,
+    "charge_nc_per_s": 29525.25708862721,
+    "duty": 0.574,
+    "mean_amplitude_ua": 1136.769277840761,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.4498,
+    "time_above_band": 0.428125,
+    "time_below_band": 0.122075
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 3.473125750000001,
+    "pn_rate_episode_hz": 7.508658483932647,
+    "pn_rate_quiet_hz": 0.7225438264598311,
+    "fsi_rate_hz": 33.624188571428576,
+    "il_rate_hz": 65.38884125000001,
+    "pl_rate_hz": 2.7480700000000002,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 58.202710860310354,
+    "charge_nc_per_s": 40257.94834910302,
+    "duty": 1.0,
+    "mean_amplitude_ua": 1549.8728912070449,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.04835,
+    "time_above_band": 0.41635,
+    "time_below_band": 0.5353
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 3.9623675000000005,
+    "pn_rate_episode_hz": 7.937412570159749,
+    "pn_rate_quiet_hz": 1.2530134106865096,
+    "fsi_rate_hz": 32.67706857142858,
+    "il_rate_hz": 47.400416250000006,
+    "pl_rate_hz": 2.7493200000000004,
+    "episode_fraction": 0.405325,
+    "energy_uj_per_s": 58.20516410267337,
+    "charge_nc_per_s": 29528.8077788885,
+    "duty": 0.574,
+    "mean_amplitude_ua": 1136.7692778407609,
+    "switches_per_min": 30.0,
+    "time_in_band": 0.31445,
+    "time_above_band": 0.424625,
+    "time_below_band": 0.260925
+   }
+  },
+  {
+   "healthy": {
+    "pn_rate_hz": 1.8946387500000004,
+    "pn_rate_episode_hz": 3.136145053212456,
+    "pn_rate_quiet_hz": 1.3180871316126672,
+    "fsi_rate_hz": 14.734011428571431,
+    "il_rate_hz": 5.9904350000000015,
+    "pl_rate_hz": 2.7361075,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.9478,
+    "time_above_band": 0.020325,
+    "time_below_band": 0.031875
+   },
+   "sham": {
+    "pn_rate_hz": 4.33173075,
+    "pn_rate_episode_hz": 9.660207331493892,
+    "pn_rate_quiet_hz": 1.8572030020135462,
+    "fsi_rate_hz": 27.465588571428572,
+    "il_rate_hz": 16.17335625,
+    "pl_rate_hz": 2.7361075,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 0.0,
+    "charge_nc_per_s": 0.0,
+    "duty": 0.0,
+    "mean_amplitude_ua": 0.0,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.64965,
+    "time_above_band": 0.3496,
+    "time_below_band": 0.00075
+   },
+   "onoff": {
+    "pn_rate_hz": 3.522442250000001,
+    "pn_rate_episode_hz": 7.500882144264881,
+    "pn_rate_quiet_hz": 1.674867289035329,
+    "fsi_rate_hz": 25.647785714285718,
+    "il_rate_hz": 34.927065,
+    "pl_rate_hz": 2.777045,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 354.4306359321989,
+    "charge_nc_per_s": 63454.72150508576,
+    "duty": 0.3945,
+    "mean_amplitude_ua": 2442.2329398786655,
+    "switches_per_min": 24.0,
+    "time_in_band": 0.598225,
+    "time_above_band": 0.337375,
+    "time_below_band": 0.0644
+   },
+   "onoff_continuous": {
+    "pn_rate_hz": 2.9365772500000005,
+    "pn_rate_episode_hz": 7.860456444619631,
+    "pn_rate_quiet_hz": 0.6499432546220026,
+    "fsi_rate_hz": 29.665570000000002,
+    "il_rate_hz": 63.870419999999996,
+    "pl_rate_hz": 2.7787050000000004,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 354.3316546936276,
+    "charge_nc_per_s": 100999.47981165796,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3888.3341602178243,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0344,
+    "time_above_band": 0.330675,
+    "time_below_band": 0.634925
+   },
+   "onoff_yoked": {
+    "pn_rate_hz": 3.6779100000000007,
+    "pn_rate_episode_hz": 8.656299566417028,
+    "pn_rate_quiet_hz": 1.365961559582647,
+    "fsi_rate_hz": 28.25345142857143,
+    "il_rate_hz": 37.56614625,
+    "pl_rate_hz": 2.7802775,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 354.4306359321989,
+    "charge_nc_per_s": 63454.72150508576,
+    "duty": 0.3945,
+    "mean_amplitude_ua": 2442.2329398786655,
+    "switches_per_min": 24.0,
+    "time_in_band": 0.413575,
+    "time_above_band": 0.342525,
+    "time_below_band": 0.2439
+   },
+   "dual": {
+    "pn_rate_hz": 3.4590527500000006,
+    "pn_rate_episode_hz": 7.528416239653134,
+    "pn_rate_quiet_hz": 1.5692531576057114,
+    "fsi_rate_hz": 26.163307142857146,
+    "il_rate_hz": 38.13107000000001,
+    "pl_rate_hz": 2.780795,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 372.9041830917604,
+    "charge_nc_per_s": 68908.7322022546,
+    "duty": 0.46575,
+    "mean_amplitude_ua": 2653.0264293662917,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.541325,
+    "time_above_band": 0.33535,
+    "time_below_band": 0.123325
+   },
+   "dual_continuous": {
+    "pn_rate_hz": 2.8997817500000003,
+    "pn_rate_episode_hz": 7.7615711470240445,
+    "pn_rate_quiet_hz": 0.6419820611385686,
+    "fsi_rate_hz": 29.53099428571429,
+    "il_rate_hz": 64.1224125,
+    "pl_rate_hz": 2.7802675000000003,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 372.94012927396386,
+    "charge_nc_per_s": 103617.64543585,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3989.1297569143417,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03525,
+    "time_above_band": 0.329875,
+    "time_below_band": 0.634875
+   },
+   "dual_yoked": {
+    "pn_rate_hz": 3.6435605000000004,
+    "pn_rate_episode_hz": 8.942160819865983,
+    "pn_rate_quiet_hz": 1.1829071938495335,
+    "fsi_rate_hz": 29.364831428571428,
+    "il_rate_hz": 41.32993625,
+    "pl_rate_hz": 2.7796425000000005,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 372.9321225994514,
+    "charge_nc_per_s": 68912.44662497684,
+    "duty": 0.46575,
+    "mean_amplitude_ua": 2653.0264293662917,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.318475,
+    "time_above_band": 0.342975,
+    "time_below_band": 0.33855
+   },
+   "pi": {
+    "pn_rate_hz": 3.1820132500000002,
+    "pn_rate_episode_hz": 7.5225242412298,
+    "pn_rate_quiet_hz": 1.1662936115687352,
+    "fsi_rate_hz": 27.231591428571427,
+    "il_rate_hz": 49.3443775,
+    "pl_rate_hz": 2.7804825,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 364.8003581893664,
+    "charge_nc_per_s": 81274.46813636922,
+    "duty": 0.7985,
+    "mean_amplitude_ua": 3129.4212259042724,
+    "switches_per_min": 34.5,
+    "time_in_band": 0.28725,
+    "time_above_band": 0.3359,
+    "time_below_band": 0.37685
+   },
+   "pi_continuous": {
+    "pn_rate_hz": 2.90234375,
+    "pn_rate_episode_hz": 7.768653527788728,
+    "pn_rate_quiet_hz": 0.6424448105436573,
+    "fsi_rate_hz": 29.561994285714288,
+    "il_rate_hz": 63.99189499999999,
+    "pl_rate_hz": 2.7793300000000003,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 364.8702786108942,
+    "charge_nc_per_s": 102490.45118005715,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3945.734405391997,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.0345,
+    "time_above_band": 0.330375,
+    "time_below_band": 0.635125
+   },
+   "pi_yoked": {
+    "pn_rate_hz": 3.29268575,
+    "pn_rate_episode_hz": 8.258001576665354,
+    "pn_rate_quiet_hz": 0.9868087131612668,
+    "fsi_rate_hz": 28.911061428571433,
+    "il_rate_hz": 51.2656775,
+    "pl_rate_hz": 2.7807950000000003,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 364.8780949583081,
+    "charge_nc_per_s": 81284.75357916298,
+    "duty": 0.7985,
+    "mean_amplitude_ua": 3129.421225904273,
+    "switches_per_min": 36.0,
+    "time_in_band": 0.226675,
+    "time_above_band": 0.3331,
+    "time_below_band": 0.440225
+   },
+   "pi_log": {
+    "pn_rate_hz": 3.49326125,
+    "pn_rate_episode_hz": 7.5302199448167135,
+    "pn_rate_quiet_hz": 1.6185103423027642,
+    "fsi_rate_hz": 25.769171428571436,
+    "il_rate_hz": 36.702656250000004,
+    "pl_rate_hz": 2.777045,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 342.4014386403421,
+    "charge_nc_per_s": 64428.79761243709,
+    "duty": 0.448,
+    "mean_amplitude_ua": 2481.0888565347977,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.564325,
+    "time_above_band": 0.336275,
+    "time_below_band": 0.0994
+   },
+   "pi_log_continuous": {
+    "pn_rate_hz": 2.91841825,
+    "pn_rate_episode_hz": 7.804669294442255,
+    "pn_rate_quiet_hz": 0.6492586490939044,
+    "fsi_rate_hz": 29.52237714285714,
+    "il_rate_hz": 63.564723750000006,
+    "pl_rate_hz": 2.7762050000000005,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 342.50418580364806,
+    "charge_nc_per_s": 99299.5093372312,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3822.8877511927294,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.034925,
+    "time_above_band": 0.330725,
+    "time_below_band": 0.63435
+   },
+   "pi_log_yoked": {
+    "pn_rate_hz": 3.6263850000000004,
+    "pn_rate_episode_hz": 8.640699251083957,
+    "pn_rate_quiet_hz": 1.2977532491305146,
+    "fsi_rate_hz": 28.341810000000002,
+    "il_rate_hz": 39.20542125,
+    "pl_rate_hz": 2.7790275,
+    "episode_fraction": 0.317125,
+    "energy_uj_per_s": 342.457153849582,
+    "charge_nc_per_s": 64432.277547295045,
+    "duty": 0.448,
+    "mean_amplitude_ua": 2481.0888565347977,
+    "switches_per_min": 18.0,
+    "time_in_band": 0.38765,
+    "time_above_band": 0.340025,
+    "time_below_band": 0.272325
+   }
+  }
+ ],
+ "ablation_no_blanking_onoff": {
+  "per_seed": [
+   {
+    "pn_rate_hz": 2.9787760000000008,
+    "pn_rate_episode_hz": 6.907982881962187,
+    "pn_rate_quiet_hz": 0.45184275386132106,
+    "fsi_rate_hz": 32.58906,
+    "il_rate_hz": 73.5357125,
+    "pl_rate_hz": 2.7934262500000004,
+    "episode_fraction": 0.3914,
+    "energy_uj_per_s": 418.6375554889563,
+    "charge_nc_per_s": 106521.12989738882,
+    "duty": 1.0,
+    "mean_amplitude_ua": 4100.909716935085,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.03775,
+    "time_above_band": 0.391775,
+    "time_below_band": 0.570475
+   },
+   {
+    "pn_rate_hz": 2.1586130000000003,
+    "pn_rate_episode_hz": 5.995524352082163,
+    "pn_rate_quiet_hz": 0.42206122671314955,
+    "fsi_rate_hz": 31.095501428571435,
+    "il_rate_hz": 78.76791125000001,
+    "pl_rate_hz": 3.8020825000000014,
+    "episode_fraction": 0.311575,
+    "energy_uj_per_s": 161.027853173066,
+    "charge_nc_per_s": 81205.065372799,
+    "duty": 1.0,
+    "mean_amplitude_ua": 3126.2777814359583,
+    "switches_per_min": 0.0,
+    "time_in_band": 0.06485,
+    "time_above_band": 0.307175,
+    "time_below_band": 0.627975
+   },
+   {
+    "pn_rate_hz": 1.5102337500000003,
+    "pn_rate_episode_hz": 6.727097823013854,
+    "pn_rate_quiet_hz": 0.38941444451193585,
+    "fsi_rate_hz": 24.58744,
+    "il_rate_hz": 68.43814,
+    "pl_rate_hz": 2.89348875,
+    "episode_fraction": 0.17685,
+    "energy_uj_per_s": 1137.9274860493013,
+    "charge_nc_per_s": 182258.67356628948,
+    "duty": 0.969,
+    "mean_amplitude_ua": 7016.633082468596,
+    "switches_per_min": 1.5,
+    "time_in_band": 0.047375,
+    "time_above_band": 0.18155,
+    "time_below_band": 0.771075
+   }
+  ],
+  "time_in_band": {
+   "mean": 0.04999166666666666,
+   "ci_low": 0.03775,
+   "ci_high": 0.06485,
+   "n": 3
+  },
+  "duty": {
+   "mean": 0.9896666666666666,
+   "ci_low": 0.969,
+   "ci_high": 1.0,
+   "n": 3
+  }
+ },
+ "selectivity": {
+  "monopolar_0": {
+   "amplitude_ua": {
+    "mean": 5586.307082165246,
+    "ci_low": 4289.612376511783,
+    "ci_high": 6954.602555997201,
+    "n": 10
+   },
+   "off_target": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "n": 10
+   },
+   "energy_per_pulse_uj": {
+    "mean": 7.194879156712489,
+    "ci_low": 4.1636170800148955,
+    "ci_high": 10.641058933776225,
+    "n": 10
+   }
+  },
+  "monopolar_1": {
+   "amplitude_ua": {
+    "mean": 3384.1393167577794,
+    "ci_low": 2996.8293086278372,
+    "ci_high": 3795.461814396159,
+    "n": 10
+   },
+   "off_target": {
+    "mean": 0.06749999999999999,
+    "ci_low": 0.04875,
+    "ci_high": 0.0925,
+    "n": 10
+   },
+   "energy_per_pulse_uj": {
+    "mean": 2.374785980677689,
+    "ci_low": 1.8329365967195488,
+    "ci_high": 2.96132786544209,
+    "n": 10
+   }
+  },
+  "monopolar_2": {
+   "amplitude_ua": {
+    "mean": 35687.03785052597,
+    "ci_low": 29162.77733804437,
+    "ci_high": 44444.72598520763,
+    "n": 10
+   },
+   "off_target": {
+    "mean": 0.27749999999999997,
+    "ci_low": 0.2525,
+    "ci_high": 0.3025,
+    "n": 10
+   },
+   "energy_per_pulse_uj": {
+    "mean": 285.3217560421317,
+    "ci_low": 176.7377436266319,
+    "ci_high": 449.6157522076475,
+    "n": 10
+   }
+  },
+  "monopolar_3": {
+   "amplitude_ua": {
+    "mean": 44719.86560078013,
+    "ci_low": 41288.202539603095,
+    "ci_high": 48158.28254568215,
+    "n": 10
+   },
+   "off_target": {
+    "mean": 0.27,
+    "ci_low": 0.24375,
+    "ci_high": 0.29375,
+    "n": 10
+   },
+   "energy_per_pulse_uj": {
+    "mean": 406.04430244024826,
+    "ci_low": 345.9356350517256,
+    "ci_high": 469.3755462203326,
+    "n": 10
+   }
+  },
+  "steered": {
+   "amplitude_ua": {
+    "mean": 4706.933165586997,
+    "ci_low": 3374.10083975863,
+    "ci_high": 6034.360963658042,
+    "n": 10
+   },
+   "off_target": {
+    "mean": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "n": 10
+   },
+   "energy_per_pulse_uj": {
+    "mean": 4.796961939247984,
+    "ci_low": 2.4810873396850486,
+    "ci_high": 7.148230454481078,
+    "n": 10
+   }
+  }
+ },
+ "flat_four_corner_array": {
+  "min_over_max_within_2mm": 0.9665348605226736
+ },
+ "temporal_interference_field_only": {
+  "envelope_peak_x_mm": 0.0,
+  "envelope_peak_mv_per_mm": 16.055792681586215,
+  "envelope_fwhm_mm": 3.4,
+  "single_pair_peak_x_mm": -4.5,
+  "single_pair_field_at_target_mv_per_mm": 8.027896340793108,
+  "single_pair_field_max_mv_per_mm": 56.572781554485125
+ },
+ "wall_time_s": 2129.108946084976
+}
