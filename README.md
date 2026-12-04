@@ -262,6 +262,24 @@ The direction is right and controls sit between the patient groups, but the effe
 
 One rule had to be replaced during development and is documented in the module: the first unexpected-uncertainty signal did not raise the learning rate under volatility at all. Reproduce: `python scripts/validate_parkinsons.py`, `python scripts/validate_anxiety.py`.
 
+## Synesthesia (v0.2)
+
+A grapheme-colour model ([`synesthesia/grapheme_color.py`](src/brainnn/synesthesia/grapheme_color.py)): letter glyphs go through the visual encoder, and a one-way Hebbian lateral connection links it to colour units. The connection starts near zero and is trained by a learning rule, then pruned. Three mechanisms from the literature are separate, switchable parameters: failure of developmental pruning, disinhibited feedback, and extra initial wiring.
+
+**Prediction tested.** The [Synesthesia Battery](https://doi.org/10.1016/j.jneumeth.2006.07.012) consistency test, where a score below 1.0 marks a synesthete and controls score around 2, with the largest open dataset for comparison ([Witthoft, Winawer & Eagleman 2015](https://doi.org/10.1371/journal.pone.0118996); 6,588 synesthetes, data at [Zenodo](https://doi.org/10.5281/zenodo.14285)).
+
+| Regime (200 simulated people each, no coloured letters shown) | Median consistency score | Below cutoff 1.0 | Speeded congruency accuracy |
+|---|---:|---:|---:|
+| Control | 1.78 | 0% | 0.69 |
+| Pruning failure | 0.90 | 68% | 0.87 |
+| Disinhibited feedback | 1.56 | 5% | 0.76 |
+| Extra initial wiring | 1.81 | 0% | 0.71 |
+| *Real synesthetes / controls* | *0.676 / about 2* | | *0.94 / 0.67* |
+
+**What this does and does not show.** With no colour exposure at all, simulated people whose letter-to-colour connections escape pruning develop mappings that are consistent within a person and different between people (between-person colour distance 1.13 against 1.05 in the real data). Pruning failure is the only single mechanism that reaches the Battery criterion; that the other two do not follows partly from how pruning is implemented here, so it is a property of this model rather than evidence about the brain. Several things are built in and are not findings: training on the Fisher-Price magnet colours reproduces them, and the sign of the Stroop-like congruency effect is close to guaranteed by the architecture. The model fails on population structure: it uses too few colours per person (5.4 against 8.8), letter pairs share a colour twice as often as in real data, and well-known regularities such as A being red do not appear unless trained in. All parameters are hand-set, and they were adjusted during development with the consistency scores in view.
+
+The dataset holds one colour per letter per person, not the repeated picks, so real consistency scores could not be recomputed; the comparison values above are the published ones. The older multi-layer `SynestheticNet` is not trained by this rule and its weights remain random. Reproduce: `python scripts/validate_synesthesia.py`.
+
 ## SynapseFlow sandbox
 
 A simulation of a 10×10 microelectrode array in primary visual cortex driven by sound ([`simulation/sandbox.py`](simulation/sandbox.py); `streamlit run simulation/app.py`). Earlier versions described "seeing sounds as colours" across six brain areas with an invented response model; that has been replaced with published pieces:
@@ -287,6 +305,7 @@ Percepts are achromatic phosphenes, not colours. Two findings came out of puttin
 - [x] Single-dose pharmacokinetics for the nine medications (label-based; durations overshoot)
 - [x] Reinforcement-learning layer with Parkinson's and anxiety simulations (directions only; published effect sizes not reproduced)
 - [x] SynapseFlow sandbox rebuilt on published stimulation, safety and phosphene models
+- [x] Grapheme-colour synesthesia model trained by a Hebbian rule, checked against the Synesthesia Battery criterion
 - [ ] Cumulative sleep debt, so that partial sleep restriction produces a deficit
 - [x] First fit to participant data (UCLA CNP adults): no detectable group difference; between-person spread now known
 - [ ] Test the model on a child sample with a continuous-performance task, where the published effect lives
