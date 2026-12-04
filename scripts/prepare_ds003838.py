@@ -7,7 +7,7 @@ and writes one small ``sub-XXX.npz`` per subject:
     EEG epochs      two 2 s epochs per sequence, locked to the onsets of digits
                     4 and 5 (positions that exist in every sequence length),
                     1-40 Hz, 125 Hz, 63 channels
-    pre-trial EEG   alpha / theta / broadband power per channel in the 1 s
+    pre-trial EEG   alpha / theta / broadband power per channel in the 2 s
                     before the first digit (for the pupil-EEG sanity check)
     pre-trial pupil mean diameter in the 2 s before the first digit, per eye and per detector
                     (2D pixels, 3D model mm), with the valid-sample fraction
@@ -42,11 +42,11 @@ EPOCH_S = 2.0
 PAD_S = 0.5
 DECIM = 8
 PUPIL_WINDOW_S = 2.0
-BASE_EEG_S = 1.0          # pre-trial EEG kept for the pupil-EEG sanity check
+BASE_EEG_S = 2.0          # pre-trial EEG kept for the pupil-EEG sanity check
 BANDS = {"theta": (4.0, 7.0), "alpha": (8.0, 12.0), "broad": (1.0, 40.0)}
 
 
-def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
+def prepare_subject(sub: str, out_dir: str, threads: int, baseline_eeg: bool = True) -> dict:
     t_start = time.time()
     out = Path(out_dir) / f"sub-{sub}.npz"
     if out.exists():
@@ -86,6 +86,8 @@ def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
         base_windows.append((o1 - int(BASE_EEG_S * fs), o1))
 
     f_eeg = ds.RangeFile.from_url(urls["eeg"])
+    if not baseline_eeg:
+        base_windows = []
     segs = ds.read_eeg_windows(f_eeg, task_windows + base_windows, threads=threads)
     task_segs, base_segs = segs[:len(eeg_seqs)], segs[len(eeg_seqs):]
     t_eeg = time.time() - t_start
@@ -100,7 +102,8 @@ def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
             digit_of_epoch.append(d)
     X = np.stack(X)
 
-    base_power = {k: [] for k in BANDS}
+    # NaN when the pre-trial EEG was not fetched (--no-baseline-eeg)
+    base_power = {k: [np.full(X.shape[1], np.nan)] * (0 if base_segs else len(eeg_seqs)) for k in BANDS}
     for seg in base_segs:
         seg = seg - seg.mean(axis=0, keepdims=True)       # average reference for band power
         for k, band in BANDS.items():
@@ -142,7 +145,7 @@ def prepare_subject(sub: str, out_dir: str, threads: int) -> dict:
         "n_channels": int(X.shape[1]), "n_memory": int(sum(s.task == "memory" for s in eeg_seqs)),
         "pupil_valid_fraction_2d": float(np.isfinite(level[:, :, 0]).any(axis=1).mean()),
         "clock_drift_ms_max_abs": float(np.abs(drift).max() * 1000),
-        "eeg_mb_fetched": round(f_eeg.bytes_fetched / 1e6, 1), "eeg_seconds": round(t_eeg, 1),
+        "baseline_eeg": bool(base_segs), "eeg_mb_fetched": round(f_eeg.bytes_fetched / 1e6, 1), "eeg_seconds": round(t_eeg, 1),
         "seconds": round(time.time() - t_start, 1),
     }
 
@@ -166,6 +169,9 @@ def main() -> None:
     ap.add_argument("--subjects", nargs="+", default=None, help="e.g. 032 033 (default: all with EEG and pupil)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--threads", type=int, default=32, help="parallel HTTP requests per worker")
+    ap.add_argument("--no-baseline-eeg", action="store_true",
+                    help="skip the pre-trial EEG windows (a quarter fewer bytes; they are only "
+                         "used for the pupil-EEG sanity check)")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -173,7 +179,8 @@ def main() -> None:
     print(f"{len(subs)} subjects: {' '.join(subs)}", flush=True)
     log = args.out / "prepare_log.jsonl"
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futs = {pool.submit(prepare_subject, s, str(args.out), args.threads): s for s in subs}
+        futs = {pool.submit(prepare_subject, s, str(args.out), args.threads, not args.no_baseline_eeg): s
+                for s in subs}
         for fut in as_completed(futs):
             try:
                 row = fut.result()

@@ -62,6 +62,7 @@ import torch
 import torch.nn.functional as F
 from scipy import stats
 
+from brainnn.bci.ds003838 import band_power
 from brainnn.bci.film_eegnet import FiLMEEGNet
 from brainnn.bci.pupil import permute_states, state_vector, zscore_within_subject
 
@@ -119,7 +120,14 @@ def load_subject(path: Path, n_channels: int) -> dict:
     d = np.load(path, allow_pickle=False)
     seq = d["seq_of_epoch"]
     z = pupil_z(d["pupil_level"])
+    channels = [str(c) for c in d["channels"]]
+    # posterior alpha power of the decoded epochs themselves (average reference), per sequence
+    raw = d["X"] - d["X"].mean(axis=1, keepdims=True)
+    post = [channels.index(c) for c in POSTERIOR if c in channels]
+    ep_alpha = np.array([np.log(band_power(x[post], float(d["sfreq"]), (8.0, 12.0))).mean() for x in raw])
+    ep_alpha = np.array([ep_alpha[seq == i].mean() for i in range(len(d["task"]))])
     return {
+        "epoch_alpha": ep_alpha,
         # the first 32 channels of this cap are the standard 32-channel 10-20 layout
         "X": robust_euclidean_align(d["X"][:, :n_channels]),
         "y": d["task"][seq].astype(np.int64),
@@ -129,7 +137,7 @@ def load_subject(path: Path, n_channels: int) -> dict:
         "z": z,
         "state_seq": state_vector(z),
         "base_alpha": d["base_alpha"], "base_theta": d["base_theta"], "base_broad": d["base_broad"],
-        "channels": [str(c) for c in d["channels"]],
+        "channels": channels,
         "seq_onset_s": d["seq_onset_s"],
     }
 
@@ -333,35 +341,50 @@ def pupil_only(data: dict, folds: list[dict]) -> dict:
 
 
 def sanity(data: dict) -> dict:
-    """Does tonic pupil relate to simultaneous EEG the way arousal should?"""
-    rows = {k: [] for k in ("alpha_posterior", "theta_frontal", "broadband", "time_on_task",
-                            "alpha_posterior_within_class", "alpha_posterior_detrended")}
+    """Does tonic pupil relate to EEG the way arousal should?
+
+    Within-subject Spearman correlations across sequences, then a t-test of
+    the per-subject coefficients against zero. "pre" measures use EEG from the
+    same 2 s window as the pupil (only subjects for which that window was
+    fetched); "task" uses posterior alpha of the decoded epochs, 6-10 s later.
+    """
+    keys = ("pre_alpha_posterior", "pre_alpha_posterior_within_class", "pre_alpha_posterior_detrended",
+            "pre_theta_frontal", "pre_broadband", "task_alpha_posterior", "task_alpha_posterior_detrended",
+            "time_on_task", "pre_alpha_vs_time_on_task_NOT_PUPIL")
+    rows = {k: [] for k in keys}
+
+    def resid(v, D):
+        return v - D @ np.linalg.lstsq(D, v, rcond=None)[0]
+
     for d in data.values():
         ch = d["channels"]
-        post = [ch.index(c) for c in POSTERIOR if c in ch]
-        front = [ch.index(c) for c in FRONTAL if c in ch]
         z = d["z"]
         ok = np.isfinite(z)
         if ok.sum() < 30:
             continue
+        order = np.argsort(np.argsort(d["seq_onset_s"])).astype(float)
+        # nuisance design: class and a quadratic time-on-task trend
+        D = np.c_[np.ones(ok.sum()), d["task"][ok], order[ok], order[ok] ** 2]
+        rows["time_on_task"].append(stats.spearmanr(z[ok], order[ok])[0])
+        rows["task_alpha_posterior"].append(stats.spearmanr(z[ok], d["epoch_alpha"][ok])[0])
+        rows["task_alpha_posterior_detrended"].append(
+            stats.spearmanr(resid(z[ok], D), resid(d["epoch_alpha"][ok], D))[0])
+        if not np.isfinite(d["base_alpha"]).all():
+            continue
+        post = [ch.index(c) for c in POSTERIOR if c in ch]
+        front = [ch.index(c) for c in FRONTAL if c in ch]
         alpha = np.log(d["base_alpha"][:, post]).mean(1)
         theta = np.log(d["base_theta"][:, front]).mean(1)
         broad = np.log(d["base_broad"]).mean(1)
-        order = np.argsort(np.argsort(d["seq_onset_s"])).astype(float)
-        rows["alpha_posterior"].append(stats.spearmanr(z[ok], alpha[ok])[0])
-        rows["theta_frontal"].append(stats.spearmanr(z[ok], theta[ok])[0])
-        rows["broadband"].append(stats.spearmanr(z[ok], broad[ok])[0])
-        rows["time_on_task"].append(stats.spearmanr(z[ok], order[ok])[0])
-        # within class: removes the memory/control difference from both signals
+        rows["pre_alpha_posterior"].append(stats.spearmanr(z[ok], alpha[ok])[0])
+        rows["pre_theta_frontal"].append(stats.spearmanr(z[ok], theta[ok])[0])
+        rows["pre_broadband"].append(stats.spearmanr(z[ok], broad[ok])[0])
+        rows["pre_alpha_vs_time_on_task_NOT_PUPIL"].append(stats.spearmanr(alpha, order)[0])
         r = [stats.spearmanr(z[ok & (d["task"] == c)], alpha[ok & (d["task"] == c)])[0] for c in (0, 1)]
-        rows["alpha_posterior_within_class"].append(float(np.mean(r)))
-        # residuals after removing class and a quadratic time-on-task trend from both
-        D = np.c_[np.ones(ok.sum()), d["task"][ok], order[ok], order[ok] ** 2]
-        rz = z[ok] - D @ np.linalg.lstsq(D, z[ok], rcond=None)[0]
-        ra = alpha[ok] - D @ np.linalg.lstsq(D, alpha[ok], rcond=None)[0]
-        rows["alpha_posterior_detrended"].append(stats.spearmanr(rz, ra)[0])
+        rows["pre_alpha_posterior_within_class"].append(float(np.mean(r)))
+        rows["pre_alpha_posterior_detrended"].append(stats.spearmanr(resid(z[ok], D), resid(alpha[ok], D))[0])
     return {"spearman_r_across_sequences_within_subject": {k: mean_ci(v) for k, v in rows.items()},
-            "window": "EEG power in the 1 s before the first digit; pupil state from the 2 s before it",
+            "pre_window": "2 s before the first digit, same window as the pupil state",
             "posterior_channels": POSTERIOR, "frontal_channels": FRONTAL}
 
 
@@ -419,17 +442,28 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=1,
                     help="torch threads per worker (1 is fastest for this small model)")
     ap.add_argument("--eval-perms", type=int, default=5)
+    ap.add_argument("--max-pupil-missing", type=float, default=0.3,
+                    help="exclude subjects with more than this fraction of sequences lacking a pupil state")
     ap.add_argument("--analysis-only", action="store_true", help="skip network training")
     ap.add_argument("--out", type=Path, default=ROOT / "checkpoints" / "pupil_film_ablation.json")
     args = ap.parse_args()
 
-    subjects = args.subjects or sorted(p.stem.replace("sub-", "") for p in args.data.glob("sub-*.npz"))
+    available = args.subjects or sorted(p.stem.replace("sub-", "") for p in args.data.glob("sub-*.npz"))
+    # inclusion is decided on pupil data quality alone, before any model is trained
+    missing = {s: float(np.mean(~np.isfinite(pupil_z(np.load(args.data / f"sub-{s}.npz")["pupil_level"]))))
+               for s in available}
+    subjects = [s for s in available if missing[s] <= args.max_pupil_missing]
+    excluded = {s: round(m, 3) for s, m in missing.items() if s not in subjects}
+    if excluded:
+        print(f"excluded for missing pupil data (> {args.max_pupil_missing:.0%} of sequences): {excluded}")
     data = load_all(args.data, subjects, args.channels)
     folds = make_folds(subjects, args.folds, args.val_subjects)
     n_seq = [len(d["task"]) for d in data.values()]
     summary = {
         "dataset": "OpenNeuro ds003838 (Pavlov et al. 2022), partial read",
         "subjects": subjects, "n_subjects": len(subjects),
+        "excluded_for_missing_pupil": excluded, "max_pupil_missing": args.max_pupil_missing,
+        "pupil_missing_by_subject": {s: round(missing[s], 3) for s in subjects},
         "task": "memory vs control (passive listening), 2 s EEG epochs at digits 4 and 5",
         "state": "pupil diameter (2D detector), mean of 2 s before digit 1, z-scored within subject, + missing flag",
         "model": f"EEGNet-8,2 ({args.channels} ch, 125 Hz, kernel 64, dropout 0.5) + FiLM on block-2 "
@@ -450,7 +484,9 @@ def main() -> None:
     print(f"pupil-only balanced acc {po['cross_subject_balanced_accuracy']['mean']:.3f}, "
           f"within-subject AUC {po['within_subject_auc_memory_vs_control']['mean']:.3f}")
     for k, v in summary["pupil_eeg_sanity"]["spearman_r_across_sequences_within_subject"].items():
-        print(f"  pupil vs {k}: r={v['mean']:+.3f} [{v['ci_low']:+.3f}, {v['ci_high']:+.3f}] p={v['p']:.2g}")
+        if v["n"] > 1:
+            print(f"  {'' if 'NOT_PUPIL' in k else 'pupil vs '}{k}: r={v['mean']:+.3f} [{v['ci_low']:+.3f}, {v['ci_high']:+.3f}] "
+                  f"p={v['p']:.2g} (n={v['n']})")
 
     if not args.analysis_only:
         t0 = time.time()
