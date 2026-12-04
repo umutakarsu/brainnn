@@ -1,8 +1,8 @@
 # brainnn
 
-**A brain-computer interface decoder that adapts to your mental state.**
+**Can a brain-computer interface decoder adapt to the user's mental state?**
 
-*Neuromodulator-conditioned neural decoding — a research prototype extending Yu & Dayan (2005) to modern BCI.*
+*Neuromodulator-conditioned neural decoding — a research prototype extending Yu & Dayan (2005) to modern BCI, with its results reported as they came out, including the negative ones.*
 
 ---
 
@@ -10,6 +10,12 @@
 
 > **40.0% zero-shot accuracy on unseen subjects** (chance = 25%), on the standard BNCI2014_001 4-class motor imagery benchmark.
 > Trained on 8 subjects, evaluated on a 9th subject the model has never seen — using no subject-ID input at test time.
+
+**Where things stand**
+
+- **Cross-subject decoding works, modestly.** The transformer reaches 40.0% on unseen subjects; a standard EEGNet baseline with Euclidean alignment reaches 51.3% under a stricter protocol, and is the number to beat.
+- **Neuromodulator conditioning does not help yet.** The first shuffle-control ablation is a clean null: true, shuffled and constant states all give 39.7%. The state was estimated from the same EEG epoch with hand-built proxies, so this tests the current implementation, not the idea. A fair test needs an independent state signal.
+- **The attention model reproduces published behavioural signatures in part.** ADHD phenotypes give the reaction-time ordering τ > σ > μ, with τ overproduced. Sleep deprivation gives the right sensitivity ordering for response-speed metrics on the PVT, but not for lapse counts.
 
 ---
 
@@ -25,7 +31,7 @@ This project asks: **what if we conditioned the decoder on the user's inferred n
 
 Framework: [Yu & Dayan (2005), *Neuron*](https://doi.org/10.1016/j.neuron.2005.04.026).
 
-An [independent literature synthesis](neuromod_bci_synthesis.md) confirmed that **no prior work conditions a BCI decoder on a 3-dimensional neuromodulator estimate** — this is a genuine, unclaimed research niche.
+An [independent literature synthesis](neuromod_bci_synthesis.md) confirmed that **no prior work conditions a BCI decoder on a 3-dimensional neuromodulator estimate** — the question is open. That synthesis establishes novelty, not that the approach works; see the ablation below.
 
 ## Key result
 
@@ -55,7 +61,7 @@ Reproduce: `python scripts/run_eegnet_loso.py` (about 30 min on CPU) writes `che
 
 ## The dashboard
 
-An interactive Streamlit dashboard walks through the full pipeline — raw EEG, frequency content, baseline prediction, attention heatmaps, per-layer "logit lens" trajectory, neuromodulator-conditioned prediction, and pharmacological state-comparison.
+An interactive Streamlit dashboard walks through the full pipeline — raw EEG, frequency content, baseline prediction, attention heatmaps, per-layer "logit lens" trajectory, neuromodulator-conditioned prediction, and a focused-vs-tired state comparison. The conditioning head in the dashboard is untrained, so that last panel shows the layout of the comparison, not an effect: both states currently give identical predictions.
 
 ![Attention map — where the transformer looks](docs/img/attention_map.png)
 
@@ -64,10 +70,6 @@ An interactive Streamlit dashboard walks through the full pipeline — raw EEG, 
 ![Logit lens — per-layer prediction confidence](docs/img/logit_lens.png)
 
 *Applying the classifier head at every transformer depth. Shows the trajectory of the model's belief as it deepens.*
-
-![Focused vs tired — pharmacological dissociation](docs/img/focused_vs_tired.png)
-
-*The same trial, decoded under two contrasting inferred neuromodulator states. This is the layout of the falsifiability test-in-silico — cholinergic vs dopaminergic manipulation should produce distinguishable decoder outputs. **Status: the dashboard's FiLM head is untrained.** Its output layer is zero-initialised and the shipped checkpoint contains base-model weights only, so the two states produce identical logits there. A trained head did not help either — see the ablation result below.*
 
 Run locally:
 ```bash
