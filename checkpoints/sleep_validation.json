@@ -1,6 +1,105 @@
 {
+  "model_version": "0.2",
   "literature": {
-    "source": "Basner & Dinges 2011, Sleep 34:581-591 (33 h TSD, N = 31, paired)",
+    "source": "Basner & Dinges 2011, Sleep 34:581-591, Tables 2 and 4 (full text, PMC3079937)",
+    "tsd": {
+      "mean_speed": [
+        1.93,
+        1.55,
+        2.65
+      ],
+      "lapses": [
+        1.86,
+        1.45,
+        2.59
+      ],
+      "slowest10_speed": [
+        1.86,
+        1.54,
+        2.58
+      ],
+      "lapse_probability": [
+        1.59,
+        1.27,
+        2.16
+      ],
+      "fastest10_rt": [
+        1.54,
+        1.22,
+        2.08
+      ],
+      "mean_rt": [
+        0.64,
+        0.53,
+        1.23
+      ],
+      "median_rt": [
+        0.38,
+        0.33,
+        1.83
+      ]
+    },
+    "tsd_without_two_extreme_participants": {
+      "median_rt": 1.62,
+      "mean_rt": 1.09
+    },
+    "tsd_differences": {
+      "lapses": [
+        11.07,
+        5.94
+      ],
+      "mean_speed": [
+        -0.659,
+        0.341
+      ]
+    },
+    "psd": {
+      "mean_speed": [
+        1.21,
+        0.94,
+        1.59
+      ],
+      "fastest10_rt": [
+        1.13,
+        0.87,
+        1.51
+      ],
+      "slowest10_speed": [
+        1.11,
+        0.78,
+        1.57
+      ],
+      "median_rt": [
+        0.96,
+        0.74,
+        1.29
+      ],
+      "lapses": [
+        0.91,
+        0.71,
+        1.18
+      ],
+      "lapse_probability": [
+        0.88,
+        0.69,
+        1.13
+      ],
+      "mean_rt": [
+        0.43,
+        0.35,
+        0.91
+      ]
+    },
+    "psd_differences": {
+      "lapses": [
+        7.82,
+        8.58
+      ],
+      "mean_speed": [
+        -0.545,
+        0.452
+      ]
+    },
     "sensitive_metrics": [
       "lapses",
       "mean_speed",
@@ -14,144 +113,487 @@
       "mean_rt",
       "median_rt"
     ],
-    "insensitive_note": "low to moderate effect sizes, influenced by extreme values"
+    "insensitive_note": "lowest effect sizes in TSD, driven by two extreme participants; still ranked 8th and 10th of 10 without them",
+    "time_course": "TSD effect sizes rise steeply after 15-17 h awake and peak at 25 or 27 h awake",
+    "excess_wakefulness": "Van Dongen et al. 2003 (abstract): lapses near-linear in cumulative wakefulness beyond 15.84 h (s.e. 0.73 h)"
+  },
+  "calibration": {
+    "target_drift_ratio": 0.6493506493506493,
+    "source": "Ratcliff & Van Dongen 2011, Table 3 (full text)",
+    "gain": 13.79,
+    "achieved_drift_ratio": 0.6494111762456195
   },
   "n_studies": 20,
-  "n_participants": 31,
-  "metrics": {
-    "lapses": {
-      "rested": 0.01733870967741935,
-      "deprived": 3.773790322580645,
-      "effect_size_median": 0.5750127116193791,
-      "effect_size_min": 0.45764309870379094,
-      "effect_size_max": 0.8671023066356673
+  "tsd": {
+    "n_participants": 31,
+    "metrics": {
+      "lapses": {
+        "rested": 6.8490783410138265,
+        "deprived": 29.395967741935475,
+        "difference_mean": 22.54688940092166,
+        "difference_sd": 6.803850059461018,
+        "effect_size_median": 3.326544156659801,
+        "effect_size_min": 2.585647356904356,
+        "effect_size_max": 4.803813094613567,
+        "published_effect_size": 1.86,
+        "published_ci": [
+          1.45,
+          2.59
+        ],
+        "fraction_of_studies_inside_published_ci": 0.05
+      },
+      "lapse_probability": {
+        "rested": 0.073897514091081,
+        "deprived": 0.40920215684689853,
+        "difference_mean": 0.3353046427558174,
+        "difference_sd": 0.12866947846803858,
+        "effect_size_median": 2.6081284487955383,
+        "effect_size_min": 2.136442817624845,
+        "effect_size_max": 3.1769389431197963,
+        "published_effect_size": 1.59,
+        "published_ci": [
+          1.27,
+          2.16
+        ],
+        "fraction_of_studies_inside_published_ci": 0.1
+      },
+      "mean_speed": {
+        "rested": 3.353401350416248,
+        "deprived": 2.2243307238629,
+        "difference_mean": -1.1290706265533468,
+        "difference_sd": 0.3530616737945788,
+        "effect_size_median": 3.2390895274298197,
+        "effect_size_min": 2.5942261580235457,
+        "effect_size_max": 3.853007747934989,
+        "published_effect_size": 1.93,
+        "published_ci": [
+          1.55,
+          2.65
+        ],
+        "fraction_of_studies_inside_published_ci": 0.05
+      },
+      "slowest10_speed": {
+        "rested": 1.6538877843440443,
+        "deprived": 0.48519565053484415,
+        "difference_mean": -1.1686921338091998,
+        "difference_sd": 0.304443351792651,
+        "effect_size_median": 3.7457937092479447,
+        "effect_size_min": 3.0372333253760706,
+        "effect_size_max": 5.144206074454418,
+        "published_effect_size": 1.86,
+        "published_ci": [
+          1.54,
+          2.58
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "mean_rt": {
+        "rested": 402.5881037511473,
+        "deprived": 1917.6739026033094,
+        "difference_mean": 1515.085798852162,
+        "difference_sd": 823.248558790891,
+        "effect_size_median": 1.887432509092593,
+        "effect_size_min": 1.515639410013722,
+        "effect_size_max": 2.095087004479837,
+        "published_effect_size": 0.64,
+        "published_ci": [
+          0.53,
+          1.23
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "median_rt": {
+        "rested": 295.7562809649644,
+        "deprived": 497.73696078034015,
+        "difference_mean": 201.98067981537582,
+        "difference_sd": 116.96316161151303,
+        "effect_size_median": 1.74959606812739,
+        "effect_size_min": 1.4660914936032867,
+        "effect_size_max": 2.02346549968065,
+        "published_effect_size": 0.38,
+        "published_ci": [
+          0.33,
+          1.83
+        ],
+        "fraction_of_studies_inside_published_ci": 0.75
+      },
+      "fastest10_rt": {
+        "rested": 208.10768088519285,
+        "deprived": 258.44124559439024,
+        "difference_mean": 50.33356470919745,
+        "difference_sd": 22.67171624276427,
+        "effect_size_median": 2.2141114438684633,
+        "effect_size_min": 1.7718092006536652,
+        "effect_size_max": 2.768210882886417,
+        "published_effect_size": 1.54,
+        "published_ci": [
+          1.22,
+          2.08
+        ],
+        "fraction_of_studies_inside_published_ci": 0.2
+      }
     },
-    "mean_speed": {
-      "rested": 3.7053374445704796,
-      "deprived": 3.3523954760336068,
-      "effect_size_median": 1.4230051924993017,
-      "effect_size_min": 1.0750046681423713,
-      "effect_size_max": 1.9237406142619375
+    "fraction_beating_mean_and_median_rt": {
+      "lapses": 1.0,
+      "mean_speed": 1.0,
+      "slowest10_speed": 1.0
     },
-    "slowest10_speed": {
-      "rested": 2.9992406788702066,
-      "deprived": 2.351005387435425,
-      "effect_size_median": 1.4797121883031603,
-      "effect_size_min": 1.1503979304409175,
-      "effect_size_max": 1.7942568335991984
+    "fraction_full_ordering": 1.0,
+    "published_differences": {
+      "lapses": [
+        11.07,
+        5.94
+      ],
+      "mean_speed": [
+        -0.659,
+        0.341
+      ]
     },
-    "mean_rt": {
-      "rested": 274.0898079075123,
-      "deprived": 324.19974962379695,
-      "effect_size_median": 0.82601463421267,
-      "effect_size_min": 0.4149418633825929,
-      "effect_size_max": 1.4888564988530735
+    "time_course_group_average": {
+      "1": {
+        "excess_pressure": 0.0,
+        "lapses": 6.683870967741935,
+        "mean_speed": 3.3600095707742654
+      },
+      "3": {
+        "excess_pressure": 0.0,
+        "lapses": 6.875806451612903,
+        "mean_speed": 3.3514892450970737
+      },
+      "5": {
+        "excess_pressure": 0.0,
+        "lapses": 6.762903225806451,
+        "mean_speed": 3.3513804615381573
+      },
+      "7": {
+        "excess_pressure": 0.0,
+        "lapses": 6.941935483870968,
+        "mean_speed": 3.348303491148481
+      },
+      "9": {
+        "excess_pressure": 0.0,
+        "lapses": 6.862903225806452,
+        "mean_speed": 3.355345340294465
+      },
+      "11": {
+        "excess_pressure": 0.0,
+        "lapses": 6.843548387096774,
+        "mean_speed": 3.352228899755052
+      },
+      "13": {
+        "excess_pressure": 0.0,
+        "lapses": 6.97258064516129,
+        "mean_speed": 3.3550524443062386
+      },
+      "15": {
+        "excess_pressure": 0.0,
+        "lapses": 6.758064516129032,
+        "mean_speed": 3.3528664756338444
+      },
+      "17": {
+        "excess_pressure": 0.05119369161547571,
+        "lapses": 15.983870967741936,
+        "mean_speed": 2.8830296526511514
+      },
+      "19": {
+        "excess_pressure": 0.14208709653881235,
+        "lapses": 31.06935483870968,
+        "mean_speed": 2.1478791985925865
+      },
+      "21": {
+        "excess_pressure": 0.2063834743214461,
+        "lapses": 36.943548387096776,
+        "mean_speed": 1.8362021308286076
+      },
+      "23": {
+        "excess_pressure": 0.23616256430660176,
+        "lapses": 38.94193548387097,
+        "mean_speed": 1.7422238884451153
+      },
+      "25": {
+        "excess_pressure": 0.23178433593438263,
+        "lapses": 38.50483870967742,
+        "mean_speed": 1.7517495063259276
+      },
+      "27": {
+        "excess_pressure": 0.20189334004994952,
+        "lapses": 36.07741935483871,
+        "mean_speed": 1.8649499991058827
+      },
+      "29": {
+        "excess_pressure": 0.16119272281651642,
+        "lapses": 33.406451612903226,
+        "mean_speed": 2.056316763751066
+      },
+      "31": {
+        "excess_pressure": 0.12658544512656578,
+        "lapses": 29.18709677419355,
+        "mean_speed": 2.2563201437398743
+      },
+      "33": {
+        "excess_pressure": 0.11271764276046425,
+        "lapses": 27.087096774193547,
+        "mean_speed": 2.351769479554949
+      }
     },
-    "median_rt": {
-      "rested": 270.44373822942055,
-      "deprived": 299.22971160686717,
-      "effect_size_median": 1.1169225316153182,
-      "effect_size_min": 0.5813402686236685,
-      "effect_size_max": 1.7498097238950494
+    "worst_test_hours_awake": 23,
+    "published_worst_test_hours_awake": [
+      25,
+      27
+    ],
+    "lapses_vs_excess_wakefulness": {
+      "critical_wake_h": 15.84,
+      "slope_per_h": 0.24022849462365523,
+      "intercept": 29.710797311827985,
+      "r_squared": 0.03275036922529326,
+      "published": "Van Dongen et al. 2003 (abstract): lapses near-linear in cumulative wakefulness beyond 15.84 h (s.e. 0.73 h)"
     },
-    "fastest10_rt": {
-      "rested": 227.2282467453947,
-      "deprived": 237.9818574402481,
-      "effect_size_median": 1.4348652029786666,
-      "effect_size_min": 0.9112216830966912,
-      "effect_size_max": 2.1824724372175432
+    "time_on_task": {
+      "lapses_effect_size_5min": 3.015303846714829,
+      "lapses_effect_size_10min": 3.326544156659801,
+      "lapse_difference_5min": 11.285023041474656,
+      "lapse_difference_10min": 22.54688940092166,
+      "published": "lapse difference, its SD and the lapse effect size all grow with test duration in TSD"
+    },
+    "sensitivity_to_vulnerability_sd": {
+      "0.0": {
+        "lapses": 10.96760862203762,
+        "lapse_probability": 8.400184720437764,
+        "mean_speed": 14.840445865539593,
+        "slowest10_speed": 5.045368215196659,
+        "mean_rt": 3.6147852952719326,
+        "median_rt": 3.9272438174506306,
+        "fastest10_rt": 6.8411450215921015
+      },
+      "0.25": {
+        "lapses": 5.7957515553436245,
+        "lapse_probability": 4.246497201589772,
+        "mean_speed": 5.587193050462498,
+        "slowest10_speed": 4.66916197613285,
+        "mean_rt": 2.4730239628757404,
+        "median_rt": 2.4919535159281887,
+        "fastest10_rt": 3.5026967349627736
+      },
+      "0.5": {
+        "lapses": 3.326544156659801,
+        "lapse_probability": 2.6081284487955383,
+        "mean_speed": 3.2390895274298197,
+        "slowest10_speed": 3.7457937092479447,
+        "mean_rt": 1.887432509092593,
+        "median_rt": 1.74959606812739,
+        "fastest10_rt": 2.2141114438684633
+      },
+      "0.75": {
+        "lapses": 2.45522653949319,
+        "lapse_probability": 2.0089464072824352,
+        "mean_speed": 2.381508489202526,
+        "slowest10_speed": 3.028435670184047,
+        "mean_rt": 1.5328051803282272,
+        "median_rt": 1.4138650827854018,
+        "fastest10_rt": 1.6403218598821412
+      }
+    },
+    "caffeine_lapses_deprived": {
+      "none": 30.693548387096772,
+      "caffeine": 22.91612903225806
     }
   },
-  "fraction_beating_mean_and_median_rt": {
-    "lapses": 0.0,
-    "mean_speed": 1.0,
-    "slowest10_speed": 0.9
-  },
-  "fraction_full_ordering": 0.0,
-  "time_course_group_average": {
-    "2": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
+  "psd": {
+    "n_participants": 43,
+    "metrics": {
+      "lapses": {
+        "rested": 6.67015503875969,
+        "deprived": 6.770542635658915,
+        "difference_mean": 0.1003875968992248,
+        "difference_sd": 1.9312542870906788,
+        "effect_size_median": 0.0528250882220142,
+        "effect_size_min": -0.2276062054740609,
+        "effect_size_max": 0.28206890281076163,
+        "published_effect_size": 0.91,
+        "published_ci": [
+          0.71,
+          1.18
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "lapse_probability": {
+        "rested": 0.07184654727621023,
+        "deprived": 0.07300779371505271,
+        "difference_mean": 0.0011612464388424686,
+        "difference_sd": 0.020851493963785512,
+        "effect_size_median": 0.05226585289678033,
+        "effect_size_min": -0.24168091753416276,
+        "effect_size_max": 0.2893134013493159,
+        "published_effect_size": 0.88,
+        "published_ci": [
+          0.69,
+          1.13
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "mean_speed": {
+        "rested": 3.3613940087929066,
+        "deprived": 3.361529336328463,
+        "difference_mean": 0.00013532753555619775,
+        "difference_sd": 0.07394621845805482,
+        "effect_size_median": 0.007113545729811662,
+        "effect_size_min": -0.3801899005822361,
+        "effect_size_max": 0.23081142448285594,
+        "published_effect_size": 1.21,
+        "published_ci": [
+          0.94,
+          1.59
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "slowest10_speed": {
+        "rested": 1.6737301359992436,
+        "deprived": 1.660779768431068,
+        "difference_mean": -0.012950367568175188,
+        "difference_sd": 0.20344935217687804,
+        "effect_size_median": 0.06187134876176259,
+        "effect_size_min": -0.19056801048940988,
+        "effect_size_max": 0.4459589065956125,
+        "published_effect_size": 1.11,
+        "published_ci": [
+          0.78,
+          1.57
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "mean_rt": {
+        "rested": 396.0757667683281,
+        "deprived": 398.3200219113934,
+        "difference_mean": 2.2442551430652236,
+        "difference_sd": 105.61623350380921,
+        "effect_size_median": 0.026213723225599846,
+        "effect_size_min": -0.22721374500989938,
+        "effect_size_max": 0.33529944204222806,
+        "published_effect_size": 0.43,
+        "published_ci": [
+          0.35,
+          0.91
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "median_rt": {
+        "rested": 295.24713226019173,
+        "deprived": 295.0547838488274,
+        "difference_mean": -0.192348411364342,
+        "difference_sd": 7.280171614488063,
+        "effect_size_median": -0.011361845120396324,
+        "effect_size_min": -0.3282573985959266,
+        "effect_size_max": 0.19632131584983792,
+        "published_effect_size": 0.96,
+        "published_ci": [
+          0.74,
+          1.29
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      },
+      "fastest10_rt": {
+        "rested": 208.08827882497854,
+        "deprived": 207.85540485743869,
+        "difference_mean": -0.2328739675398551,
+        "difference_sd": 5.618118462798658,
+        "effect_size_median": -0.009326435009311577,
+        "effect_size_min": -0.4246310768609135,
+        "effect_size_max": 0.2038311078164587,
+        "published_effect_size": 1.13,
+        "published_ci": [
+          0.87,
+          1.51
+        ],
+        "fraction_of_studies_inside_published_ci": 0.0
+      }
     },
-    "4": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
+    "published_differences": {
+      "lapses": [
+        7.82,
+        8.58
+      ],
+      "mean_speed": [
+        -0.545,
+        0.452
+      ]
     },
-    "6": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
-    },
-    "8": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
-    },
-    "10": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
-    },
-    "12": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
-    },
-    "14": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
-    },
-    "16": {
-      "excess_pressure": 0.0,
-      "lapses": 0.0,
-      "mean_speed": 3.729191111162144
-    },
-    "18": {
-      "excess_pressure": 0.1007794712367972,
-      "lapses": 0.08,
-      "mean_speed": 3.591110162881979
-    },
-    "20": {
-      "excess_pressure": 0.1851753252573607,
-      "lapses": 0.575,
-      "mean_speed": 3.4557653056695865
-    },
-    "22": {
-      "excess_pressure": 0.24040739714588866,
-      "lapses": 1.51,
-      "mean_speed": 3.356623454975005
-    },
-    "24": {
-      "excess_pressure": 0.2604865727674517,
-      "lapses": 2.02,
-      "mean_speed": 3.319249185723702
-    },
-    "26": {
-      "excess_pressure": 0.24792606560804054,
-      "lapses": 1.735,
-      "mean_speed": 3.3426673450182967
-    },
-    "28": {
-      "excess_pressure": 0.2131634187665027,
-      "lapses": 0.985,
-      "mean_speed": 3.407232277952413
-    },
-    "30": {
-      "excess_pressure": 0.1718492595799691,
-      "lapses": 0.46,
-      "mean_speed": 3.4782051158019054
-    },
-    "32": {
-      "excess_pressure": 0.14073031624399135,
-      "lapses": 0.29,
-      "mean_speed": 3.5290195139749385
+    "excess_pressure_at_tests": {
+      "baseline": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "restricted": [
+        0.0,
+        0.0,
+        0.0
+      ]
     }
   },
-  "caffeine_lapses_deprived": {
-    "none": 4.040322580645161,
-    "caffeine": 0.842741935483871
+  "v0_1": {
+    "metrics": {
+      "lapses": {
+        "rested": 0.017,
+        "deprived": 3.774,
+        "effect_size_median": 0.575
+      },
+      "mean_speed": {
+        "rested": 3.705,
+        "deprived": 3.352,
+        "effect_size_median": 1.423
+      },
+      "slowest10_speed": {
+        "rested": 2.999,
+        "deprived": 2.351,
+        "effect_size_median": 1.48
+      },
+      "mean_rt": {
+        "rested": 274.1,
+        "deprived": 324.2,
+        "effect_size_median": 0.826
+      },
+      "median_rt": {
+        "rested": 270.4,
+        "deprived": 299.2,
+        "effect_size_median": 1.117
+      },
+      "fastest10_rt": {
+        "rested": 227.2,
+        "deprived": 238.0,
+        "effect_size_median": 1.435
+      }
+    },
+    "diagnosis": {
+      "mechanism": "v0.1 raised the rate and depth of a per-step 'lapse' state in which precision, hence drift, is multiplied by (1 - depth). A lapse-state trial becomes a PVT lapse (RT >= 500 ms) only if the depth is large enough to push decision time past about 330 ms, which for a typical participant it is not.",
+      "at_24h_awake_p_rt_ge_500_given_lapse_state": {
+        "vulnerability_1": 0.115,
+        "vulnerability_2": 0.623,
+        "vulnerability_3": 0.924
+      },
+      "at_24h_awake_median_rt_ms_lapse_state_vs_normal_vulnerability_1": [
+        370.0,
+        289.8
+      ],
+      "lapse_increase_by_vulnerability_bin": {
+        "<0.8": 0.33,
+        "0.8-1.25": 1.7,
+        "1.25-2": 5.78,
+        ">2": 18.19
+      },
+      "share_of_group_lapse_increase_from_top_3_of_31": 0.48,
+      "fraction_of_participants_gaining_under_half_a_lapse": 0.33,
+      "rank_correlation_vulnerability_vs_lapse_increase": 0.85,
+      "lapse_difference_mean_sd": [
+        3.41,
+        5.32
+      ],
+      "published_lapse_difference_mean_sd": [
+        11.07,
+        5.94
+      ],
+      "rested_p_rt_ge_500": 0.0,
+      "rested_rt_sd_ms": 31.2,
+      "conclusion": "Lapses were gated by a threshold in vulnerability: a third of participants gained essentially none and three of 31 carried half the group increase, so the mean difference was small relative to its SD. Meanwhile every lapse-state trial was slowed by ~80 ms, which moved speed and median RT in everyone. The rested RT distribution had no slow tail at all (SD 31 ms, no RT >= 500 ms in 19,000 trials) because the diffusion had no across-trial drift variability."
+    }
   }
 }
