@@ -15,7 +15,7 @@
 
 - **Cross-subject decoding works, modestly.** The transformer reaches 40.0% on unseen subjects; a standard EEGNet baseline with Euclidean alignment reaches 51.3% under a stricter protocol, and is the number to beat.
 - **Neuromodulator conditioning does not help yet.** The first shuffle-control ablation is a clean null: true, shuffled and constant states all give 39.7%. The state was estimated from the same EEG epoch with hand-built proxies, so this tests the current implementation, not the idea. A fair test needs an independent state signal.
-- **The attention model reproduces published behavioural signatures in part.** ADHD phenotypes give the reaction-time ordering τ > σ > μ, with τ overproduced. Sleep deprivation gives the right sensitivity ordering for response-speed metrics on the PVT, but not for lapse counts.
+- **The attention model reproduces published behavioural signatures in part.** ADHD phenotypes give the reaction-time ordering τ > σ > μ, with τ overproduced. Sleep deprivation gives the published sensitivity ordering of PVT metrics, with effect sizes about twice too large and no effect of partial sleep restriction.
 
 ---
 
@@ -195,23 +195,38 @@ The attention module began as a single-parameter-set "ADHD simulation" — which
 
 Reproduce: `python scripts/validate_adhd.py` writes `checkpoints/adhd_validation.json` and the figure above.
 
-## Sleep deprivation as a state (v0.1)
+## Sleep deprivation as a state (v0.2)
 
-The same machinery, with a *state* instead of a condition: [`sleep.py`](src/brainnn/sleep.py) turns hours awake into sleep pressure with the two-process model (homeostatic rise plus a circadian term) and maps pressure beyond a normal 16 h day onto the phenotype — lower noradrenergic and cholinergic tone, and more frequent, deeper attentional lapses. Reaction times use the single-boundary diffusion rule, the model class [Ratcliff & Van Dongen (2011)](https://doi.org/10.1073/pnas.1100483108) fitted to psychomotor vigilance test (PVT) data. Caffeine scales the pressure signal down; each simulated participant has their own vulnerability to sleep loss.
+The same machinery, with a *state* instead of a condition: [`sleep.py`](src/brainnn/sleep.py) turns hours awake into sleep pressure with the two-process model (homeostatic rise plus a circadian term, carried across nights) and lets pressure lower noradrenergic and cholinergic tone. Each psychomotor vigilance test (PVT) trial is a single-boundary diffusion whose drift varies from trial to trial, the model [Ratcliff & Van Dongen (2011)](https://doi.org/10.1073/pnas.1100483108) fitted to PVT data; sleep pressure lowers mean drift, with one gain calibrated to their published drift ratio. Lapses are then simply the slow end of the drift distribution. Caffeine scales the pressure signal down; each simulated participant has their own vulnerability to sleep loss.
 
-**Prediction tested.** [Basner & Dinges (2011)](https://doi.org/10.1093/sleep/34.5.581), 33 h of total sleep deprivation, N = 31, paired design: lapses and response speed (mean 1/RT, slowest-10% 1/RT) show high effect sizes (1.59–1.94), while mean and median RT score low to moderate. So the test is again an ordering.
+**Prediction tested.** [Basner & Dinges (2011)](https://doi.org/10.1093/sleep/34.5.581), 33 h of total sleep deprivation, N = 31, paired design: lapses and response speed (mean 1/RT, slowest-10% 1/RT) discriminate sleep-deprived from rested performance far better than mean or median RT.
 
-| PVT outcome (20 simulated studies, N = 31 each) | Rested | Deprived | Paired effect size, median [range] |
+| PVT outcome, paired effect size (20 simulated studies) | v0.1 | v0.2 | Published (95% CI) |
 |---|---:|---:|---:|
-| Mean response speed (1/s) | 3.71 | 3.35 | 1.42 [1.08, 1.92] |
-| Slowest-10% response speed (1/s) | 3.00 | 2.35 | 1.48 [1.15, 1.79] |
-| Lapses per test (RT ≥ 500 ms) | 0.02 | 3.77 | 0.58 [0.46, 0.87] |
-| Mean RT (ms) | 274 | 324 | 0.83 [0.41, 1.49] |
-| Median RT (ms) | 270 | 299 | 1.12 [0.58, 1.75] |
+| Lapses (RT ≥ 500 ms) | 0.58 | 3.33 | 1.86 (1.45, 2.59) |
+| Mean response speed | 1.42 | 3.24 | 1.93 (1.55, 2.65) |
+| Slowest-10% response speed | 1.48 | 3.75 | 1.86 (1.54, 2.58) |
+| Mean RT | 0.83 | 1.89 | 0.64 (0.53, 1.23) |
+| Median RT | 1.12 | 1.75 | 0.38 (0.33, 1.83) |
 
-**What this does and does not show.** Half of the published pattern is reproduced: both speed metrics discriminate better than mean and median RT (mean speed in 100% of simulated studies, slowest-10% speed in 90%), and mean RT is the noisiest outcome, because rare multi-second responses inflate its variance — the reason the paper gives. Their effect sizes sit just under the published band. The other half fails: the lapse count is the *least* sensitive metric here, where the paper ranks it among the best. Simulated lapses are too rare (under 4 per test when deprived) and concentrated in the most vulnerable participants, so the paired difference is small relative to its spread. Median RT also moves more than "low to moderate" suggests, which means the model shifts the whole distribution more than real sleep loss does. Parameters were hand-set in two passes and then left alone; onset of impairment near 16 h awake is built into the definition of excess pressure, not predicted. The two effect-size ranges were read from the paper's abstract; the two-process constants and PVT conventions are the commonly cited values and were not re-checked against primary sources.
+**What this does and does not show.** The sensitivity ordering is now reproduced in 20 of 20 simulated studies, lapses included; in v0.1 it was 0 of 20, because lapses were gated by a vulnerability threshold and three of 31 participants carried half of the increase. The change was to the mechanism (across-trial drift variability, as the fitted model in the literature has it), not to parameter values, and nothing was tuned after the single validation run. What still fails:
+
+- **Magnitudes overshoot about twofold.** The simulated lapse increase is 22.5 per test against a published 11.07, and effect sizes are near 3.3 where the paper reports about 1.9. Rested lapses (6.8 per test) are also too frequent.
+- **Partial sleep deprivation produces no deficit.** Five nights of 4 h in bed give effect sizes near 0 against a published 0.88 to 1.21, because excess pressure is defined as zero during a normal waking day. The model has no cumulative sleep debt.
+- **Timing is off.** The worst test falls at 23 h awake rather than 25 to 27 h, and lapses do not track wakefulness beyond 15.84 h the way [Van Dongen et al. (2003)](https://doi.org/10.1093/sleep/26.2.117) report.
+- **The result leans on an unsourced assumption.** The lapse effect size runs from 11.0 to 2.5 as the between-person spread in vulnerability goes from 0 to 0.75; that spread, and the circadian amplitude and phase, were not taken from data.
+
+Sources read in full: Basner & Dinges 2011 and Ratcliff & Van Dongen 2011. The two-process time constants (18.2 h, 4.2 h) were confirmed through a secondary source only.
 
 Reproduce: `python scripts/validate_sleep.py` writes `checkpoints/sleep_validation.json`.
+
+## Medication time course (v0.1)
+
+[`pharmacokinetics.py`](src/brainnn/pharmacokinetics.py) adds a time axis to the nine medications: one-compartment oral kinetics, a prodrug conversion step for lisdexamfetamine, and overcoat plus zero-order release for extended-release (OROS) methylphenidate. Time to peak and half-life come from FDA labels and Ermer et al. (2016). The mapping from concentration onto model parameters (an Emax curve) is illustrative, not fitted.
+
+Untuned checks are mixed. Peak times match the labels, but by construction. The OROS-to-immediate-release peak concentration ratio comes out at 1.40 where the labels imply 0.86, and durations overshoot: effect above half-peak lasts 14.1 h for OROS methylphenidate (about 12 h published) and 21.7 h for lisdexamfetamine (13 to 14 h). So the module now separates drugs that the static model treated as identical, but its time courses are not yet accurate enough to make claims from. Single dose only: no steady state, active metabolites or acute tolerance.
+
+Reproduce: `python scripts/validate_pharmacokinetics.py` writes `checkpoints/pk_validation.json`.
 
 ## Roadmap
 
@@ -224,7 +239,9 @@ Reproduce: `python scripts/validate_sleep.py` writes `checkpoints/sleep_validati
 - [x] Independent literature synthesis
 - [x] ADHD phenotypes with tonic/phasic dopamine, attentional lapses, and medication modifiers
 - [x] Reaction-time validation against the ex-Gaussian ADHD signature (ordering reproduced; τ magnitude overproduced)
-- [x] Sleep deprivation as a state, tested against PVT effect sizes (speed metrics reproduced; lapse sensitivity not)
+- [x] Sleep deprivation as a state, tested against PVT effect sizes (ordering reproduced; magnitudes about 2x too large)
+- [x] Single-dose pharmacokinetics for the nine medications (label-based; durations overshoot)
+- [ ] Cumulative sleep debt, so that partial sleep restriction produces a deficit
 - [ ] Re-derive phenotypes for the diffusion RT rule so that d(τ) lands in the meta-analytic band with lapses, not jitter or a drift gap, carrying the tail
 - [ ] Pupillometry integration to replace EEG-based NE proxy ([Joshi et al. 2016](https://doi.org/10.1016/j.neuron.2015.11.028))
 - [ ] Within-subject cognitive-load manipulation validation
