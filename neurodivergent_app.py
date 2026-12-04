@@ -28,20 +28,17 @@ from brainnn.core.config import BrainConfig, ModalityType
 from brainnn.core.state import BrainState
 
 st.set_page_config(
-    page_title="ADHD Attention Model — Neuromodulator Dynamics",
+    page_title="ADHD attention model",
     layout="wide",
 )
 
-st.markdown("""
-<style>
-    [data-testid="stSidebar"] { background-color: #fafafa; }
-    h1, h2, h3 { font-weight: 500; }
-</style>
-""", unsafe_allow_html=True)
+from brainnn import ui  # noqa: E402
+
+ui.apply_theme()
 
 st.title("ADHD Attention Model")
 st.caption(
-    "Two-axis neuromodulation of multi-head attention — precision (ACh / NE) "
+    "Two-axis neuromodulation of multi-head attention: precision (ACh / NE) "
     "and value (dopamine), after Yu & Dayan (2005)."
 )
 
@@ -60,14 +57,14 @@ PALETTE = {
 
 # (history key, legend label, colour, dash)
 NEUROMOD_SERIES = [
-    ("dopamine", "Dopamine — value gating", "#e63946", "solid"),
-    ("acetylcholine", "Acetylcholine — precision", "#2a9d8f", "solid"),
-    ("norepinephrine", "Norepinephrine — arousal / surprise", "#f4a261", "solid"),
+    ("dopamine", "Dopamine (value gating)", "#e63946", "solid"),
+    ("acetylcholine", "Acetylcholine (precision)", "#2a9d8f", "solid"),
+    ("norepinephrine", "Norepinephrine (arousal, surprise)", "#f4a261", "solid"),
 ]
 
 DERIVED_SERIES = [
-    ("precision", "Precision (from ACh + NE) — how crisp attention is", "#2a9d8f", "solid"),
-    ("value_gate", "Value gate (from dopamine) — how hard attention locks on", "#e63946", "solid"),
+    ("precision", "Precision (from ACh + NE): how crisp attention is", "#2a9d8f", "solid"),
+    ("value_gate", "Value gate (from dopamine): how hard attention locks on", "#e63946", "solid"),
     ("focus", "Focus", "#457b9d", "dash"),
     ("arousal", "Arousal", "#8d99ae", "dot"),
     ("fatigue", "Fatigue", "#e9c46a", "dot"),
@@ -80,7 +77,7 @@ MODALITY_LABELS = ["Visual", "Auditory", "Tactile"]
 # Scope notice — always visible, never collapsed.
 # ============================================================
 st.warning(
-    "**What this is.** The network weights are **untrained** — nothing here has learned "
+    "**What this is.** The network weights are **untrained**: nothing here has learned "
     "to see or hear. What you are looking at is the *architecture's state dynamics*: how "
     "dopamine, acetylcholine and norepinephrine reshape multi-head attention over time. "
     "The attention maps and latents are the model's internal state under those "
@@ -95,21 +92,21 @@ with st.expander("About this model", expanded=True):
     st.markdown("""
 Attention in this model is steered by **two separate neuromodulatory axes**, not one.
 
-**Precision axis — acetylcholine and norepinephrine.** This sets *how sharp* attention is.
+**Precision axis: acetylcholine and norepinephrine.** This sets *how sharp* attention is.
 ACh tracks **expected** uncertainty ("I know how noisy this is"); NE tracks **unexpected**
-uncertainty — surprise and arousal — with an inverted-U (Yerkes–Dodson) shape, so both
+uncertainty (surprise and arousal) with an inverted-U (Yerkes-Dodson) shape, so both
 drowsy and jittery degrade precision. Together they set the noise floor added to the raw
 attention scores. Low precision looks like scattered, drifting focus.
 
-**Value axis — dopamine.** This sets *how hard* attention commits. It is a cost–benefit
-signal — "is this worth attending to?" — and it gates which attention heads get amplified
+**Value axis: dopamine.** This sets *how hard* attention commits. It is a cost-benefit
+signal ("is this worth attending to?") and it gates which attention heads get amplified
 and which get suppressed. High dopamine locks onto a few heads (hyperfocus); low dopamine
 gates weakly and heads drop out ("why bother"). Fatigue erodes both axes over time.
 
 The split follows **Yu & Dayan (2005)** and was adopted after feedback from **Peter Dayan**.
 The earlier version of this code collapsed both axes onto dopamine, which does not match the
 neuromodulator literature. One practical consequence: the two axes are pharmacologically
-dissociable in principle — cholinergic and noradrenergic drugs move precision, dopaminergic
+dissociable in principle: cholinergic and noradrenergic drugs move precision, dopaminergic
 drugs move value gain.
 
 The encoders also carry cross-modal lateral connections (a synesthesia-style pathway); the
@@ -142,8 +139,8 @@ medication_key = st.sidebar.selectbox(
     format_func=_medication_label,
     help="Mechanism-level approximation of each drug's primary action on the "
          "phenotype parameters. Directions are grounded in pharmacology; "
-         "magnitudes are illustrative. No pharmacokinetics — no onset, "
-         "half-life or dose — so drugs that are the same molecule at the "
+         "magnitudes are illustrative. There is no pharmacokinetics (no onset, "
+         "half-life or dose), so drugs that are the same molecule at the "
          "synapse look nearly identical here.")
 
 if MEDICATIONS[medication_key] is not None:
@@ -161,10 +158,10 @@ seed = st.sidebar.number_input("Random seed", 0, 9999, 0,
 st.sidebar.markdown("---")
 st.sidebar.header("Reward events")
 st.sidebar.caption("External stimuli delivered during the simulation")
-r1_step = st.sidebar.number_input("Reward 1 — step", 0, steps - 1, min(5, steps - 1))
-r1_val = st.sidebar.slider("Reward 1 — intensity", 0.0, 1.0, 0.6)
-r2_step = st.sidebar.number_input("Reward 2 — step", 0, steps - 1, min(15, steps - 1))
-r2_val = st.sidebar.slider("Reward 2 — intensity", 0.0, 1.0, 0.9)
+r1_step = st.sidebar.number_input("Reward 1: step", 0, steps - 1, min(5, steps - 1))
+r1_val = st.sidebar.slider("Reward 1: intensity", 0.0, 1.0, 0.6)
+r2_step = st.sidebar.number_input("Reward 2: step", 0, steps - 1, min(15, steps - 1))
+r2_val = st.sidebar.slider("Reward 2: intensity", 0.0, 1.0, 0.9)
 
 st.sidebar.markdown("---")
 rerun_clicked = st.sidebar.button("Re-run simulation", type="primary")
@@ -358,7 +355,7 @@ st.header("Neuromodulators over time")
 st.caption(
     "The three signals that drive attention. Acetylcholine and norepinephrine form the "
     "**precision** axis (how sharp attention is); dopamine forms the **value** axis "
-    "(how hard attention commits). Dashed vertical lines mark reward events — each one "
+    "(how hard attention commits). Dashed vertical lines mark reward events. Each one "
     "raises dopamine and, as a surprise signal, norepinephrine."
 )
 st.plotly_chart(timeline_figure(NEUROMOD_SERIES), width='stretch')
@@ -382,9 +379,10 @@ if "lapse" in series and any(series["lapse"]):
     st.caption(
         f"**Attentional lapses** on {len(lapse_steps)} of {n_steps} steps "
         f"(steps {', '.join(map(str, lapse_steps[:12]))}"
-        f"{'…' if len(lapse_steps) > 12 else ''}). Each one is a transient collapse "
-        f"of precision — the dips you can see in the precision trace above. Lapses are "
-        f"the mechanism behind the slow tail in the reaction-time section below."
+        f"{'...' if len(lapse_steps) > 12 else ''}). Each one is a transient collapse "
+        f"of precision, visible as dips in the precision trace above. In this model "
+        f"lapses contribute little to the slow reaction-time tail shown below; "
+        f"trial-to-trial precision variability produces most of it."
     )
 
 # ============================================================
@@ -394,8 +392,8 @@ st.header("What this predicts about behaviour")
 st.caption(
     "The same state machinery, run through a sustained-attention task for 400 trials, "
     "produces a reaction-time distribution. The most replicated behavioural finding in "
-    "ADHD is that this distribution gains a **heavy right tail** — occasional very slow "
-    "responses from attentional lapses — rather than shifting uniformly. In the "
+    "ADHD is that this distribution gains a **heavy right tail** of occasional very slow "
+    "responses, rather than shifting uniformly. In the "
     "ex-Gaussian decomposition that tail is **τ (tau)**; the Gaussian spread is **σ**; "
     "the centre is **μ**. The published group difference is largest in τ, moderate in σ, "
     "smallest in μ (Leth-Steensen et al. 2000; Kofler et al. 2013 meta-analysis)."
@@ -460,9 +458,10 @@ with fit_col:
         ratio = selected["tau"] / max(reference["tau"], 1e-9)
         st.caption(
             f"τ is **{ratio:.1f}×** the neurotypical value here. Published ADHD/control "
-            f"τ ratios are roughly 1.5–2.5×, so this model overproduces the tail — the "
-            f"*ordering* τ > σ > μ is reproduced, the *magnitude* is not. Likely cause: "
-            f"decision time is hyperbolic in precision, which amplifies lapses. "
+            f"τ ratios are roughly 1.5 to 2.5×, so this model overproduces the tail. The "
+            f"*ordering* τ > σ > μ is reproduced, the *magnitude* is not. The cause is the "
+            f"higher precision variability of the ADHD phenotypes passed through a decision "
+            f"time that is hyperbolic in precision. "
             f"See `scripts/validate_adhd.py` for the group-level comparison."
         )
     else:
@@ -532,7 +531,7 @@ with col2:
 
 st.markdown("---")
 st.caption(
-    "Model: `brainnn` — ADHD attention with two-axis neuromodulation "
+    "Model: `brainnn`, ADHD attention with two-axis neuromodulation "
     "(precision: ACh/NE; value: dopamine), per Yu & Dayan (2005). "
     "Weights are untrained; this dashboard shows state dynamics, not learned representations."
 )
