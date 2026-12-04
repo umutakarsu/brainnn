@@ -25,6 +25,7 @@ cli = ["typer>=0.9", "rich>=13.0"]
 dashboard = ["streamlit>=1.30.0"]
 api = ["fastapi>=0.104", "uvicorn>=0.24", "websockets>=12.0"]
 ml = ["scikit-learn>=1.3"]
+implant = ["brian2>=2.5"]  # IC-LEM spiking simulation
 
 [project.scripts]
 brainnn = "brainnn.cli.main:app"

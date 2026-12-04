@@ -16,7 +16,7 @@ Tarih: 2026-04-01
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
-from scipy.signal import butter, filtfilt
+from scipy.signal import butter, lfilter
 from brian2 import *
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -28,7 +28,7 @@ SIM_DURATION     = 2.0 * second   # Toplam simülasyon süresi
 DT               = 0.1 * ms       # Zaman adımı
 SEED             = 42
 
-# Nöron parametreleri (Izhikevich-tipi basitleştirilmiş LIF)
+# Nöron parametreleri (leaky integrate-and-fire)
 N_BLA            = 100             # Basolateral Amygdala nöron sayısı
 N_MPFC           = 50              # Medial Prefrontal Cortex nöron sayısı
 
@@ -40,6 +40,9 @@ W_MPFC_BLA       = 0.15 * mV      # mPFC → BLA (inhibitory, top-down kontrol)
 # Closed-loop parametreleri
 FIRING_THRESHOLD = 60.0            # Hz — patolojik eşik (müdahale tetiklenir)
 STIM_CURRENT     = 2.5 * nA       # mPFC'ye uygulanan stimülasyon akımı
+DIRECT_BLA_CURRENT = -0.5 * nA    # BLA'ya doğrudan hiperpolarize edici akım.
+                                    # Devre etkisi DEĞİL: BLA'yı elle susturur. Yalnızca
+                                    # "direct" kontrol koşulunda kullanılır (bkz. main).
 SENSE_WINDOW     = 20 * ms        # Ateşleme hızı penceresi
 
 # Gürültü
@@ -80,7 +83,8 @@ def compute_single_electrode_field(grid_size, sigma, electrode_pos, current=1.0)
     r = np.sqrt((X - ex)**2 + (Y - ey)**2)
     r = np.maximum(r, 0.05)  # Singülariteyi önle (50 µm minimum)
 
-    V = current / (4 * np.pi * sigma * r)
+    # mA / (S/m * mm) = V; mV için 1e3 ile çarp
+    V = 1e3 * current / (4 * np.pi * sigma * r)
     return X, Y, V
 
 
@@ -92,8 +96,9 @@ def compute_phased_array_field(grid_size, sigma, electrode_positions, currents, 
     Her elektrottan gelen potansiyel faz-kaydırılmış olarak toplanır:
     V_total = Σ I_k * cos(φ_k) / (4πσr_k)
 
-    Yapıcı girişim (constructive interference) hedef noktada
-    potansiyelin maksimize olmasını sağlar.
+    Kuazi-statik rejimde (DBS frekansları) fazlar elektrotlar arasında fiziksel
+    bir gecikmeden kaynaklanamaz; cos(φ) burada yalnızca işaretli bir genlik
+    ağırlığıdır.
 
     Parametreler:
         electrode_positions : [(x1,y1), (x2,y2), ...] pozisyon listesi
@@ -108,8 +113,8 @@ def compute_phased_array_field(grid_size, sigma, electrode_positions, currents, 
     for (ex, ey), I, phi in zip(electrode_positions, currents, phases):
         r = np.sqrt((X - ex)**2 + (Y - ey)**2)
         r = np.maximum(r, 0.05)
-        # Faz-ağırlıklı potansiyel katkısı
-        V_total += I * np.cos(phi) / (4 * np.pi * sigma * r)
+        # Faz-ağırlıklı potansiyel katkısı (mV)
+        V_total += 1e3 * I * np.cos(phi) / (4 * np.pi * sigma * r)
 
     return X, Y, V_total
 
@@ -119,8 +124,8 @@ def compute_interference_pattern(grid_size, sigma, target_pos=(0.0, 0.0)):
     4 elektrotun faz açılarını, hedef noktada (BLA basolateral çekirdek)
     yapıcı girişim oluşturacak şekilde hesaplar.
 
-    Strateji: Her elektrotun fazı, sinyalin hedef noktaya ulaştığında
-    aynı fazda olması için mesafeye göre ayarlanır.
+    Not: bu dizilim hedefte odak OLUŞTURMAZ. Eşit akımlı dört kaynak, merkezde
+    neredeyse düz bir potansiyel verir (bkz. plot_electrode_comparison, panel c).
     """
     # Elektrot pozisyonları — kare dizilim, hedefin etrafında
     electrode_positions = [
@@ -130,16 +135,14 @@ def compute_interference_pattern(grid_size, sigma, target_pos=(0.0, 0.0)):
         ( 3.0,  3.0),  # Sağ-üst
     ]
 
-    # Her elektrottan hedefe olan mesafeyi hesapla
-    freq = 130.0  # Hz — DBS frekansı
-    wavelength = 1.0 / freq  # Basitleştirilmiş dalga boyu (normalize)
-
-    phases = []
-    for (ex, ey) in electrode_positions:
-        dist = np.sqrt((target_pos[0] - ex)**2 + (target_pos[1] - ey)**2)
-        # Faz: hedefe ulaştığında tüm dalgalar aynı fazda olsun
-        phi = -2 * np.pi * dist / (wavelength * 1000)  # Normalize
-        phases.append(phi)
+    # Faz gecikmesiyle odaklama burada YAPILMIYOR. 130 Hz'de doku kuazi-statiktir
+    # (dalga boyu elektrot aralığından kat kat büyük), dolayısıyla elektrotlar
+    # arasında anlamlı bir yayılma gecikmesi yoktur ve katkılar aynı fazda toplanır.
+    # Önceki sürüm mesafeye bağlı bir faz hesaplıyordu; dört elektrot hedefe eşit
+    # uzaklıkta olduğu için hepsi aynı fazı alıyor ve alan yalnızca işaret
+    # değiştiriyordu. Gerçek odaklama akım yönlendirme (genlik ağırlıkları) veya
+    # temporal interference (kHz taşıyıcılar) gerektirir; ikisi de henüz yok.
+    phases = [0.0] * len(electrode_positions)
 
     currents = [1.0, 1.0, 1.0, 1.0]  # Eşit akım genliği
 
@@ -160,7 +163,7 @@ def plot_electrode_comparison():
         GRID_SIZE, TISSUE_SIGMA, (0, 0), current=1.0
     )
     im1 = axes[0].pcolormesh(X, Y, V_single, shading='auto', cmap='hot')
-    axes[0].set_title('Klasik Monopolar Elektrot\n(Düşük Spasyal Seçicilik)', fontsize=11)
+    axes[0].set_title('Monopolar Elektrot (hedefte)', fontsize=11)
     axes[0].set_xlabel('x (mm)')
     axes[0].set_ylabel('y (mm)')
     axes[0].set_aspect('equal')
@@ -171,7 +174,7 @@ def plot_electrode_comparison():
     # (b) Phased array — odaklanmış
     X, Y, V_phased, epos = compute_interference_pattern(GRID_SIZE, TISSUE_SIGMA)
     im2 = axes[1].pcolormesh(X, Y, V_phased, shading='auto', cmap='hot')
-    axes[1].set_title('Phased Array Elektrot\n(Yüksek Spasyal Seçicilik)', fontsize=11)
+    axes[1].set_title('4 Elektrotlu Dizi (eşit akım)', fontsize=11)
     axes[1].set_xlabel('x (mm)')
     axes[1].set_ylabel('y (mm)')
     axes[1].set_aspect('equal')
@@ -185,12 +188,16 @@ def plot_electrode_comparison():
 
     # (c) Spasyal seçicilik profili — kesit karşılaştırması
     mid = GRID_SIZE // 2
-    profile_single = V_single[mid, :] / np.max(V_single[mid, :])
-    profile_phased = V_phased[mid, :] / np.max(V_phased[mid, :])
+    # Mutlak maksimuma göre normalize et (işaretli maksimuma bölmek profili ters çevirir)
+    profile_single = V_single[mid, :] / np.max(np.abs(V_single[mid, :]))
+    profile_phased = V_phased[mid, :] / np.max(np.abs(V_phased[mid, :]))
     x_axis = np.linspace(-5, 5, GRID_SIZE)
+    # Seçicilik ölçüsü: kesit boyunca en düşük / en yüksek potansiyel (1 = hiç seçicilik yok)
+    flat_single = np.min(np.abs(profile_single))
+    flat_phased = np.min(np.abs(profile_phased))
 
     axes[2].plot(x_axis, profile_single, 'r-', linewidth=2, label='Monopolar')
-    axes[2].plot(x_axis, profile_phased, 'b-', linewidth=2, label='Phased Array')
+    axes[2].plot(x_axis, profile_phased, 'b-', linewidth=2, label='4 Elektrotlu Dizi')
     axes[2].axvline(0, color='gray', linestyle='--', alpha=0.5, label='Hedef')
     axes[2].set_title('Spasyal Seçicilik Profili\n(y=0 kesiti, normalize)', fontsize=11)
     axes[2].set_xlabel('x (mm)')
@@ -202,6 +209,8 @@ def plot_electrode_comparison():
     plt.savefig('electrode_comparison.png', dpi=150, bbox_inches='tight')
     plt.close()
     print("[HARDWARE] Elektrot karşılaştırma grafiği → electrode_comparison.png")
+    print(f"  Kesit boyunca min/maks potansiyel (1 = seçicilik yok): "
+          f"monopolar {flat_single:.2f}, dizi {flat_phased:.2f}")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -214,17 +223,16 @@ class ClosedLoopController:
 
     Üç aşamalı döngü:
     1. SENSE   — BLA spike monitor'dan ateşleme hızını oku
-    2. DECODE  — Eşik tabanlı + LSTM tahminli karar
+    2. DECODE  — Eşik tabanlı karar
     3. STIMULATE — mPFC'ye akım enjekte et → BLA inhibisyon
     """
 
     def __init__(self, threshold_hz, stim_current, sense_window_ms=20.0,
-                 noise_level=0.20, use_lstm=False):
+                 noise_level=0.20):
         self.threshold = threshold_hz
         self.stim_current = stim_current
         self.sense_window = sense_window_ms  # ms
         self.noise_level = noise_level
-        self.use_lstm = use_lstm
 
         # Kayıt
         self.firing_rate_log = []
@@ -233,16 +241,10 @@ class ClosedLoopController:
         self.raw_signal_log = []
         self.filtered_signal_log = []
 
-        # Bandpass filtre katsayıları (1-50 Hz, Fs=10000 Hz)
-        fs = 1.0 / (float(DT) )  # Örnekleme frekansı
-        nyq = fs / 2.0
-        low = 1.0 / nyq
-        high = min(50.0 / nyq, 0.99)
-        if low < high and low > 0:
-            self.b_filt, self.a_filt = butter(3, [low, high], btype='band')
-        else:
-            # Fallback: sadece lowpass
-            self.b_filt, self.a_filt = butter(3, min(50.0 / nyq, 0.99), btype='low')
+        # Alçak geçiren filtre. Kayıt her sense penceresinde bir kez örneklenir
+        # (20 ms → Fs = 50 Hz), simülasyon adımında (10 kHz) değil.
+        fs = 1000.0 / self.sense_window
+        self.b_filt, self.a_filt = butter(2, 5.0 / (fs / 2.0), btype='low')
 
     def sense(self, spike_monitor, current_time_ms, n_neurons):
         """
@@ -278,26 +280,28 @@ class ClosedLoopController:
 
     def apply_bandpass_filter(self):
         """
-        Kayıtlı ham sinyale bandpass filtre uygula.
-        Offline analiz için (simülasyon sonrası karşılaştırma).
+        Kayıtlı ham sinyale nedensel (causal) alçak geçiren filtre uygula.
+
+        lfilter kullanılır: implant yalnızca geçmiş örnekleri görebilir. Sıfır-fazlı
+        filtfilt geleceğe bakar ve gerçek zamanlı bir cihazda uygulanamaz.
         """
         if len(self.raw_signal_log) < 20:
             return self.raw_signal_log.copy()
-
-        try:
-            filtered = filtfilt(self.b_filt, self.a_filt,
-                               self.raw_signal_log, padlen=min(10, len(self.raw_signal_log)-1))
-            return filtered.tolist()
-        except Exception:
-            return self.raw_signal_log.copy()
+        return lfilter(self.b_filt, self.a_filt, self.raw_signal_log).tolist()
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  KATMAN 1 — WETWARE: Brian2 BLA-mPFC Nöral Devre
 # ══════════════════════════════════════════════════════════════════════════════
 
-def run_neural_simulation():
+def run_neural_simulation(mode="closed_loop"):
     """
+    mode:
+        "sham"        — stimülasyon hiç uygulanmaz (kontrol)
+        "closed_loop" — yalnızca mPFC uyarılır; BLA etkisi devre üzerinden gelir
+        "direct"      — mPFC uyarımına ek olarak BLA'ya doğrudan DIRECT_BLA_CURRENT
+                        enjekte edilir (BLA'yı elle susturur; devre testi değildir)
+
     Brian2 ile BLA ↔ mPFC kapalı-döngü nöral devre simülasyonu.
 
     Devre Yapısı:
@@ -316,9 +320,13 @@ def run_neural_simulation():
     Tedavi: Closed-loop stimülasyon → mPFC güçlendirilir → BLA normalize
     """
 
+    assert mode in ("sham", "closed_loop", "direct"), mode
     start_scope()
     prefs.codegen.target = 'numpy'
     defaultclock.dt = DT
+    # Her koşul aynı tohumla başlar: aynı bağlantılar, aynı I_ext, aynı ölçüm gürültüsü
+    seed(SEED)
+    np.random.seed(SEED)
 
     # ── LIF Nöron Modeli ──
     eqs_excitatory = '''
@@ -413,7 +421,7 @@ def run_neural_simulation():
     step_ms = float(SENSE_WINDOW / ms)  # Her 20 ms'de bir kontrol
     current_ms = 0.0
 
-    print("[WETWARE] Simülasyon başlıyor...")
+    print(f"[WETWARE] Simülasyon başlıyor... (koşul: {mode})")
     print(f"  BLA nöron: {N_BLA}, mPFC nöron: {N_MPFC}")
     print(f"  MDD modeli: W_mPFC→BLA = {W_MPFC_BLA} (sağlıklı ~0.6 mV)")
     print(f"  Eşik: {FIRING_THRESHOLD} Hz, Stimülasyon: {STIM_CURRENT}")
@@ -439,11 +447,13 @@ def run_neural_simulation():
             # DECODE — müdahale gerekli mi?
             stim_on = controller.decode(noisy_rate)
 
-            # STIMULATE — mPFC'yi uyar, BLA'yı baskıla
-            if stim_on:
+            # STIMULATE — mPFC'yi uyar; BLA'nın baskılanması mPFC→BLA sinapsından gelmeli
+            if mode == "sham":
+                pass  # karar kaydedilir, akım verilmez
+            elif stim_on:
                 mpfc.I_stim = STIM_CURRENT
-                # BLA'ya doğrudan hafif inhibitör akım (elektrot etkisi)
-                bla.I_stim = -0.5 * nA
+                if mode == "direct":
+                    bla.I_stim = DIRECT_BLA_CURRENT
             else:
                 mpfc.I_stim = 0 * nA
                 bla.I_stim = 0 * nA
@@ -535,7 +545,7 @@ def plot_neural_results(bla_spikemon, mpfc_spikemon, bla_ratemon,
 
     ax3.plot(times, raw, 'gray', alpha=0.5, linewidth=0.8, label='Ham Sinyal (gürültülü)')
     if len(filtered) == len(times):
-        ax3.plot(times, filtered, 'navy', linewidth=1.5, label='Bandpass Filtrelenmiş')
+        ax3.plot(times, filtered, 'navy', linewidth=1.5, label='Alçak Geçiren (nedensel)')
     ax3.axhline(FIRING_THRESHOLD, color='orange', linestyle='--', alpha=0.5)
     ax3.set_ylabel('Ateşleme Hızı (Hz)')
     ax3.set_xlabel('Zaman (ms)')
@@ -648,11 +658,12 @@ def main():
     print("─" * 50)
     print("  KATMAN 1+3 — WETWARE + FIRMWARE: Nöral Simülasyon")
     print("─" * 50)
+    runs = {mode: run_neural_simulation(mode) for mode in ("sham", "closed_loop", "direct")}
     (bla_spikemon, mpfc_spikemon, bla_ratemon,
-     mpfc_ratemon, controller) = run_neural_simulation()
+     mpfc_ratemon, controller) = runs["closed_loop"]
     print()
 
-    # ── Görselleştirme ──
+    # ── Görselleştirme (closed_loop koşulu) ──
     print("─" * 50)
     print("  GÖRSELLEŞTİRME")
     print("─" * 50)
@@ -661,35 +672,38 @@ def main():
     plot_noise_comparison(controller)
 
     # ── Özet istatistikler ──
+    # Koşullar AYNI zaman penceresinde (son 500 ms) karşılaştırılır. Tek bir koşunun
+    # başını sonuyla kıyaslamak, başlangıç geçişini tedavi etkisiyle karıştırır.
     print()
     print("─" * 50)
-    print("  ÖZET İSTATİSTİKLER")
+    print("  ÖZET İSTATİSTİKLER (son 500 ms, aynı tohum)")
     print("─" * 50)
 
-    times = np.array(controller.time_log)
-    rates = np.array(controller.firing_rate_log)
+    def late_stats(ctrl):
+        t = np.array(ctrl.time_log)
+        late = t > 1500.0
+        return (np.mean(np.array(ctrl.firing_rate_log)[late]),
+                np.mean(np.array(ctrl.stim_on_log)[t >= 500.0]))
+
+    sham_rate, _ = late_stats(runs["sham"][4])
+    labels = {"sham": "Sham (stim yok)",
+              "closed_loop": "Closed-loop (yalnız mPFC)",
+              "direct": "Closed-loop + doğrudan BLA akımı"}
+    for mode, label in labels.items():
+        rate, duty = late_stats(runs[mode][4])
+        change = (rate - sham_rate) / sham_rate * 100
+        duty_txt = "eşik aşımı" if mode == "sham" else "stim oranı"
+        print(f"  {label:34s} BLA {rate:6.1f} Hz  ({change:+6.1f}% vs sham)  {duty_txt} {duty:.0%}")
+    print("  Not: 'doğrudan BLA akımı' koşulu BLA'yı elle hiperpolarize eder; devre")
+    print("  mekanizmasının kanıtı sayılmaz. Devre etkisi için 'yalnız mPFC' satırına bakın.")
+
     stim = np.array(controller.stim_on_log)
-
-    # İlk 500ms (open-loop) vs son 500ms (closed-loop)
-    ol_mask = times < 500.0
-    cl_mask = times > 1500.0
-
-    if np.any(ol_mask) and np.any(cl_mask):
-        ol_mean = np.mean(rates[ol_mask])
-        cl_mean = np.mean(rates[cl_mask])
-        reduction = ((ol_mean - cl_mean) / ol_mean) * 100
-
-        print(f"  Open-loop BLA ort. ateşleme:   {ol_mean:.1f} Hz")
-        print(f"  Closed-loop BLA ort. ateşleme: {cl_mean:.1f} Hz")
-        print(f"  Aktivite azalması:             {reduction:.1f}%")
-        print(f"  Stimülasyon oranı:             {np.mean(stim[~ol_mask]):.1%}")
-
     total_stim_events = int(np.sum(stim))
     print(f"  Toplam stimülasyon olayı:      {total_stim_events}")
     print()
     print("=" * 70)
     print("  Simülasyon tamamlandı. Çıktı dosyaları:")
-    print("    1. electrode_comparison.png     — Monopolar vs Phased Array")
+    print("    1. electrode_comparison.png     — Monopolar vs 4 elektrotlu dizi")
     print("    2. neural_simulation_results.png — Raster + Aktivite + Stim")
     print("    3. noise_comparison.png          — Ham vs Filtrelenmiş sinyal")
     print("=" * 70)
