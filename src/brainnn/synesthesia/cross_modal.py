@@ -15,7 +15,9 @@ class CrossModalProjectionBank(nn.Module):
     """Manages all lateral connections between modality pairs at a given layer.
 
     For N modalities and bidirectional connections, creates N*(N-1) connections.
-    For unidirectional, creates N*(N-1)/2 connections.
+    For unidirectional, creates N*(N-1)/2 connections. If
+    ``config.direction_strengths`` is set, only the listed ``(source, target)``
+    directions are created, each with its own strength.
     """
 
     def __init__(
@@ -28,8 +30,24 @@ class CrossModalProjectionBank(nn.Module):
         self.modality_types = modality_types
         self.config = config
 
-        # Create connections for all modality pairs
         self.connections = nn.ModuleDict()
+
+        if config.direction_strengths is not None:
+            # Directional wiring: only the listed source -> target pairs exist.
+            for (source, target), _ in config.direction_strengths.items():
+                if source not in modality_types or target not in modality_types:
+                    continue
+                strength = config.direction_strength(source, target)
+                if strength == 0.0:
+                    continue
+                self.connections[f"{source.value}_to_{target.value}"] = LateralConnection(
+                    latent_dim=latent_dim,
+                    synesthesia_strength=strength,
+                    learnable_gating=config.learnable_gating,
+                )
+            return
+
+        # Legacy wiring: every modality pair, optionally in both directions
         pairs = list(combinations(modality_types, 2))
 
         for source, target in pairs:
@@ -46,6 +64,10 @@ class CrossModalProjectionBank(nn.Module):
                     synesthesia_strength=config.synesthesia_strength,
                     learnable_gating=config.learnable_gating,
                 )
+
+    def has_connection(self, source: ModalityType, target: ModalityType) -> bool:
+        """Whether a ``source -> target`` lateral connection exists in this bank."""
+        return f"{source.value}_to_{target.value}" in self.connections
 
     def forward(
         self, features: dict[ModalityType, torch.Tensor]

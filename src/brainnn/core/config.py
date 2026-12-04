@@ -35,6 +35,23 @@ class SynesthesiaConfig:
     bidirectional: bool = True
     # Learnable gating on/off
     learnable_gating: bool = True
+    # Per-direction coupling, keyed by (source, target). ``None`` keeps the legacy
+    # all-pairs wiring governed by ``bidirectional``. When given, ONLY the listed
+    # directions exist and each value multiplies ``synesthesia_strength`` for that
+    # direction; a value of 0 (or an absent pair) means no connection at all.
+    # Example: {(ModalityType.AUDITORY, ModalityType.VISUAL): 1.0} is one-way
+    # sound -> colour coupling, the typical shape of real synesthesia.
+    direction_strengths: dict[tuple[ModalityType, ModalityType], float] | None = None
+
+    def direction_strength(self, source: ModalityType, target: ModalityType) -> float:
+        """Coupling strength of the ``source -> target`` lateral connection."""
+        if source == target:
+            return 0.0
+        if self.direction_strengths is None:
+            return self.synesthesia_strength
+        return self.synesthesia_strength * float(
+            self.direction_strengths.get((source, target), 0.0)
+        )
 
 
 @dataclass
