@@ -47,7 +47,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
+import pickle
 import sys
 import time
 import warnings
@@ -116,7 +118,7 @@ def pupil_z(level: np.ndarray, detector: int = 0, outlier_z: float = 5.0) -> np.
     return zscore_within_subject(mean)
 
 
-def load_subject(path: Path, n_channels: int, join_epochs: bool = False) -> dict:
+def load_subject(path: Path, n_channels: int, join_epochs: bool = False) -> tuple[np.ndarray, dict]:
     d = np.load(path, allow_pickle=False)
     seq = d["seq_of_epoch"]
     X = d["X"][:, :n_channels]
@@ -131,10 +133,9 @@ def load_subject(path: Path, n_channels: int, join_epochs: bool = False) -> dict
     post = [channels.index(c) for c in POSTERIOR if c in channels]
     ep_alpha = np.array([np.log(band_power(x[post], float(d["sfreq"]), (8.0, 12.0))).mean() for x in raw])
     ep_alpha = np.array([ep_alpha[seq == i].mean() for i in range(len(d["task"]))])
-    return {
+    # the first 32 channels of this cap are the standard 32-channel 10-20 layout
+    return robust_euclidean_align(X), {
         "epoch_alpha": ep_alpha,
-        # the first 32 channels of this cap are the standard 32-channel 10-20 layout
-        "X": robust_euclidean_align(X),
         "y": (d["task"] if join_epochs else d["task"][seq]).astype(np.int64),
         "seq": np.arange(len(d["task"])) if join_epochs else seq,
         "task": d["task"].astype(np.int64),
@@ -151,11 +152,56 @@ def load_subject(path: Path, n_channels: int, join_epochs: bool = False) -> dict
 _CACHE: dict = {}
 
 
-def load_all(data_dir: Path, subjects: list[str], n_channels: int, join_epochs: bool = False) -> dict:
-    key = (str(data_dir), tuple(subjects), n_channels, join_epochs)
-    if key not in _CACHE:
-        _CACHE[key] = {s: load_subject(data_dir / f"sub-{s}.npz", n_channels, join_epochs) for s in subjects}
+def load_all(data_dir: Path, subjects: list[str], n_channels: int, join_epochs: bool = False) -> tuple[dict, np.ndarray]:
+    """Per-subject metadata and one memory-mapped array holding every aligned epoch.
+
+    The aligned EEG is written once to ``<data_dir>/_cache_*/X.npy`` and opened
+    read-only by every worker, so the workers share one copy through the page
+    cache instead of each holding (and copying) the whole dataset in RAM.
+    ``meta[s]["rows"]`` is the (start, stop) row range of subject ``s``.
+    """
+    tag = hashlib.sha1(" ".join(subjects).encode()).hexdigest()[:10]
+    cache = data_dir / f"_cache_{n_channels}ch{'_join' if join_epochs else ''}_{tag}"
+    key = str(cache)
+    if key in _CACHE:
+        return _CACHE[key]
+    if not (cache / "meta.pkl").exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        meta, out, lo = {}, None, 0
+        counts = {}
+        for s in subjects:
+            with np.load(data_dir / f"sub-{s}.npz") as d:
+                counts[s] = len(d["task"]) if join_epochs else len(d["seq_of_epoch"])
+        for s in subjects:
+            X, meta[s] = load_subject(data_dir / f"sub-{s}.npz", n_channels, join_epochs)
+            if out is None:
+                out = np.lib.format.open_memmap(cache / "X.npy", mode="w+", dtype=np.float32,
+                                                shape=(sum(counts.values()),) + X.shape[1:])
+            out[lo:lo + len(X)] = X
+            meta[s]["rows"] = (lo, lo + len(X))
+            lo += len(X)
+        out.flush()
+        del out
+        with (cache / "meta.pkl").open("wb") as fh:
+            pickle.dump(meta, fh)
+    with (cache / "meta.pkl").open("rb") as fh:
+        meta = pickle.load(fh)
+    _CACHE[key] = (meta, np.load(cache / "X.npy", mmap_mode="r"))
     return _CACHE[key]
+
+
+class EpochRows:
+    """A set of rows of the shared epoch array, materialised one batch at a time."""
+
+    def __init__(self, array: np.ndarray, rows: np.ndarray) -> None:
+        self.array, self.rows = array, rows
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, k) -> torch.Tensor:
+        k = k.numpy() if isinstance(k, torch.Tensor) else k
+        return torch.from_numpy(np.ascontiguousarray(self.array[self.rows[k]]))
 
 
 def make_folds(subjects: list[str], k: int, n_val: int, seed: int = 0) -> list[dict]:
@@ -178,8 +224,8 @@ def balanced_accuracy(pred: np.ndarray, y: np.ndarray) -> float:
     return float(np.mean([(pred[y == c] == c).mean() for c in np.unique(y)]))
 
 
-def stack(data: dict, subjects: list[str], state_of: dict) -> tuple:
-    X = torch.from_numpy(np.concatenate([data[s]["X"] for s in subjects]))
+def stack(data: dict, subjects: list[str], state_of: dict, array: np.ndarray) -> tuple:
+    X = EpochRows(array, np.concatenate([np.arange(*data[s]["rows"]) for s in subjects]))
     y = torch.from_numpy(np.concatenate([data[s]["y"] for s in subjects]))
     S = torch.from_numpy(np.concatenate([state_of[s][data[s]["seq"]] for s in subjects]))
     sid = np.concatenate([np.full(len(data[s]["y"]), i) for i, s in enumerate(subjects)])
@@ -239,10 +285,10 @@ def run_job(job: tuple) -> dict:
     """One (fold, seed, condition): train one model. Runs in a worker process."""
     data_dir, subjects, fold, seed, cond, epochs, threads, n_eval_perm, n_channels, join = job
     torch.set_num_threads(threads)
-    data = load_all(Path(data_dir), subjects, n_channels, join)
+    data, array = load_all(Path(data_dir), subjects, n_channels, join)
     tr, va, te = fold["train"], fold["val"], fold["test"]
     every = tr + va + te
-    n_ch, n_t = data[tr[0]]["X"].shape[1:]
+    n_ch, n_t = array.shape[1:]
     rng = np.random.default_rng([fold["fold"], seed, TRAINED.index(cond)])
 
     if cond == "const":
@@ -254,19 +300,19 @@ def run_job(job: tuple) -> dict:
     mode = {"none": "none", "concat": "concat"}.get(cond, "film")
 
     t0 = time.time()
-    model, v, ep = train_one(mode, stack(data, tr, st), stack(data, va, st), n_ch, n_t, epochs, seed)
+    model, v, ep = train_one(mode, stack(data, tr, st, array), stack(data, va, st, array), n_ch, n_t, epochs, seed)
     out = {"fold": fold["fold"], "seed": seed, "cond": cond, "test_subjects": te, "acc": {}, "val": v, "epoch": ep}
 
     def permuted_test_acc(within_class: bool) -> list:
         """Average over fresh permutations of the test subjects' states."""
-        accs = [per_subject_bacc(model, *stack(data, te, shuffled_states(data, te, rng, within_class)))
+        accs = [per_subject_bacc(model, *stack(data, te, shuffled_states(data, te, rng, within_class), array))
                 for _ in range(n_eval_perm)]
         return np.mean(accs, axis=0).tolist()
 
     if cond in ("shuf", "class_shuf"):
         out["acc"][cond] = permuted_test_acc(cond == "class_shuf")
     else:
-        Xte, yte, Ste, ste = stack(data, te, st)
+        Xte, yte, Ste, ste = stack(data, te, st, array)
         out["acc"][cond] = per_subject_bacc(model, Xte, yte, Ste, ste).tolist()
     if cond == "true":
         out["acc"]["true>shuf"] = permuted_test_acc(False)
@@ -465,6 +511,8 @@ def main() -> None:
     ap.add_argument("--baseline-only", action="store_true",
                     help="train only the unconditioned EEGNet (to check the task is decodable at all)")
     ap.add_argument("--analysis-only", action="store_true", help="skip network training")
+    ap.add_argument("--summarise-only", action="store_true",
+                    help="train nothing; summarise the seeds that are complete in <out>.jobs.jsonl")
     ap.add_argument("--out", type=Path, default=ROOT / "checkpoints" / "pupil_film_ablation.json")
     args = ap.parse_args()
 
@@ -476,7 +524,7 @@ def main() -> None:
     excluded = {s: round(m, 3) for s, m in missing.items() if s not in subjects}
     if excluded:
         print(f"excluded for missing pupil data (> {args.max_pupil_missing:.0%} of sequences): {excluded}")
-    data = load_all(args.data, subjects, args.channels, args.join_epochs)
+    data, _ = load_all(args.data, subjects, args.channels, args.join_epochs)
     folds = make_folds(subjects, args.folds, args.val_subjects)
     n_seq = [len(d["task"]) for d in data.values()]
     summary = {
@@ -519,6 +567,13 @@ def main() -> None:
         results = [json.loads(ln) for ln in done_path.read_text().splitlines()] if done_path.exists() else []
         have = {(r["fold"], r["seed"], r["cond"]) for r in results}
         jobs = [j for j in jobs if (j[2]["fold"], j[3], j[4]) not in have]
+        if args.summarise_only:
+            n_per_seed = len(folds) * len(TRAINED)
+            complete = [sd for sd in range(args.seeds) if sum(r["seed"] == sd for r in results) == n_per_seed]
+            results = [r for r in results if r["seed"] in complete]
+            jobs = []
+            summary["seeds_summarised"] = complete
+            print(f"summarising complete seeds {complete} ({len(results)} jobs)")
         if have:
             print(f"resuming: {len(have)} jobs already done, {len(jobs)} to run")
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -533,6 +588,7 @@ def main() -> None:
             print(f"baseline mean balanced accuracy: {np.mean([np.mean(r['acc']['none']) for r in results]):.3f}")
             return
         summary.update(summarise(results, folds))
+        summary["seeds_summarised"] = sorted({r["seed"] for r in results})
         summary["total_time_s"] = time.time() - t0
         print("\nmean balanced accuracy over held-out subjects:")
         for c in CONDITIONS:
