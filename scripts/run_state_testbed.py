@@ -29,9 +29,13 @@ Conditions (each trains an EEGNet from scratch, jointly with its FiLM layers)
     true>shuf   the ``true`` model evaluated with permuted test states
                 (no extra training)
 
-Positive control (``--positive-control``): left/right-hand labels are swapped
-whenever arousal < 0. Only a model that reads the state can then separate the
-hands; it checks that the FiLM pathway works at all. It is artificial.
+Positive control (``--positive-control``): whenever arousal < 0 every label
+is replaced by ``(label + 2) mod 4``. A state-blind model then cannot tell a
+class from its partner, so its accuracy must fall; a model that reads the
+state can undo the relabelling. It checks that the FiLM pathway can use a
+state signal at all. It is artificial. (A first version swapped only the two
+hand classes; that was uninformative because left vs right hand is barely
+separable across simulated subjects to begin with.)
 
 Writes checkpoints/synthetic_state_testbed.json.
 
@@ -178,10 +182,9 @@ def run_job(job: dict) -> dict:
 
     y = data.y.copy()
     if job["positive_control"]:
-        # artificial: hand labels swap when arousal < 0 (classes 1 and 2)
+        # artificial: every label is relabelled (c -> c + 2 mod 4) when arousal < 0
         flip = data.state < 0
-        y[flip & (data.y == 1)] = 2
-        y[flip & (data.y == 2)] = 1
+        y[flip] = (data.y[flip] + 2) % 4
 
     X125 = data.X[:, :, ::2]
     split = {k: (torch.from_numpy(X125[m].copy()), torch.from_numpy(y[m])) for k, m in mask.items()}
