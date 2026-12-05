@@ -1,17 +1,36 @@
-"""Synthetic EEG generator for BCI experiments.
+"""Legacy sine-sum EEG generator. Deprecated: use ``brainnn.eeg.forward_sim``.
 
-Generates realistic multi-channel EEG with:
-- Physiological frequency bands (delta through gamma)
-- 1/f pink noise (characteristic of neural background activity)
-- Cross-frequency coupling (theta-gamma PAC)
-- Motor imagery patterns (Event-Related Desynchronization)
+Kept so that existing examples and dashboards keep running. It is a toy
+signal with class-dependent structure, not a model of EEG, and nothing that
+depends on EEG realism should be concluded from it. Measured defects
+(seed 0, 22 channels, 4 classes):
 
-Supports 3-channel (C3/Cz/C4) and 22-channel (BCI Competition IV) montages,
-with 2-class (left/right hand) or 4-class (left/right/feet/tongue) paradigms.
+- "ERD" adds power. The motor-imagery term subtracts a sinusoid that is
+  independent of the background alpha, so power adds: mu-band power at C4
+  during left-hand imagery is about 40% *higher* than in classes that leave
+  C4 alone. Real ERD is a decrease.
+- The class signal is a phase-locked template. That sinusoid always starts at
+  phase zero, so the class difference is an evoked waveform rather than an
+  induced power change.
+- Each band is one constant-amplitude sine per channel (envelope coefficient
+  of variation about 0.04; band-limited noise gives about 0.5).
+- No theta-gamma coupling in the signal. The gamma envelope follows a theta
+  sinusoid that is never added to the signal and is unrelated to the theta
+  component that is; measured phase-amplitude coupling equals a
+  trial-shuffled surrogate.
+- Spatial mixing is an in-place loop over channels, so the result depends on
+  channel order (the effective mixing matrix is asymmetric) and is not a
+  volume-conduction model.
+- Noise is spatially white; there are no subjects, sessions, artifacts or
+  drift.
+
+Supports 3-channel (C3/Cz/C4) and 22-channel montages, with 2-class
+(left/right hand) or 4-class (left/right/feet/tongue) paradigms.
 """
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -39,14 +58,19 @@ class SyntheticEEGConfig:
 
 
 class SyntheticMotorImagery:
-    """Generate synthetic motor imagery EEG data.
+    """Legacy toy generator (deprecated, see the module docstring).
 
-    Simulates Event-Related Desynchronization (ERD) in mu/beta rhythms
-    with realistic spatial patterns over motor cortex. Includes 1/f
-    background noise and cross-frequency coupling.
+    Produces class-dependent sinusoids on fixed channel groups plus 1/f
+    noise. For a physically grounded simulator with real ERD, subjects,
+    sessions and a known latent state use
+    :class:`brainnn.eeg.forward_sim.ForwardEEGSimulator`.
     """
 
     def __init__(self, config: SyntheticEEGConfig | None = None) -> None:
+        warnings.warn(
+            "SyntheticMotorImagery is a toy sine-sum generator and is deprecated; "
+            "use brainnn.eeg.forward_sim.ForwardEEGSimulator for anything that "
+            "depends on EEG realism.", DeprecationWarning, stacklevel=2)
         self.config = config or SyntheticEEGConfig()
         self.rng = np.random.default_rng(self.config.seed)
 

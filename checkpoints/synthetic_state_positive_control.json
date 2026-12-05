@@ -1,0 +1,249 @@
+{
+  "positive_control": {
+    "summary": {
+      "1.0": {
+        "n_seeds": 4,
+        "accuracy": {
+          "none": {
+            "mean": 0.26859375089406967,
+            "lo": 0.23172623362447095,
+            "hi": 0.30546126816366836
+          },
+          "true": {
+            "mean": 0.32078125327825546,
+            "lo": 0.2158254266402443,
+            "hi": 0.42573707991626664
+          },
+          "true>shuf": {
+            "mean": 0.27671875059604645,
+            "lo": 0.24648403525044968,
+            "hi": 0.3069534659416432
+          },
+          "shuffled": {
+            "mean": 0.2620312497019768,
+            "lo": 0.24458940300105095,
+            "hi": 0.2794730964029026
+          }
+        },
+        "gain_over_none": {
+          "true": {
+            "mean": 0.05218750238418579,
+            "lo": -0.07814701330219156,
+            "hi": 0.18252201807056315
+          },
+          "true>shuf": {
+            "mean": 0.008124999701976776,
+            "lo": -0.04947103433093587,
+            "hi": 0.06572103373488943
+          },
+          "shuffled": {
+            "mean": -0.0065625011920928955,
+            "lo": -0.04260822691719374,
+            "hi": 0.029483224533007946
+          }
+        },
+        "diag": {
+          "corr_ach_var": 0.22922269192648853,
+          "corr_ne_alpha": 0.09687223127634983,
+          "corr_da_const": 0.0,
+          "corr_precision": 0.13247975558396438,
+          "corr_value_gate": 0.0,
+          "proxy_r2": -0.407609442947286,
+          "bandpower_r2": -0.7971591791179176,
+          "bandpower_r2_within_subject": -0.3692504382797386,
+          "proxy_r2_within_subject": 0.08468411610752424
+        },
+        "true_minus_shuffled": {
+          "mean": 0.058750003576278687,
+          "lo": -0.042077596490074184,
+          "hi": 0.15957760364263157
+        },
+        "accuracy_by_state_third": {
+          "none": {
+            "low": 0.30992509363295884,
+            "high": 0.225187265917603
+          },
+          "true": {
+            "low": 0.3314606741573034,
+            "high": 0.33192883895131087
+          }
+        }
+      }
+    },
+    "runs": [
+      {
+        "seed": 0,
+        "effect": 1.0,
+        "positive_control": true,
+        "acc": {
+          "none": 0.3031249940395355,
+          "true": 0.25437501072883606,
+          "true>shuf": 0.2606250047683716,
+          "shuffled": 0.26499998569488525
+        },
+        "epoch": {
+          "none": 7,
+          "true": 9,
+          "shuffled": 7
+        },
+        "by_state": {
+          "none": {
+            "low": 0.33146067415730335,
+            "high": 0.2546816479400749
+          },
+          "true": {
+            "low": 0.26217228464419473,
+            "high": 0.24906367041198502
+          }
+        },
+        "diag": {
+          "corr_ach_var": 0.17229127481772075,
+          "corr_ne_alpha": 0.15001984434832263,
+          "corr_da_const": 0.0,
+          "corr_precision": 0.03880233955740584,
+          "corr_value_gate": 0.0,
+          "proxy_r2": -0.02297914317359373,
+          "bandpower_r2": -0.8666344371544477,
+          "bandpower_r2_within_subject": -0.12367473716625987,
+          "proxy_r2_within_subject": 0.03283254555319792
+        },
+        "time_s": 396.63506984710693
+      },
+      {
+        "seed": 1,
+        "effect": 1.0,
+        "positive_control": true,
+        "acc": {
+          "none": 0.25437501072883606,
+          "true": 0.2750000059604645,
+          "true>shuf": 0.2643750011920929,
+          "shuffled": 0.25437501072883606
+        },
+        "epoch": {
+          "none": 10,
+          "true": 6,
+          "shuffled": 11
+        },
+        "by_state": {
+          "none": {
+            "low": 0.27340823970037453,
+            "high": 0.2247191011235955
+          },
+          "true": {
+            "low": 0.29213483146067415,
+            "high": 0.27153558052434457
+          }
+        },
+        "diag": {
+          "corr_ach_var": 0.26896945758136614,
+          "corr_ne_alpha": 0.3106805933858006,
+          "corr_da_const": 0.0,
+          "corr_precision": -0.010243520788517585,
+          "corr_value_gate": 0.0,
+          "proxy_r2": -0.2911064853840968,
+          "bandpower_r2": -0.31892722197395407,
+          "bandpower_r2_within_subject": 0.22932353882217205,
+          "proxy_r2_within_subject": 0.10516432869996117
+        },
+        "time_s": 395.181067943573
+      },
+      {
+        "seed": 2,
+        "effect": 1.0,
+        "positive_control": true,
+        "acc": {
+          "none": 0.2606250047683716,
+          "true": 0.3881250023841858,
+          "true>shuf": 0.30250000953674316,
+          "shuffled": 0.2762500047683716
+        },
+        "epoch": {
+          "none": 3,
+          "true": 11,
+          "shuffled": 1
+        },
+        "by_state": {
+          "none": {
+            "low": 0.30711610486891383,
+            "high": 0.23220973782771537
+          },
+          "true": {
+            "low": 0.3539325842696629,
+            "high": 0.45318352059925093
+          }
+        },
+        "diag": {
+          "corr_ach_var": 0.22349929939882882,
+          "corr_ne_alpha": 0.08080841152455458,
+          "corr_da_const": 0.0,
+          "corr_precision": 0.17483294659691437,
+          "corr_value_gate": 0.0,
+          "proxy_r2": -0.4686764580835736,
+          "bandpower_r2": -0.5134060273268457,
+          "bandpower_r2_within_subject": -1.6811590932215137,
+          "proxy_r2_within_subject": 0.09180155416665547
+        },
+        "time_s": 323.37764024734497
+      },
+      {
+        "seed": 3,
+        "effect": 1.0,
+        "positive_control": true,
+        "acc": {
+          "none": 0.2562499940395355,
+          "true": 0.3656249940395355,
+          "true>shuf": 0.27937498688697815,
+          "shuffled": 0.2524999976158142
+        },
+        "epoch": {
+          "none": 5,
+          "true": 24,
+          "shuffled": 1
+        },
+        "by_state": {
+          "none": {
+            "low": 0.32771535580524347,
+            "high": 0.1891385767790262
+          },
+          "true": {
+            "low": 0.41760299625468167,
+            "high": 0.3539325842696629
+          }
+        },
+        "diag": {
+          "corr_ach_var": 0.25213073590803836,
+          "corr_ne_alpha": -0.1540199241532785,
+          "corr_da_const": 0.0,
+          "corr_precision": 0.3265272569700549,
+          "corr_value_gate": 0.0,
+          "proxy_r2": -0.8476756851478799,
+          "bandpower_r2": -1.4896690300164228,
+          "bandpower_r2_within_subject": 0.09850853844664709,
+          "proxy_r2_within_subject": 0.1089380360102824
+        },
+        "time_s": 319.92840600013733
+      }
+    ],
+    "protocol": {
+      "seeds": 4,
+      "epochs": 25,
+      "trials_per_session": 100,
+      "subjects": {
+        "train": 12,
+        "val": 3,
+        "test": 8
+      },
+      "model": "EEGNet-8,2 (125 Hz, kernel 64, dropout 0.5) + FiLM after both blocks",
+      "state_effects_at_1": {
+        "alpha_amp": 0.25,
+        "mu_amp": 0.1,
+        "erd_depth": 0.25,
+        "exponent": 0.1,
+        "noise": 0.15
+      },
+      "ci": "t-based 95% across seeds; gains are paired within seed"
+    },
+    "total_time_s": 720.2947070598602
+  },
+  "caveat": "Simulation of an assumption: the state effects are modelling choices, not measurements. Results hold for this simulator, not for the brain."
+}
