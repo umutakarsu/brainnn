@@ -11,24 +11,37 @@ What is simulated
     ``scripts/build_synthetic_leadfield.py`` and shipped as a small ``.npz``.
 
     - Aperiodic background: spatially smooth cortical activity over the whole
-      cortex with a 1/f^chi spectrum.
+      cortex with a 1/f^chi spectrum, plus extra aperiodic activity at the
+      reference site (``ref_site_ratio``; phenomenological, tuned so the
+      channel covariance has the dominant common mode seen in the recordings).
     - Sensorimotor rhythms: bursty (narrow-band noise, slowly gated) mu and
-      beta in six patches: hand knob, foot area and face/tongue area of each
+      beta in six gyral-crown patches: hand, foot and face/tongue area of each
       hemisphere.
     - Posterior alpha: bursty alpha in occipito-parietal patches.
-    - Motor imagery: after the cue the *amplitude* of the mu/beta sources in
-      the task-relevant patch is multiplied by ``1 - depth`` (event-related
-      desynchronisation, ERD). Hand imagery is contralateral-dominant with a
-      weaker ipsilateral ERD; feet and tongue desynchronise their own patches
-      and slightly enhance the hand areas (surround ERS).
+    - Motor imagery: after the cue the *amplitude* of the mu/beta sources is
+      multiplied by ``1 - weight * depth`` (event-related desynchronisation,
+      ERD, for positive weights). Hand imagery: contralateral ERD with a
+      weaker ipsilateral one. Feet and tongue: ERD in their own patches, mu
+      enhancement in the hand areas and a posterior alpha increase, as in the
+      group maps of BNCI2014_001. Each subject perturbs this pattern
+      (``pattern_idiosyncrasy``), so part of what separates the classes within
+      a subject does not transfer to other subjects.
     - Noise: electrode noise at every electrode *including the reference*
       (so it is spatially correlated after referencing), tonic and burst
       EMG, blinks and slow drift. EMG, blinks and drift use phenomenological
       scalp patterns, not the forward model.
     - Subjects differ in patch location and orientation, rhythm frequency and
-      amplitude, ERD depth, aperiodic exponent, background source map and
-      gain. Sessions differ in channel gains, noise level and rhythm
+      amplitude, ERD depth and pattern, aperiodic exponent, background source
+      map and gain. Sessions differ in channel gains, noise level and rhythm
       amplitude.
+
+Calibration
+    Amplitudes, the class pattern weights, ERD depth and its variability,
+    and the anatomical jitter were tuned by hand (simulator seed 0) until
+    spectra, ERD maps, covariance eigenspectrum and CSP+LDA accuracy were
+    close to BNCI2014_001. ``scripts/check_synthetic_realism.py`` reports the
+    comparison on a different seed. The state effects were not calibrated to
+    anything; they are assumptions.
 
 Latent state
     Each trial has a scalar ``arousal`` (roughly unit variance): subject
@@ -41,9 +54,10 @@ Latent state
 What this is not
     The state effects are assumptions with adjustable sizes. The simulator is
     a controlled testbed for decoding methods; results obtained on it say what
-    would follow *if* EEG behaved this way, not that it does. Known gaps are
-    listed in the README section proposed with this module and measured by
-    ``scripts/check_synthetic_realism.py``.
+    would follow *if* EEG behaved this way, not that it does. Not modelled:
+    evoked responses to the cue, non-sinusoidal mu and its harmonics,
+    travelling or coupled sources, continuity between trials, eye movements
+    other than blinks, line noise, bad channels.
 
 Trials within a session are generated independently given their parameters;
 only the arousal trajectory links them.
@@ -72,9 +86,11 @@ REFERENCE_CH = "M1"  # left mastoid
 CLASS_NAMES = ("feet", "left_hand", "right_hand", "tongue")
 
 # Patch centres in fsaverage surface-RAS millimetres (approximately MNI).
-# Approximate anatomical landmarks, not fitted to data: hand knob of the
-# precentral gyrus, paracentral lobule (foot), ventral precentral gyrus
-# (face/tongue), and occipito-parietal alpha generators.
+# Approximate anatomical landmarks written down from memory of the motor
+# homunculus, not taken from an atlas or fitted to data: hand area of the
+# central region, paracentral lobule (foot), ventral precentral gyrus
+# (face/tongue), and occipito-parietal alpha generators. Each subject jitters
+# them, and patches use the nearest gyral-crown vertices.
 SMR_PATCHES = {
     "hand_L": (-38.0, -24.0, 58.0),
     "hand_R": (38.0, -24.0, 58.0),
@@ -158,8 +174,8 @@ class ForwardSimConfig:
     burst_rate_hz: float = 0.8      # gate bandwidth
 
     # --- motor imagery ---
-    erd_depth_mean: float = 0.4    # amplitude reduction, subject mean
-    erd_depth_sd: float = 0.2      # across subjects (truncated to [0.02, 0.8])
+    erd_depth_mean: float = 0.5    # amplitude reduction, subject mean
+    erd_depth_sd: float = 0.12     # across subjects (truncated to [0.02, 0.8])
     erd_class_sd: float = 0.6      # log-normal, subject x class skill
     pattern_idiosyncrasy: float = 0.5  # SD of a per-subject perturbation of the class
                                     # pattern (every class x patch weight): individual

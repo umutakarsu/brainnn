@@ -102,14 +102,15 @@ class FiLMEEGNet(nn.Module):
         return n.fc(x.flatten(1))
 
 
-def accuracy(model, X, y, s=None, batch: int = 512) -> float:
+def predict(model, X, s=None, batch: int = 512) -> torch.Tensor:
     model.eval()
-    correct = 0
     with torch.no_grad():
-        for i in range(0, len(X), batch):
-            out = model(X[i:i + batch], None if s is None else s[i:i + batch])
-            correct += (out.argmax(-1) == y[i:i + batch]).sum().item()
-    return correct / len(X)
+        return torch.cat([model(X[i:i + batch], None if s is None else s[i:i + batch]).argmax(-1)
+                          for i in range(0, len(X), batch)])
+
+
+def accuracy(model, X, y, s=None) -> float:
+    return float((predict(model, X, s) == y).float().mean())
 
 
 def train(split: dict, states: dict | None, epochs: int, seed: int, extra_eval: dict | None = None) -> dict:
@@ -137,7 +138,9 @@ def train(split: dict, states: dict | None, epochs: int, seed: int, extra_eval: 
         sched.step()
         val = accuracy(model, Xva, yva, st("val"))
         if val > best["val"]:   # test accuracy is recorded, never selected on
-            best = {"val": val, "test": accuracy(model, Xte, yte, st("test")), "epoch": epoch + 1}
+            hit = predict(model, Xte, st("test")) == yte
+            best = {"val": val, "test": float(hit.float().mean()), "epoch": epoch + 1,
+                    "hit": hit.numpy()}
             for name, s_alt in (extra_eval or {}).items():
                 best[name] = accuracy(model, Xte, yte, s_alt)
     return best
@@ -210,12 +213,19 @@ def run_job(job: dict) -> dict:
     if job["conditions"]:
         conditions = {k: v for k, v in conditions.items() if k in job["conditions"]}
 
-    res = {"seed": seed, "effect": effect, "positive_control": job["positive_control"], "acc": {}, "epoch": {}}
+    res = {"seed": seed, "effect": effect, "positive_control": job["positive_control"], "acc": {}, "epoch": {},
+           "by_state": {}}
     for name, states in conditions.items():
         extra = {"true>shuf": as_states(permuted(a))["test"]} if name == "true" else None
         out = train(split, states, job["epochs"], seed, extra)
         res["acc"][name] = out["test"]
         res["epoch"][name] = out["epoch"]
+        if name in ("none", "true"):
+            # accuracy in the lowest and highest third of true test-set arousal
+            a_te = data.state[mask["test"]]
+            lo, hi = np.quantile(a_te, [1 / 3, 2 / 3])
+            res["by_state"][name] = {"low": float(out["hit"][a_te <= lo].mean()),
+                                     "high": float(out["hit"][a_te >= hi].mean())}
         if extra:
             res["acc"]["true>shuf"] = out["true>shuf"]
 
@@ -263,6 +273,8 @@ def summarise(rows: list[dict]) -> dict:
         block = {"n_seeds": len(rs), "accuracy": {}, "gain_over_none": {}, "diag": {}}
         base = np.array([r["acc"]["none"] for r in rs]) if "none" in rs[0]["acc"] else None
         for cond in rs[0]["acc"]:
+            if any(cond not in r["acc"] for r in rs):
+                continue
             v = np.array([r["acc"][cond] for r in rs])
             block["accuracy"][cond] = dict(zip(("mean", "lo", "hi"), ci95(v)))
             if base is not None and cond != "none":
@@ -272,6 +284,9 @@ def summarise(rows: list[dict]) -> dict:
             block["true_minus_shuffled"] = dict(zip(("mean", "lo", "hi"), ci95(d)))
         for k in rs[0]["diag"]:
             block["diag"][k] = float(np.mean([r["diag"][k] for r in rs]))
+        block["accuracy_by_state_third"] = {
+            c: {t: float(np.mean([r["by_state"][c][t] for r in rs])) for t in ("low", "high")}
+            for c in rs[0].get("by_state", {}) if all(c in r.get("by_state", {}) for r in rs)}
         out[str(effect)] = block
     return out
 
@@ -289,6 +304,8 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--conditions", nargs="*", default=None)
     ap.add_argument("--positive-control", action="store_true")
+    ap.add_argument("--merge", action="store_true",
+                    help="add the requested conditions to runs already in --out")
     ap.add_argument("--out", type=Path, default=ROOT / "checkpoints" / "synthetic_state_testbed.json")
     args = ap.parse_args()
 
@@ -297,16 +314,40 @@ def main() -> None:
                  conditions=args.conditions, positive_control=args.positive_control)
             for s in range(args.seeds) for e in args.effects]
     t0 = time.time()
+    # Finished jobs are appended to a .partial file so an interrupted run can
+    # be resumed with the same arguments.
+    partial = args.out.with_suffix(".partial.jsonl")
+    tag = json.dumps([args.epochs, args.trials, args.n_train, args.n_val, args.n_test,
+                      args.conditions, args.positive_control])
     rows = []
+    if partial.exists():
+        rows = [r for r in map(json.loads, partial.read_text().splitlines()) if r.pop("_tag") == tag]
+        done = {(r["seed"], r["effect"]) for r in rows}
+        jobs = [j for j in jobs if (j["seed"], j["effect"]) not in done]
+        print(f"resuming: {len(rows)} jobs on file, {len(jobs)} to run", flush=True)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for r in pool.map(run_job, jobs):
             rows.append(r)
+            with partial.open("a") as fh:
+                fh.write(json.dumps({**r, "_tag": tag}) + "\n")
             print(f"seed {r['seed']} effect {r['effect']:<4} "
                   + " ".join(f"{k}={v:.3f}" for k, v in r["acc"].items())
                   + f"  ({r['time_s']:.0f}s)", flush=True)
 
     key = "positive_control" if args.positive_control else "sweep"
     result = json.loads(args.out.read_text()) if args.out.exists() else {}
+    if args.merge and key in result:
+        # add conditions to runs already on file (same seed and effect size =>
+        # same simulated data, so the stored baselines stay valid)
+        new = {(r["seed"], r["effect"]): r for r in rows}
+        rows = result[key]["runs"]
+        for r in rows:
+            extra = new.pop((r["seed"], r["effect"]), None)
+            if extra:
+                r["acc"].update(extra["acc"])
+                r["epoch"].update(extra["epoch"])
+                r.setdefault("by_state", {}).update(extra["by_state"])
+        assert not new, f"--merge: no stored run for {sorted(new)}"
     result[key] = {
         "summary": summarise(rows), "runs": rows,
         "protocol": {
@@ -321,6 +362,7 @@ def main() -> None:
     result["caveat"] = ("Simulation of an assumption: the state effects are modelling choices, "
                         "not measurements. Results hold for this simulator, not for the brain.")
     args.out.write_text(json.dumps(result, indent=2))
+    partial.unlink(missing_ok=True)
 
     print(f"\n[{key}] accuracy, mean over {args.seeds} seeds [95% CI]; gain = paired difference vs none")
     for effect, b in result[key]["summary"].items():
