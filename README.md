@@ -59,6 +59,23 @@ Euclidean alignment helps on 7 of 9 subjects. The EEGNet rows hold one training 
 
 Reproduce: `python scripts/run_eegnet_loso.py` (about 30 min on CPU) writes `checkpoints/eegnet_loso.json`.
 
+### Could that test have detected an effect? A simulated answer
+
+[`brainnn.eeg.forward_sim`](src/brainnn/eeg/forward_sim.py) simulates motor-imagery EEG from cortical sources through an MNE forward model, with a per-trial arousal state that is known because it is generated. Against the real dataset it matches amplitude, aperiodic exponent, covariance structure and within-subject accuracy (EEGNet 61.8% against 63.5% real), but is harder across subjects (36.4% against 46.7%) and gets the lateralisation of the beta rhythm wrong.
+
+In this simulator the state's influence on the signal can be dialled up, and conditioning on the *true* state tested (8 seeds):
+
+| State effect size | No conditioning | Gain from true state [95% CI] | Gain from EEG-derived proxies |
+|---|---:|---:|---:|
+| 0 (negative control) | 40.6% | +0.4 [−2.4, +3.1] | +0.4 [−2.0, +2.8] |
+| 1 (assumed size) | 39.5% | +0.6 [−1.8, +3.1] | +0.3 [−1.9, +2.4] |
+| 2 | 37.4% | +2.1 [−0.6, +4.7] | −1.0 [−3.3, +1.3] |
+| 4 | 32.4% | +3.8 [+1.2, +6.4] | +1.3 [−1.0, +3.6] |
+
+Conditioning helps only when the state distorts the signal at four times the size assumed, loses about half of that gain when the state is measured at r = 0.9, and the proxies used in the real-data ablation show no detectable gain at any size. So the real-data null is what this simulator predicts for any modest state effect read through those proxies: that test could not have detected the effect, which is different from showing there is none. Two cautions. This is a simulation of an assumption about how arousal changes EEG, not evidence about the brain, and its resolution is about ±2.5 points. And an artificial positive control, where the state flips the labels outright, was learned in only 2 of 4 seeds, so this conditioning architecture is not a dependable detector even of a strong effect.
+
+The older `eeg.synthetic` generator is deprecated: measured, its "desynchronization" added 41% power instead of removing it, and its advertised phase-amplitude coupling was absent.
+
 ## The dashboard
 
 An interactive Streamlit dashboard walks through the full pipeline — raw EEG, frequency content, baseline prediction, attention heatmaps, per-layer "logit lens" trajectory, neuromodulator-conditioned prediction, and a focused-vs-tired state comparison. The conditioning head in the dashboard is untrained, so that last panel shows the layout of the comparison, not an effect: both states currently give identical predictions.
@@ -321,6 +338,7 @@ Percepts are achromatic phosphenes, not colours. Two findings came out of puttin
 - [x] Cross-subject transformer prototype with LOSO evaluation
 - [x] FiLM neuromodulator conditioning (Dayan-corrected)
 - [x] Shuffle-control ablation run under LOSO — null result with EEG-derived state proxies
+- [x] Forward-model EEG simulator with a known state; shows the first ablation could not have detected a modest effect
 - [ ] Re-test conditioning with an independent state signal and joint training
 - [x] Interactive dashboard with attention + logit lens visualization
 - [x] Peter Dayan design review
