@@ -14,7 +14,7 @@
 **Where things stand**
 
 - **Cross-subject decoding works, modestly.** The transformer reaches 40.0% on unseen subjects; a standard EEGNet baseline with Euclidean alignment reaches 51.3% under a stricter protocol, and is the number to beat.
-- **Neuromodulator conditioning does not help yet.** The first shuffle-control ablation is a clean null: true, shuffled and constant states all give 39.7%. The state was estimated from the same EEG epoch with hand-built proxies, so this tests the current implementation, not the idea. A fair test needs an independent state signal.
+- **Neuromodulator conditioning has not helped in two tests.** With states estimated from the same EEG, true, shuffled and constant states all give 39.7%. With an independently measured state (pupil size, 53 subjects), conditioning gains 2.1 points, but shuffling the state within class does as well, so the gain is label leakage rather than trial-specific state. A simulation with a known state suggests the first test could not have detected a modest effect; the pupil signal in the second was a weak index of arousal. The idea is unsupported so far, not refuted.
 - **The attention model reproduces published behavioural signatures in part.** ADHD phenotypes give the reaction-time ordering τ > σ > μ with τ overproduced, and the first comparison with adult participant data (UCLA CNP) shows no ADHD-control difference to explain. Sleep deprivation gives the published sensitivity ordering of PVT metrics, with effect sizes about twice too large and no effect of partial sleep restriction.
 
 ---
@@ -58,6 +58,22 @@ The transformer is not the strongest model on this benchmark. A compact CNN ([EE
 Euclidean alignment helps on 7 of 9 subjects. The EEGNet rows hold one training subject out per fold to choose the stopping epoch, so they train on 7 subjects rather than 8 and never select on test labels; input is decimated to 125 Hz; single seed. Euclidean alignment uses the held-out subject's own unlabelled trials, so that row is transductive rather than strictly zero-shot. The gap is consistent with the transformer overfitting its training subjects. For any downstream claim the stronger baseline is the one to beat, and the transformer is kept mainly because the dashboard's attention and logit-lens views depend on it.
 
 Reproduce: `python scripts/run_eegnet_loso.py` (about 30 min on CPU) writes `checkpoints/eegnet_loso.json`.
+
+### Second ablation, with a measured state
+
+The first ablation estimated the state from the same EEG it conditioned. This one uses a state measured independently: pupil size. On [OpenNeuro ds003838](https://openneuro.org/datasets/ds003838) (EEG with pupillometry during a digit-span task; 53 of 64 usable subjects after a pupil-quality rule fixed before any model was trained), an EEGNet decodes memory trials from passive-listening trials, with a FiLM layer trained jointly with the backbone and conditioned on pupil size in the 2 s before the sequence starts ([`scripts/run_pupil_film_ablation.py`](scripts/run_pupil_film_ablation.py); 5 folds over subjects, 3 seeds).
+
+| Condition | Balanced accuracy [95% CI], chance 50% |
+|---|---:|
+| No conditioning | 58.9% [57.5, 60.3] |
+| Constant state | 58.7% [57.3, 60.2] |
+| True pupil state | 60.5% [59.1, 62.0] |
+| State shuffled across trials | 58.4% [57.0, 59.8] |
+| State shuffled within class | 61.0% [59.6, 62.4] |
+
+True state beats shuffled state by 2.1 points [1.3, 3.0], in all five folds. But shuffling the state *within class* does just as well, and true minus within-class-shuffled is −0.5 points [−0.9, −0.1]. The gain is therefore class information carried by the pupil, not trial-specific state: memory and listening blocks are announced in advance and differ in how variable pre-trial pupil size is (a quadratic pupil-only classifier reaches 56.7%, a linear one is at chance). The design could have detected a trial-specific benefit of about 0.6 points. A positive control on synthetic data with a built-in state effect shows the pipeline does find one when it exists (89.4% against 79.0% shuffled).
+
+So this is a second negative, and a tighter one, for this state signal and this task. It still does not settle the idea, because the pupil measure turned out to be a weak index of tonic arousal here: it barely carries over from one sequence to the next (lag-1 autocorrelation 0.17) and shows no reliable relation to posterior alpha or to recall. A decisive test needs a state that is manipulated or slow-moving, and a label that the state cannot leak. Limits: 15 training epochs instead of the planned 25, no artifact removal, and only the first 32 of 63 channels.
 
 ### Could that test have detected an effect? A simulated answer
 
@@ -339,7 +355,8 @@ Percepts are achromatic phosphenes, not colours. Two findings came out of puttin
 - [x] FiLM neuromodulator conditioning (Dayan-corrected)
 - [x] Shuffle-control ablation run under LOSO — null result with EEG-derived state proxies
 - [x] Forward-model EEG simulator with a known state; shows the first ablation could not have detected a modest effect
-- [ ] Re-test conditioning with an independent state signal and joint training
+- [x] Re-test conditioning with a measured state (pupil) and joint training: gain is class leakage, no trial-specific benefit
+- [ ] Test conditioning with a manipulated or slow-moving state and a leak-free label
 - [x] Interactive dashboard with attention + logit lens visualization
 - [x] Peter Dayan design review
 - [x] Independent literature synthesis
