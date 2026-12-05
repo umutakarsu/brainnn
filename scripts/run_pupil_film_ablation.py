@@ -369,27 +369,57 @@ def logistic_fit(X: np.ndarray, y: np.ndarray, steps: int = 500) -> np.ndarray:
     return w
 
 
+def pupil_features(d: dict, kind: str) -> np.ndarray:
+    """Pupil-only classifier inputs: the state as given, or simple nonlinear expansions of it."""
+    z, m = d["state_seq"][:, 0].astype(float), d["state_seq"][:, 1].astype(float)
+    if kind == "linear":
+        return np.c_[z, m]
+    if kind == "quadratic":
+        return np.c_[z, z ** 2, m]
+    edges = [-1.5, -0.75, -0.25, 0.25, 0.75, 1.5]                 # "binned"
+    return np.c_[np.eye(len(edges) + 1)[np.digitize(z, edges)][:, 1:], m]
+
+
 def pupil_only(data: dict, folds: list[dict]) -> dict:
-    """How well does the pre-trial pupil state alone predict the class label?"""
-    per_subject = {}
-    for f in folds:
-        tr = f["train"] + f["val"]
-        w = logistic_fit(np.concatenate([data[s]["state_seq"] for s in tr]).astype(float),
-                         np.concatenate([data[s]["task"] for s in tr]).astype(float))
-        for s in f["test"]:
-            A = np.c_[data[s]["state_seq"].astype(float), np.ones(len(data[s]["task"]))]
-            per_subject[s] = balanced_accuracy((A @ w > 0).astype(int), data[s]["task"])
+    """How well does the pre-trial pupil state alone predict the class label?
+
+    A linear read-out can miss a leak that a FiLM generator (an MLP) can use,
+    so the same cross-subject test is repeated with quadratic and binned
+    versions of the state. The class-conditional spread of the state is
+    reported as well, because a difference in spread is exactly what a
+    quadratic read-out picks up.
+    """
+    out = {}
+    for kind in ("linear", "quadratic", "binned"):
+        per_subject = {}
+        for f in folds:
+            tr = f["train"] + f["val"]
+            w = logistic_fit(np.concatenate([pupil_features(data[s], kind) for s in tr]),
+                             np.concatenate([data[s]["task"] for s in tr]).astype(float))
+            for s in f["test"]:
+                A = np.c_[pupil_features(data[s], kind), np.ones(len(data[s]["task"]))]
+                per_subject[s] = balanced_accuracy((A @ w > 0).astype(int), data[s]["task"])
+        vals = np.array(list(per_subject.values()))
+        out[f"cross_subject_balanced_accuracy_{kind}"] = {
+            **mean_ci(vals), "p_vs_chance": float(stats.ttest_1samp(vals, 0.5).pvalue)}
+        if kind == "linear":
+            out["per_subject_balanced_accuracy"] = per_subject
     aucs = {s: auc(d["z"], d["task"]) for s, d in data.items()}
     # same question for the label that is NOT announced in advance (sequence length)
     len_r = {s: float(stats.spearmanr(d["z"][np.isfinite(d["z"])], d["length"][np.isfinite(d["z"])])[0])
              for s, d in data.items()}
-    return {
-        "cross_subject_balanced_accuracy": mean_ci(list(per_subject.values())),
+    out.update({
+        "cross_subject_balanced_accuracy": out["cross_subject_balanced_accuracy_linear"],
         "within_subject_auc_memory_vs_control": mean_ci(list(aucs.values())),
         "within_subject_abs_auc_minus_half": float(np.nanmean(np.abs(np.array(list(aucs.values())) - 0.5))),
+        "state_variance_memory": float(np.mean([np.nanvar(d["z"][d["task"] == 1]) for d in data.values()])),
+        "state_variance_control": float(np.mean([np.nanvar(d["z"][d["task"] == 0]) for d in data.values()])),
+        "state_missing_memory": float(np.mean([np.mean(~np.isfinite(d["z"][d["task"] == 1])) for d in data.values()])),
+        "state_missing_control": float(np.mean([np.mean(~np.isfinite(d["z"][d["task"] == 0])) for d in data.values()])),
         "spearman_pupil_vs_sequence_length": mean_ci(list(len_r.values())),
-        "per_subject_auc": aucs, "per_subject_balanced_accuracy": per_subject,
-    }
+        "per_subject_auc": aucs,
+    })
+    return out
 
 
 def sanity(data: dict) -> dict:
@@ -455,31 +485,48 @@ def sanity(data: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 def summarise(jobs_out: list[dict], folds: list[dict]) -> dict:
-    seeds = sorted({j["seed"] for j in jobs_out})
-    # per-subject accuracy, averaged over seeds
+    """Summarise every (fold, seed) cell in which all conditions were trained.
+
+    Contrasts are always paired within a cell. A subject's accuracy is the
+    mean over the seeds available for its fold, and a fold's accuracy the mean
+    over its seeds, so an interrupted run (some folds with fewer seeds) is
+    summarised without mixing unpaired numbers.
+    """
+    cells = sorted({(j["fold"], j["seed"]) for j in jobs_out})
+    cells = [c for c in cells if {j["cond"] for j in jobs_out if (j["fold"], j["seed"]) == c} == set(TRAINED)]
+    jobs_out = [j for j in jobs_out if (j["fold"], j["seed"]) in cells]
+    seeds = sorted({sd for _, sd in cells})
+    fold_ids = sorted({f for f, _ in cells})
     subj = {c: {} for c in CONDITIONS}
-    fold_acc = {c: np.zeros((len(folds), len(seeds))) for c in CONDITIONS}
+    cell_acc = {c: {} for c in CONDITIONS}
     for j in jobs_out:
         for c, acc in j["acc"].items():
-            fold_acc[c][j["fold"], seeds.index(j["seed"])] = np.mean(acc)
+            cell_acc[c][(j["fold"], j["seed"])] = float(np.mean(acc))
             for s, a in zip(j["test_subjects"], acc):
                 subj[c].setdefault(s, []).append(a)
     subj_mean = {c: {s: float(np.mean(v)) for s, v in subj[c].items()} for c in CONDITIONS}
     order = sorted(subj_mean["none"])
+    full_seeds = [sd for sd in seeds if all((f, sd) in cells for f in range(len(folds)))]
+
+    def seed_means(c: str) -> list:
+        return [float(np.mean([cell_acc[c][(f, sd)] for f in range(len(folds))])) for sd in full_seeds]
 
     def contrast(a: str, b: str) -> dict:
         ds_ = np.array([subj_mean[a][s] - subj_mean[b][s] for s in order])
-        df = (fold_acc[a] - fold_acc[b]).mean(axis=1)
+        df = np.array([np.mean([cell_acc[a][c] - cell_acc[b][c] for c in cells if c[0] == f]) for f in fold_ids])
         return {"by_subject": {**mean_ci(ds_), "n_positive": int((ds_ > 0).sum())},
                 "by_fold": {**mean_ci(df), "n_positive": int((df > 0).sum())},
-                "per_seed_mean_diff": (fold_acc[a] - fold_acc[b]).mean(axis=0).tolist()}
+                "per_seed_mean_diff": (np.array(seed_means(a)) - np.array(seed_means(b))).tolist()}
 
     return {
+        "cells_summarised_fold_seed": [list(c) for c in cells],
+        "complete_seeds": full_seeds,
+        "n_subjects_summarised": len(order),
         "mean_balanced_accuracy": {c: mean_ci([subj_mean[c][s] for s in order]) for c in CONDITIONS},
-        "seed_sd_of_mean": {c: float(fold_acc[c].mean(axis=0).std(ddof=1)) if len(seeds) > 1 else 0.0
+        "seed_sd_of_mean": {c: float(np.std(seed_means(c), ddof=1)) if len(full_seeds) > 1 else 0.0
                             for c in CONDITIONS},
         "contrasts": {f"{a}_minus_{b}": contrast(a, b) for a, b in CONTRASTS},
-        "per_fold_seed": {c: fold_acc[c].tolist() for c in CONDITIONS},
+        "per_fold_seed": {c: {f"{f},{sd}": v for (f, sd), v in cell_acc[c].items()} for c in CONDITIONS},
         "per_subject": subj_mean,
         "stopping_epoch_mean": {c: float(np.mean([j["epoch"] for j in jobs_out if j["cond"] == c]))
                                 for c in TRAINED},
@@ -512,7 +559,7 @@ def main() -> None:
                     help="train only the unconditioned EEGNet (to check the task is decodable at all)")
     ap.add_argument("--analysis-only", action="store_true", help="skip network training")
     ap.add_argument("--summarise-only", action="store_true",
-                    help="train nothing; summarise the seeds that are complete in <out>.jobs.jsonl")
+                    help="train nothing; summarise the complete (fold, seed) cells in <out>.jobs.jsonl")
     ap.add_argument("--out", type=Path, default=ROOT / "checkpoints" / "pupil_film_ablation.json")
     args = ap.parse_args()
 
@@ -549,8 +596,10 @@ def main() -> None:
     po = summary["pupil_only"]
     print(f"{len(subjects)} subjects, {int(np.sum(n_seq))} sequences, "
           f"pupil missing {summary['pupil_missing_fraction']:.1%}")
-    print(f"pupil-only balanced acc {po['cross_subject_balanced_accuracy']['mean']:.3f}, "
-          f"within-subject AUC {po['within_subject_auc_memory_vs_control']['mean']:.3f}")
+    print("pupil-only balanced acc: " + ", ".join(
+        f"{k} {po['cross_subject_balanced_accuracy_' + k]['mean']:.3f}" for k in ("linear", "quadratic", "binned"))
+          + f"; within-subject AUC {po['within_subject_auc_memory_vs_control']['mean']:.3f}; state variance "
+          f"memory {po['state_variance_memory']:.2f} vs control {po['state_variance_control']:.2f}")
     for k, v in summary["pupil_eeg_sanity"]["spearman_r_across_sequences_within_subject"].items():
         if v["n"] > 1:
             print(f"  {'' if 'NOT_PUPIL' in k else 'pupil vs '}{k}: r={v['mean']:+.3f} [{v['ci_low']:+.3f}, {v['ci_high']:+.3f}] "
@@ -568,12 +617,8 @@ def main() -> None:
         have = {(r["fold"], r["seed"], r["cond"]) for r in results}
         jobs = [j for j in jobs if (j[2]["fold"], j[3], j[4]) not in have]
         if args.summarise_only:
-            n_per_seed = len(folds) * len(TRAINED)
-            complete = [sd for sd in range(args.seeds) if sum(r["seed"] == sd for r in results) == n_per_seed]
-            results = [r for r in results if r["seed"] in complete]
             jobs = []
-            summary["seeds_summarised"] = complete
-            print(f"summarising complete seeds {complete} ({len(results)} jobs)")
+            print(f"summarising {len(results)} finished jobs without training")
         if have:
             print(f"resuming: {len(have)} jobs already done, {len(jobs)} to run")
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -588,7 +633,6 @@ def main() -> None:
             print(f"baseline mean balanced accuracy: {np.mean([np.mean(r['acc']['none']) for r in results]):.3f}")
             return
         summary.update(summarise(results, folds))
-        summary["seeds_summarised"] = sorted({r["seed"] for r in results})
         summary["total_time_s"] = time.time() - t0
         print("\nmean balanced accuracy over held-out subjects:")
         for c in CONDITIONS:
@@ -597,7 +641,9 @@ def main() -> None:
         for name, c in summary["contrasts"].items():
             s = c["by_subject"]
             print(f"  {name}: {s['mean']:+.4f} [{s['ci_low']:+.4f}, {s['ci_high']:+.4f}] "
-                  f"p={s['p']:.3f}  MDE80={s['mde_80']:.4f}  ({s['n_positive']}/{s['n']} subjects positive)")
+                  f"p={s['p']:.3f}  MDE80={s['mde_80']:.4f}  ({s['n_positive']}/{s['n']} subjects positive); "
+                  f"by fold {c['by_fold']['mean']:+.4f} [{c['by_fold']['ci_low']:+.4f}, "
+                  f"{c['by_fold']['ci_high']:+.4f}] ({c['by_fold']['n_positive']}/{c['by_fold']['n']})")
 
     args.out.write_text(json.dumps(summary, indent=2))
     print(f"saved {args.out}")
