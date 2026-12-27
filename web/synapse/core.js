@@ -2,7 +2,37 @@
 
 /* =============================================================== content */
 const GROUPS = ["Nicotine", "Alcohol and sedatives", "Opioids", "Stimulants", "Cannabis", "Psychedelics and dissociatives"];
-const STAGES = ["First days", "First weeks", "Months", "A year on"];
+const STAGES = ["First days", "First weeks", "First months", "One year", "Two years"];
+
+/* What each substance is called in a sentence. */
+const SHORT = { nicotine: "nicotine", alcohol: "alcohol", benzos: "the medicine", ghb: "GHB", gabapentinoids: "the medicine", inhalants: "the solvent",
+  heroin: "heroin", fentanyl: "fentanyl", rxopioids: "the painkiller", kratom: "kratom", cocaine: "cocaine", meth: "meth", rxstim: "the stimulant",
+  mdma: "MDMA", cathinones: "the stimulant", cannabis: "cannabis", synthcann: "Spice", lsd: "LSD", psilocybin: "psilocybin", ketamine: "ketamine", nitrous: "the gas" };
+
+/* The mind's side of recovery, stage by stage. It is broadly shared across substances, so it is written once. */
+const MIND = [
+  "Everything is about getting through the day. Fear, shame and doubt are loud, and the mind keeps offering one easy way to make it stop. Being near people who understand matters more now than at any other point.",
+  "The body is quieter but the mind is not. Days feel long and empty, and small stresses feel enormous. Some people feel briefly wonderful and then crash. Cravings arrive suddenly, attached to places, people and times of day.",
+  "Life has to be rebuilt without the thing it was organised around: new routines, repaired trust, and sometimes grief for what was lost. Mood is steadier but can still dip for no clear reason. Many relapses happen in this stretch, and a relapse is a setback, not the end.",
+  "The drug no longer runs the day. Confidence returns, and so do feelings that were being numbed, some welcome and some painful. Anniversaries, stress and old company can still bring a strong urge, usually a brief one.",
+  "For most people this is simply life now. Urges are rare and pass quickly. Studies that follow people for years find that the longer someone stays stopped, the less likely a return becomes.",
+];
+const MIND_AFTER = [
+  "Most people spend the following days making sense of the experience. If it was frightening, anxiety or low mood can follow for a while.",
+  "For nearly everyone, life is as it was. A difficult experience can keep returning in thought and is worth talking through with someone.",
+  "Nothing further for most people. Anyone left with lasting anxiety, low mood or unusual thoughts should see a doctor.",
+  "No ongoing effects for most people.",
+  "No ongoing effects for most people.",
+];
+/* The body's side at two years, by group. */
+const BODY_TWO = [
+  "The brain's response to nicotine has long since reset. The body is still repairing itself: the extra risk of heart disease keeps falling for years.",
+  "Brake and accelerator are in a stable balance. Thinking, memory and sleep have usually recovered as far as they will. After very heavy, long use some damage can remain.",
+  "The body's own painkiller system is working again and ordinary pleasures register. Tolerance is gone, which is exactly why returning to an old amount is so dangerous.",
+  "The reward system has done most of its rebuilding. After very heavy use some changes can persist, but mood, sleep and concentration are close to the person's own normal.",
+  "Nothing measurable remains for most people.",
+  "No lasting changes are expected for most people.",
+];
 /* The messenger shown in the picture, in plain words first. */
 const SIGNALS = {
   dopamine: "the reward signal (dopamine)", GABA: "the brake signal (GABA)",

@@ -13,6 +13,7 @@
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   .screen { display: none; min-height: 100dvh; }
   .screen.on { display: block; animation: rise .5s cubic-bezier(.16, 1, .3, 1); }
@@ -38,7 +39,9 @@
   #intro.on { display: flex; align-items: flex-end; }
   #intro::before { content: ""; position: absolute; inset: 0;
                    background: linear-gradient(180deg, rgba(12, 24, 18, .05) 20%, rgba(12, 24, 18, .62) 58%, rgba(12, 24, 18, .9)); }
-  #intro .page { position: relative; width: 100%; padding-top: 40dvh; }
+  #forest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #intro::before { z-index: 1; }
+  #intro .page { position: relative; z-index: 2; width: 100%; padding-top: 40dvh; }
   #intro h1 { font-size: 46px; color: #fff; margin-bottom: 20px; }
   #intro p { color: rgba(255, 255, 255, .92); font-size: 21px; max-width: 30em; }
   #intro .btn { background: #fff; color: var(--deep); margin-top: 28px; }
@@ -66,7 +69,8 @@
   /* recovery */
   .warn { border-left: 4px solid var(--rose); background: #f3e7e1; padding: 16px 18px; margin: 22px 0 6px; font-size: 19px; color: var(--ink); }
   .warn b { display: block; color: var(--rose); margin-bottom: 4px; }
-  .stops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px 24px 0; max-width: 680px; margin: 0 auto; }
+  .stops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 16px 24px 14px; max-width: 680px; margin: 0 auto; }
+  h2.sub { font-size: 24px; margin: 30px 0 8px; }
   .stops button { padding: 13px 4px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); color: var(--soft);
                   font: 600 16px/1.2 var(--sans); cursor: pointer; }
   .stops button[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff; }
@@ -80,13 +84,14 @@
   .stack > * + * { margin-top: 14px; }
   @media (max-width: 480px) {
     body { font-size: 18px; } h1 { font-size: 34px; } #intro h1 { font-size: 38px; } h2 { font-size: 25px; }
-    .lead { font-size: 21px; } .seg button { font-size: 16px; } .stops button { font-size: 15px; }
+    .lead { font-size: 21px; } .seg button { font-size: 16px; } .stops button { font-size: 14px; padding: 12px 2px; }
   }
 </style>
 </head>
 <body>
 
 <section class="screen" id="intro">
+  <canvas id="forest" aria-hidden="true"></canvas>
   <div class="page">
     <h1>What a drug does inside the brain</h1>
     <p>This is a quiet place to see how a drug takes hold, what it changes over time, and how the brain repairs itself after stopping.</p>
@@ -136,7 +141,7 @@
       </figure>
       <ul class="key">
         <li><i style="background:var(--green);border-radius:50%"></i><span id="k-nt"></span></li>
-        <li><i style="background:var(--amber);transform:rotate(45deg)"></i>the drug</li>
+        <li><i style="background:var(--amber);transform:rotate(45deg)"></i><span id="k-drug"></span></li>
       </ul>
       <h2>What the person feels</h2><div id="v-person"></div>
       <h2>What happens with time</h2><div id="v-course"></div>
@@ -154,8 +159,11 @@
       <figure>
         <div class="stops" id="stops"></div>
         <canvas id="cv-rec" role="img" aria-label="The two brain cells at this point in recovery"></canvas>
-        <p class="caption" id="r-cap" aria-live="polite"></p>
       </figure>
+      <div aria-live="polite">
+        <h2 class="sub">In the brain and body</h2><p class="lead" id="r-body"></p>
+        <h2 class="sub">In the mind</h2><p class="lead" id="r-mind"></p>
+      </div>
       <div class="stack" style="margin-top:22px">
         <button class="btn quiet" id="reward" hidden>Try an everyday pleasure</button>
         <button class="btn" id="r-next"></button>
@@ -198,6 +206,9 @@ const MONTHS = {
   dampen: "The brain pushes harder to release its signal. More drug is needed, and without it the signal overshoots.",
 };
 const monthsText = (d) => MONTHS[d.kind] || MONTHS.reward;
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Put the substance's own name where a sentence says "the drug". */
+function named(text, d) { const n = SHORT[d.id]; return text.replace(/The drug/g, cap(n)).replace(/the drug/g, n).replace(/More drug/g, "More").replace(/ of drug/g, ""); }
 
 /* ================================================================ drawing */
 const C = { signal: "#1f6f54", drug: "#c8742a", cell: "#dde5da", membrane: "#8b9c8f", idle: "#98a59c", vesicle: "#f4f6f0", ink: "#3a4840" };
@@ -311,9 +322,82 @@ function curve(svg, first, months, after) {
     <text x="186" y="${down + 22}" text-anchor="middle" fill="#1b2620">afterwards</text>`;
 }
 
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ========================================================== living forest */
+/* The opening photograph, brought to life: the camera drifts, light shafts shift through the canopy,
+   mist moves between the trunks and dust hangs in the beams. Everything is drawn over the photo itself. */
+const forest = (() => {
+  const cv = document.getElementById("forest"), ctx = cv.getContext("2d");
+  const soft = document.createElement("canvas"), sctx = soft.getContext("2d");      // low-resolution layer: upscaling it gives the blur
+  const img = new Image(); img.src = "forest.jpg";
+  const SUN = [.46, .09];                               // where the sun sits in the photograph
+  const rays = Array.from({ length: 11 }, (_, i) => ({ a: -.62 + i * .125 + (i % 3) * .03, w: .035 + (i % 4) * .012, f: .05 + (i % 5) * .017, ph: i * 1.7 }));
+  const mist = Array.from({ length: 6 }, (_, i) => ({ y: .34 + i * .1, r: .34 + (i % 3) * .1, v: (.004 + (i % 4) * .002) * (i % 2 ? 1 : -1), ph: i * .37 }));
+  const motes = Array.from({ length: 90 }, (_, i) => ({ x: (i * .6180339) % 1, y: (i * .3819) % 1, r: .6 + (i % 5) * .35, v: .004 + (i % 7) * .0012, ph: i * 2.1 }));
+  let w = 0, h = 0, raf = 0, on = false, t0 = 0, scale = 1;
+
+  function size() {
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.5e6 / Math.max(1, cw * ch)));      // at most about 1.5 million pixels
+    w = cv.width = Math.round(cw * scale); h = cv.height = Math.round(ch * scale);
+    soft.width = Math.max(2, Math.round(w / 10)); soft.height = Math.max(2, Math.round(h / 10));
+  }
+  function frame(now) {
+    if (!on) return;
+    const t = (now - t0) / 1000;
+    if (!w) size();
+    if (img.complete && img.naturalWidth) {
+      // the photograph, with a slow drift of the camera
+      const zoom = 1.07 + .03 * Math.sin(t / 17), fit = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
+      const iw = img.naturalWidth * fit, ih = img.naturalHeight * fit;
+      const ox = (w - iw) / 2 + Math.sin(t / 23) * w * .012, oy = (h - ih) / 2 + Math.cos(t / 29) * h * .008;
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(img, ox, oy, iw, ih);
+      const sx = ox + SUN[0] * iw, sy = oy + SUN[1] * ih, len = Math.hypot(w, h) * 1.1;
+
+      // light shafts and mist, drawn small and scaled up so they come out soft
+      const k = soft.width / w; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, soft.width, soft.height); sctx.setTransform(k, 0, 0, k, 0, 0);
+      sctx.globalCompositeOperation = "lighter";
+      for (const r of rays) {
+        const a = Math.PI / 2 + r.a + .05 * Math.sin(t * r.f * .6 + r.ph);
+        const strength = .5 + .5 * Math.sin(t * r.f + r.ph) * Math.sin(t * r.f * .37 + r.ph * 2);
+        const g = sctx.createLinearGradient(sx, sy, sx + Math.cos(a) * len, sy + Math.sin(a) * len);
+        g.addColorStop(0, `rgba(255,244,214,${.34 * strength})`); g.addColorStop(.45, `rgba(255,240,205,${.13 * strength})`); g.addColorStop(1, "rgba(255,240,205,0)");
+        sctx.fillStyle = g; sctx.beginPath(); sctx.moveTo(sx, sy);
+        sctx.lineTo(sx + Math.cos(a - r.w) * len, sy + Math.sin(a - r.w) * len); sctx.lineTo(sx + Math.cos(a + r.w) * len, sy + Math.sin(a + r.w) * len); sctx.fill();
+      }
+      for (const m of mist) {
+        const x = ((m.ph + t * m.v) % 1.6 + 1.6) % 1.6 - .3, R = m.r * Math.max(w, h);
+        const g = sctx.createRadialGradient(x * w, m.y * h, 0, x * w, m.y * h, R);
+        g.addColorStop(0, "rgba(214,226,214,.10)"); g.addColorStop(1, "rgba(214,226,214,0)");
+        sctx.fillStyle = g; sctx.fillRect(x * w - R, m.y * h - R * .5, 2 * R, R);
+      }
+      ctx.globalCompositeOperation = "screen"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(soft, 0, 0, w, h);
+
+      // dust drifting through the light
+      ctx.globalCompositeOperation = "lighter";
+      const d = scale;
+      for (const m of motes) {
+        const x = (((m.x + Math.sin(t * .11 + m.ph) * .03 + t * m.v * .4) % 1) + 1) % 1 * w;
+        const y = (((m.y - t * m.v) % 1) + 1) % 1 * h;
+        const lit = Math.max(0, 1 - Math.abs(Math.atan2(y - sy, x - sx) - Math.PI / 2) / .75);      // brighter inside the cone of light
+        ctx.fillStyle = `rgba(255,246,220,${(.10 + .55 * lit) * (.6 + .4 * Math.sin(t * 1.3 + m.ph))})`;
+        ctx.beginPath(); ctx.arc(x, y, m.r * d, 0, 6.283); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  return {
+    start() { if (on || REDUCED) return; on = true; size(); t0 = performance.now(); raf = requestAnimationFrame(frame); },
+    stop() { on = false; cancelAnimationFrame(raf); },
+    resize: size,
+  };
+})();
+
 /* ============================================================= controller */
 const $ = (id) => document.getElementById(id);
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const state = { drug: null, show: "normal", recovering: false, stage: 0 };
 const ctxs = { basics: prepare($("cv-basics")), use: prepare($("cv")), rec: prepare($("cv-rec")) };
 let sim = null, active = null, ticking = false;
@@ -337,16 +421,18 @@ function showUse() {
   const d = state.drug;
   sim = settled(state.show === "normal" ? condition(null) : condition(d, state.show === "months" ? "chronic" : "first"));
   active = "use";
-  buttons($("seg"), [["normal", "Normal"], ["drug", "With the drug"], ["months", "After months"]], state.show, (v) => { state.show = v; showUse(); });
-  $("cap").textContent = state.show === "normal" ? SEEING.normal + " Now tap “With the drug”." : state.show === "drug" ? SEEING[d.kind] : monthsText(d);
+  buttons($("seg"), [["normal", "Normal"], ["drug", "With " + SHORT[d.id]], ["months", "After months"]], state.show, (v) => { state.show = v; showUse(); });
+  $("cap").textContent = state.show === "normal" ? SEEING.normal + " Now tap “With " + SHORT[d.id] + "”." : named(state.show === "drug" ? SEEING[d.kind] : monthsText(d), d);
 }
 function showRec() {
-  const d = state.drug, h = d.h[state.stage];
+  const d = state.drug, i = state.stage, last = STAGES.length - 1;
+  const h = i < 4 ? d.h[i] : Math.min(1, d.h[3] + (1 - d.h[3]) * .6);
   sim = settled(condition(d, "recovery", h)); active = "rec";
   buttons($("stops"), STAGES.map((s, i) => [i, s]), state.stage, (v) => { state.stage = v; showRec(); });
-  $("r-cap").textContent = d.rec[state.stage];
+  $("r-body").textContent = i < 4 ? d.rec[i] : BODY_TWO[d.g];
+  $("r-mind").textContent = named((d.after ? MIND_AFTER : MIND)[i], d);
   $("cv-rec").style.filter = `saturate(${(.15 + .85 * h).toFixed(2)}) brightness(${(.9 + .1 * h).toFixed(2)})`;   // the early stretch looks as drained as it feels
-  const next = state.stage < 3;
+  const next = i < last;
   $("r-next").textContent = next ? "Go on to: " + STAGES[state.stage + 1].toLowerCase() : "Back to " + d.name;
   $("r-next").className = next ? "btn" : "btn quiet";
 }
@@ -361,14 +447,14 @@ function renderDrug() {
   $("view-back").dataset.go = state.recovering ? "#/s/" + d.id : "#/choose";
   if (!state.recovering) {
     $("v-gist").textContent = d.gist; paragraphs($("v-brain"), d.brain); paragraphs($("v-person"), d.person); paragraphs($("v-course"), d.course);
-    $("k-nt").textContent = SIGNALS[d.nt];
+    $("k-nt").textContent = SIGNALS[d.nt]; $("k-drug").textContent = SHORT[d.id];
     $("to-rec").textContent = d.after ? "See what happens afterwards" : "See what recovery looks like";
     curve($("curve"), average(condition(d, "first")), average(condition(d, "chronic")), average(condition(d, "recovery", d.h[0])));
     showUse();
   } else {
     $("r-lead").textContent = d.after
       ? "This drug does not cause physical dependence. This is what the days and weeks afterwards tend to look like."
-      : "Stopping is the hardest part. The brain has rebuilt itself around the drug, and it has to rebuild itself again without it. That takes time, and for a while it feels worse before it feels better.";
+      : named("Stopping is the hardest part. The brain has rebuilt itself around the drug, and it has to rebuild itself again without it. That can take up to two years, and for a while it feels worse before it feels better.", d);
     const w = $("r-warn"); w.hidden = !d.warn; if (d.warn) w.querySelector("span").textContent = d.warn;
     $("reward").hidden = d.nt !== "dopamine";
     showRec();
@@ -387,6 +473,7 @@ function route() {
   const name = drug ? "view" : ["basics", "choose"].includes(parts[0]) ? parts[0] : "intro";
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === name));
   window.scrollTo(0, 0);
+  if (name === "intro") forest.start(); else forest.stop();
   active = null;
   if (name === "basics") { sim = settled(condition(null)); active = "basics"; }
   if (drug) {
@@ -413,11 +500,13 @@ function buildList() {
 document.addEventListener("click", (e) => { const go = e.target.closest("[data-go]"); if (go) location.hash = go.dataset.go; });
 $("to-rec").addEventListener("click", () => { location.hash = "#/s/" + state.drug.id + "/recovery"; });
 $("r-next").addEventListener("click", () => {
-  if (state.stage < 3) { state.stage++; showRec(); $("stops").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); }
+  if (state.stage < STAGES.length - 1) { state.stage++; showRec(); $("stops").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); }
   else location.hash = "#/s/" + state.drug.id;
 });
 $("reward").addEventListener("click", () => sim.triggerBurst());
 window.addEventListener("hashchange", route);
+window.addEventListener("resize", () => forest.resize());
+document.addEventListener("visibilitychange", () => { if (document.hidden) forest.stop(); else if (document.getElementById("intro").classList.contains("on")) forest.start(); });
 
 const BASE = calibrate();
 buildList(); route();
