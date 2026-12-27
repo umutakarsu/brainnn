@@ -137,8 +137,7 @@ const STAGE_LEAD = [
 ];
 const STAGE_LEAD_AFTER = ["The day or two afterwards.", "Weeks later.", "Months later.", "A year later.", "Two years later."];
 
-/* Why stopping is hard, in the terms people use themselves. These are paraphrases of what people commonly report,
-   written for this page. They are not quotations from any individual. Indexed by group. */
+/* Why stopping is hard: an explanation written for this page, by group. Real testimony lives in voices.js. */
 const WHY_HARD = [
   "People rarely describe a craving for pleasure. They describe a restlessness that builds until nothing else can be thought about, and a cigarette that makes it stop for half an hour. Stopping means sitting inside that restlessness many times a day, in every place that used to hold a cigarette: the morning coffee, the car, the pause after a meal.",
   "People describe a nervous system with the volume stuck on high: shaking hands, a racing heart, dread with no object, nights without sleep. One drink or one pill switches it off within minutes, and they know it. Stopping means refusing the one thing that is certain to work.",
@@ -147,40 +146,6 @@ const WHY_HARD = [
   "People describe being irritable, unable to sleep or eat properly, and bored in a way that is hard to bear. Because it is seen as a mild drug, the difficulty often surprises them, and the people around them may not take it seriously.",
   "People describe missing the distance it put between them and their own thoughts and worries, and reaching for it again whenever life feels too close.",
 ];
-/* How each stage of recovery is commonly described. Same caveat: paraphrase, not quotation. VOICES[group][stage]. */
-const VOICES = [
-  ["Like an itch inside the chest that cannot be scratched. Short-tempered with everyone, unable to settle to anything, counting the hours.",
-   "The urges come out of nowhere, last a few minutes and leave. Hands do not know what to do with themselves. Everything that used to end with a cigarette feels unfinished.",
-   "Whole days pass without thinking about it, then one drink or one argument brings it straight back. Food tastes better and stairs are easier.",
-   "It feels like something that used to be part of life. Now and then the smell of smoke still brings a pang, more memory than need.",
-   "Most say they no longer think of themselves as someone who is quitting. They are someone who does not smoke."],
-  ["Shaking, sweating, heart pounding, and a fear that something terrible is about to happen. Nights are endless. Every sound is too loud.",
-   "Raw, as if a layer of skin were missing. Tired but unable to sleep, tearful or angry without warning, and ashamed of things now remembered clearly.",
-   "Mornings without dread start to appear. So does the question of what to do with evenings, friends and feelings that used to be handled with a drink.",
-   "Clearer in the head than in years. The hard moments are celebrations, bad days and the people who still expect the old version.",
-   "A quieter life that has become their own. Many say the fear of the first days is hard to even remember."],
-  ["The worst flu imaginable, with legs that will not keep still, skin that hurts, and a dread that does not let up. Minutes feel like hours.",
-   "The illness is gone and nothing has replaced it. No energy, no sleep, no pleasure, and the constant knowledge of how quickly it could all be fixed.",
-   "Small things begin to feel good again: a meal, a laugh, a morning. Then a bad day arrives and the old answer is right there.",
-   "Feelings are back, the painful ones included. People speak of learning to live with them instead of switching them off.",
-   "Life no longer revolves around getting through the day. Many say they have things now that they are not willing to lose."],
-  ["Sleeping for days and waking up hollow. Hungry, anxious, and so low that it is frightening.",
-   "Nothing is interesting. Not food, not people, not the things that were loved before. The only vivid thought is of using.",
-   "Flashes of real enjoyment come back, and they are a surprise each time. Cravings still ambush, set off by a place, a song, a payday.",
-   "Able to concentrate, to plan, to care about things. Some describe mourning the years and the people the drug took.",
-   "The world has its colour back. The memory of the high is still there, but it no longer has the same pull."],
-  ["On edge and snappy, not hungry, lying awake for hours.",
-   "Dreams so vivid they are exhausting. Bored and restless in the evenings, with nothing to take the edge off.",
-   "Sharper and more awake. Feelings that were being smoothed over now have to be dealt with directly.",
-   "It has stopped being a daily question. More energy, better memory, more done.",
-   "For most it is simply something they used to do."],
-  ["Low, anxious and wanting it badly, with thoughts that feel uncomfortably loud.",
-   "The world feels too sharp and too close without the distance it gave.",
-   "Memory and focus return, and with them the things that were being avoided.",
-   "Present in their own life again. Body and mind both feel more solid.",
-   "It no longer comes to mind as a way out."],
-];
-
 /* The body's side at two years, by group. */
 const BODY_TWO = [
   "The brain's response to nicotine has long since reset. The body is still repairing itself: the extra risk of heart disease keeps falling for years.",

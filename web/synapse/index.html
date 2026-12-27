@@ -93,7 +93,11 @@
   .warn { border-left: 2px solid var(--warn); padding: 4px 0 4px 18px; margin: 24px 0 8px; color: var(--ink); max-width: 34em; }
   .warn b { display: block; color: var(--warn); font-weight: 500; font-size: 15px; margin-bottom: 4px; }
   h2.sub { font-size: 23px; margin: 30px 0 8px; }
-  .voice { font: italic 400 21px/1.5 var(--serif); color: var(--ink); border-left: 1.5px solid var(--rule); padding-left: 20px; margin: 6px 0 0; }
+  figure.q { margin: 14px 0 26px; padding: 0 0 0 20px; border-left: 1.5px solid var(--rule); max-width: 34em; background: none; border-top: 0; border-bottom: 0; }
+  figure.q blockquote { margin: 0; font: italic 400 21px/1.5 var(--serif); color: var(--ink); }
+  figure.q figcaption { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  figure.q figcaption a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+  figure.q figcaption a:hover { color: var(--ink); }
   .help { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--line); }
   .help h2 { margin-top: 0; }
   .help ul { margin: 0; padding: 0; list-style: none; max-width: 34em; }
@@ -185,7 +189,8 @@
         <h2>What happens with time</h2>
         <h2 class="sub" style="margin-top:14px">In everyday terms</h2><p class="lead" id="v-time-plain"></p>
         <h2 class="sub">In the brain</h2><p id="v-time-brain" style="font-size:19px"></p>
-        <div id="v-hard-box"><h2>Why it is so hard to stop</h2><p class="voice" id="v-hard"></p><p class="fine">A summary of what people commonly report, written for this page. Not a quotation from any one person.</p></div>
+        <div id="v-hard-box"><h2>Why it is so hard to stop</h2><p id="v-hard" style="font-size:19px"></p></div>
+        <div id="v-words-box"><h2>In their own words</h2><div id="v-words"></div></div>
         <svg class="curve" id="curve" viewBox="0 0 380 190" role="img" aria-label="Sketch of how far the drug pushes the brain from normal, and the swing back afterwards"></svg>
         <p class="fine" style="margin-top:0">A sketch, not a measurement. Solid: the first time. Dotted: after months, when the push is smaller and the drop is the same.</p>
         <div class="actions"><button class="btn" id="to-rec"></button><button class="btn quiet" data-go="#/choose">Look at another</button></div>
@@ -208,7 +213,7 @@
         <h2 class="sub" style="margin-top:8px">What it is like</h2><p class="lead" id="r-body"></p>
         <h2 class="sub">In the brain</h2><p id="r-brain" style="font-size:19px"></p>
         <h2 class="sub">In the mind</h2><p id="r-mind" style="font-size:19px"></p>
-        <div id="r-voice-box"><h2 class="sub">How people describe it</h2><p class="voice" id="r-voice"></p><p class="fine">A summary of what people commonly report, written for this page. Not a quotation from any one person.</p></div>
+        <div id="r-voice-box"><h2 class="sub">In their own words</h2><div id="r-voice"></div></div>
         <div class="actions"><button class="btn" id="r-next"></button></div>
         <p class="fine">Timelines vary a great deal from person to person.</p>
         <div class="help">
@@ -227,6 +232,7 @@
 </section>
 
 <script src="core.js"></script>
+<script src="voices.js"></script>
 <script src="forest.js"></script>
 <script>
 "use strict";
@@ -424,6 +430,20 @@ function average(params) {                               // long-run signal the 
   for (let i = 0; i < 7000; i++) { s.step(); if (i > 3000) { g += s.signal(); n++; } }
   return g / n / BASE.signal;
 }
+/** Real testimony for a substance and slot, each with its speaker and a link to where it was published. */
+function quotes(el, d, slot, pick) {
+  let list = (QUOTES[d.id] || []).filter((q) => q[0] === slot);
+  if (pick !== undefined) list = list.slice(pick, pick + 1);
+  el.textContent = "";
+  for (const [, text, who, source, url] of list) {
+    const f = document.createElement("figure"); f.className = "q";
+    const b = document.createElement("blockquote"); b.textContent = "\u201c" + text + "\u201d";
+    const c = document.createElement("figcaption"); c.append(who + ". ");
+    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = source; c.appendChild(a);
+    f.append(b, c); el.appendChild(f);
+  }
+  return list.length;
+}
 function paragraphs(el, lines) { el.textContent = ""; for (const t of lines) { const p = document.createElement("p"); p.textContent = t; el.appendChild(p); } }
 function buttons(box, items, current, pick) {
   box.textContent = "";
@@ -451,7 +471,9 @@ function showRec() {
   $("r-tag").textContent = title; $("r-name").textContent = title;
   $("r-lead").textContent = (d.after ? STAGE_LEAD_AFTER : STAGE_LEAD)[i];
   $("r-intro").hidden = i > 0;
-  $("r-voice-box").hidden = !!d.after; if (!d.after) $("r-voice").textContent = VOICES[d.g][i];
+  // withdrawal testimony sits with the first two stages, later-recovery testimony with the last two
+  const slot = i <= 1 ? ["B", i] : i >= 3 ? ["C", i - 3] : null;
+  $("r-voice-box").hidden = !slot || !quotes($("r-voice"), d, slot[0], slot[1]);
   $("r-body").textContent = i < 4 ? d.rec[i] : BODY_TWO[d.g];
   $("r-brain").textContent = (BRAIN_REC_OWN[d.id] || {})[i] || BRAIN_REC[brainFamily(d)][i];
   $("r-mind").textContent = named((d.after ? MIND_AFTER : MIND)[i], d);
@@ -472,6 +494,7 @@ function renderDrug() {
     $("k-nt").textContent = SIGNALS[d.nt]; $("k-drug").textContent = SHORT[d.id];
     $("to-rec").textContent = d.after ? "See what happens afterwards" : "See what recovery looks like";
     $("v-hard-box").hidden = !!d.after; if (!d.after) $("v-hard").textContent = WHY_HARD[d.g];
+    $("v-words-box").hidden = !quotes($("v-words"), d, "A");
     curve($("curve"), average(condition(d, "first")), average(condition(d, "chronic")), average(condition(d, "recovery", d.h[0])), SHORT[d.id]);
     showUse();
   } else {
