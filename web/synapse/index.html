@@ -44,6 +44,10 @@
   #intro { position: relative; color: #fff; background: #111c16 url(forest.jpg) center / cover no-repeat; }
   #intro.on { display: flex; align-items: flex-end; }
   #forest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease; }
+  /* hero.mp4, when present, plays over the generated forest. It is enlarged from the top so the lower edge of the frame is cropped. */
+  #hero { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.24); transform-origin: 50% 0;
+          opacity: 0; transition: opacity 1.6s ease; }
+  #intro { overflow: hidden; }
   #intro::before { content: ""; position: absolute; inset: 0; z-index: 1;
                    background: linear-gradient(180deg, rgba(10, 20, 15, 0) 25%, rgba(10, 20, 15, .55) 62%, rgba(10, 20, 15, .88)); }
   #intro .page { position: relative; z-index: 2; width: 100%; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
@@ -115,6 +119,7 @@
 
 <section class="screen" id="intro">
   <canvas id="forest" aria-hidden="true"></canvas>
+  <video id="hero" muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="page">
     <h1>What a drug does inside the brain</h1>
     <p>A quiet place to see how a drug takes hold, what it changes over time, and how the brain repairs itself after stopping.</p>
@@ -392,10 +397,18 @@ function curve(svg, first, months, after, name) {
 /* ========================================================== living forest */
 /* The opening scene is generated in forest.js. If WebGL is unavailable the still photograph behind it shows instead. */
 const scene = Forest(document.getElementById("forest"));
+const hero = document.getElementById("hero");
+let heroReady = false;
+hero.addEventListener("canplay", () => { heroReady = true; hero.style.opacity = 1; if (scene) scene.stop(); if (!REDUCED) hero.play().catch(() => {}); }, { once: true });
+hero.addEventListener("error", () => { heroReady = false; });
+hero.src = "hero.mp4";                                    // optional file; without it the generated forest is used
 const forest = {
-  start() { if (!scene) return; document.getElementById("forest").style.opacity = 1; if (REDUCED) scene.still(60); else scene.start(); },
-  stop() { if (scene) scene.stop(); },
-  resize() { if (scene) scene.resize(); },
+  start() {
+    if (heroReady) { if (!REDUCED) hero.play().catch(() => {}); return; }
+    if (!scene) return; document.getElementById("forest").style.opacity = 1; if (REDUCED) scene.still(60); else scene.start();
+  },
+  stop() { hero.pause(); if (scene) scene.stop(); },
+  resize() { if (scene && !heroReady) scene.resize(); },
 };
 
 /* ============================================================= controller */

@@ -12,3 +12,5 @@ build/
 .claude/
 .DS_Store
 data/
+# third-party video used for local preview only; not ours to redistribute
+web/synapse/hero.mp4
