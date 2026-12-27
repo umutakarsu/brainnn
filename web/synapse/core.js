@@ -24,6 +24,88 @@ const MIND_AFTER = [
   "No ongoing effects for most people.",
   "No ongoing effects for most people.",
 ];
+/* What long use does: first as it is lived, then as it happens in the brain. */
+const TIME = {
+  nicotine: ["At first a cigarette adds something. After a while it only takes away the discomfort of not having one. The gaps between cigarettes get shorter and the day gets organised around them.",
+    "The brain grows extra docking sites for nicotine and turns down its response to everyday rewards. Empty docking sites are what craving feels like."],
+  alcohol: ["The same amount stops working, so more is poured. Sleep gets worse, mornings turn shaky and anxious, and a drink becomes the thing that steadies them.",
+    "To work against a constant brake, the brain turns its own brake down and its accelerator up. When the alcohol wears off, that leaves it over-excited: shaking, anxiety and, in severe cases, seizures."],
+  benzos: ["The dose that once brought calm stops being enough. Between doses the anxiety or sleeplessness comes back stronger than it was before the medicine was started.",
+    "The brake receivers respond less and less, both to the medicine and to the brain's own brake signal. The brain has come to rely on the drug for ordinary calm."],
+  ghb: ["Because it wears off in a few hours, some people end up taking it every few hours, day and night, simply to hold off the shaking and anxiety that follow.",
+    "The brake system it switches on becomes less responsive. Without the drug the brain is left with too little braking, and withdrawal can be severe."],
+  gabapentinoids: ["The pleasant, floating effect fades within days, so the amount creeps up, often far beyond what was prescribed.",
+    "Cells push back by trying to release more signal. If the medicine is stopped suddenly, that extra push is unopposed and the brain becomes over-active."],
+  inhalants: ["Use becomes daily. Thinking slows, memory slips, hands shake and balance worsens, sometimes within months.",
+    "Solvents strip away the insulation around nerve fibres, so messages travel slowly or not at all. This damage is physical, not only chemical."],
+  heroin: ["The warmth fades and what replaces it is need. Within weeks the day becomes a cycle of avoiding withdrawal: using not to feel good, but to stop feeling terrible.",
+    "The brain's own painkiller system shuts down, because the drug is doing its job for it. Its receivers respond less, so more is needed, and without it pain, anxiety and stress run unchecked."],
+  fentanyl: ["It wears off quickly, so it is used many times a day, and the amount needed climbs fast. Missing a dose brings on sickness within hours.",
+    "The same shutdown of the body's own painkiller system as with heroin, but faster and deeper, because the drug is so much stronger."],
+  rxopioids: ["A prescription that once lasted a month runs out early. Pain returns sooner between doses and feels sharper than before.",
+    "The body's own painkiller system turns itself down and its receivers respond less. Long use can even leave the body more sensitive to pain."],
+  kratom: ["Daily use creeps up, and skipping a day brings aches, restlessness and a low mood.",
+    "A milder version of what stronger opioids do: the body's own painkiller system turns itself down."],
+  cocaine: ["The high gets shorter and the crash gets deeper. Things that used to feel good, food, music, company, stop registering, and the mind keeps circling back to the drug.",
+    "Flooded again and again, the next cell removes some of its receivers for the reward signal. With fewer receivers, both the drug and ordinary life register less."],
+  meth: ["Sleep and appetite collapse, weight falls, and suspicion and agitation grow. Pleasure from anything else disappears, so the drug is used simply to feel something.",
+    "Meth is toxic to the very cells it acts on. Stores of the reward signal run dry, and the cells lose many of their clean-up doors and receivers. Brain scans of heavy users show these losses clearly, along with reduced activity in several regions. Scans also show that much of this can grow back: see the recovery pages."],
+  rxstim: ["Used to stay awake or to study, the pills stop giving the same lift. Sleep falls apart, and days without them feel slow and foggy.",
+    "The brain turns down its own reward and alertness signalling in response to the repeated boost."],
+  mdma: ["The glow gets weaker each time, and the low days afterwards get longer and darker.",
+    "Each use empties the stores of the mood signal, and they take days to refill. After heavy use, the cells that carry this signal show changes on brain scans."],
+  cathinones: ["The high is brief, so it is taken again and again in one night. Paranoia and sleeplessness build with each session.",
+    "The same wearing-down of the reward system as with cocaine and meth. Because batches differ, the effects are less predictable."],
+  cannabis: ["A habit that began in the evenings spreads into the day. Motivation thins, memory gets patchy, and it takes more to feel the same.",
+    "The brain removes some of the docking sites THC uses, so its own fine-tuning system works less well. In a brain-scan study these sites had returned to normal after about four weeks without cannabis."],
+  synthcann: ["The amount needed rises within days, and some people end up using every hour. Going without brings sweating, sickness and panic.",
+    "The docking sites are switched fully on, far harder than cannabis can manage, and the brain pulls them back sharply in response."],
+  lsd: ["Taking it again the next day does very little, so daily use is rare. People do not usually feel driven to take it.",
+    "The receivers it acts on turn themselves down within hours and recover within days. There is no withdrawal."],
+  psilocybin: ["The same amount a day later has little effect, and people do not usually feel a pull to keep taking it.",
+    "The receivers turn themselves down after one use and recover within days. There is no withdrawal."],
+  ketamine: ["It takes more and more to get the same distance from the world. Bladder pain and needing the toilet constantly are common warnings, and memory gets patchy.",
+    "The brain raises its go signal to push past the blockade, so the drug does less. Ketamine and its breakdown products also damage the lining of the bladder."],
+  nitrous: ["One balloon becomes many. Tingling in the hands and feet, then numbness and unsteadiness, can appear after weeks of heavy use.",
+    "The gas inactivates vitamin B12. Without it nerves cannot maintain their insulation, and the spinal cord itself can be damaged."],
+};
+
+/* What the brain is doing at each stage of recovery, by the way the drug acted. */
+const BRAIN_REC = {
+  reward: ["The drug is gone, but the cells are still built for it: few receivers, little signal in storage. The reward signal sits far below normal, which is why nothing feels good.",
+    "Stores of signal begin to refill. The receivers have not come back yet, so ordinary pleasures still arrive muffled.",
+    "Receivers are slowly being rebuilt. The reward signal starts to answer to ordinary things again, unevenly.",
+    "Most of the machinery is back. The brain still remembers the drug, and reminders can set off a sharp response.",
+    "The cells look close to those of someone who never used. For most people what remains is memory, not damage."],
+  sedative: ["The brain's brake is still turned down from months of having it pressed for it. With the drug gone there is too little braking, so everything runs too fast and too loud.",
+    "The brake is being turned back up, unevenly. That is why calm and panic can alternate without warning.",
+    "Brake and accelerator approach their old balance. Sleep is usually the last thing to settle.",
+    "The balance is restored for most people.",
+    "The balance is stable."],
+  psychedelic: ["The receivers that were held on have turned themselves down for a few days.", "The receivers are back to normal.",
+    "Nothing further is changing.", "Nothing further is changing.", "Nothing further is changing."],
+  antagonist: ["The blockade is gone, and the go signal that was turned up to get past it is briefly too strong.",
+    "The go signal settles back toward its normal level.",
+    "Signalling is close to normal. Any lasting problems now come from physical damage, to the bladder or the nerves, which heals more slowly.",
+    "Signalling is normal.", "Signalling is normal."],
+  dampen: ["Cells that were pushing hard to release their signal are suddenly unopposed, so the brain is over-active.",
+    "Release settles back toward normal.", "Signalling is normal.", "Signalling is normal.", "Signalling is normal."],
+};
+/* Where the research says something specific about one substance. */
+const BRAIN_REC_OWN = {
+  meth: { 2: "Repair is slower here, because cells were damaged and not only adapted. Stores of signal are refilling and the lost clean-up doors are starting to regrow.",
+          3: "In a brain-scan study of people who had used heavily, the lost clean-up doors had partly grown back after 12 to 17 months without the drug.",
+          4: "Brain scans show the reward system recovering substantially over one to two years. Recovery is real, but it is not always total: in that research, memory and coordination improved more slowly than the scans did." },
+  nicotine: { 2: "In brain scans, the extra docking sites for nicotine had returned to a non-smoker's level after about six to twelve weeks." },
+  cannabis: { 2: "In a brain-scan study, the docking sites THC uses had returned to normal after about four weeks without cannabis." },
+};
+function brainFamily(d) {
+  if (d.kind === "antagonist" || d.kind === "dampen") return d.kind;
+  if (d.kind === "potentiate" || d.nt === "GABA") return "sedative";
+  if (d.kind === "agonist") return "psychedelic";
+  return "reward";
+}
+
 /* One line that names each stage. */
 const STAGE_LEAD = [
   "The hardest days. Body and brain are both in open protest.",
@@ -185,7 +267,7 @@ const DRUGS = [
     brain: ["Meth gets inside the cell, tips the reward signal out of storage and runs the cell's clean-up doors backwards.", "The signal is pumped out continuously, whether or not anything rewarding is happening."],
     person: ["Many hours of energy, focus and euphoria with no need for sleep or food. Then paranoia, agitation and a long crash.", "Heavy use can cause psychosis, severe damage to teeth and skin, and heart problems."],
     course: ["The stores run down, and the cell loses its own doors and the next cell its receivers.", "Use continues not for the high but to feel anything at all."],
-    rec: ["Days of exhaustion and sleep, then hunger, anxiety and a deep low. Thoughts can turn dark. This is a brain running on empty.", "Pleasure is almost absent. Concentration is poor, sleep is broken and craving is strong. This stage commonly lasts for weeks to months.", "Mood and thinking slowly improve. Brain scans show the reward system beginning to rebuild.", "In one study, part of what was lost had returned after 12 to 17 months. Recovery is real but slow, and memory and coordination can lag behind."] },
+    rec: ["Days of exhaustion and sleep, then hunger, anxiety and a deep low. Thoughts can turn dark. This is a brain running on empty.", "Pleasure is almost absent. Concentration is poor, sleep is broken and craving is strong. This stage commonly lasts for weeks to months.", "Mood and thinking slowly improve. Brain scans show the reward system beginning to rebuild.", "Mood, sleep and concentration are far better, though not always back to where they once were. Energy and interest return in stages, with flat days in between."] },
 
   { id: "rxstim", g: 3, name: "Prescription stimulants", sub: "Adderall, Ritalin, used without a prescription", nt: "dopamine", kind: "release", power: .3, h: [.05, .4, .85, 1],
     gist: "ADHD medicines raise the reward and alertness signals: gently when prescribed, steeply when misused.",
