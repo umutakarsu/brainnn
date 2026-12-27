@@ -169,6 +169,7 @@
         <p class="fine" id="v-sub" style="margin:-8px 0 22px;font-size:16px"></p>
         <p class="lead" id="v-gist"></p>
         <div id="v-brain"></div>
+        <p id="v-also"></p>
       </div>
       <div class="media">
         <div class="tabs" id="seg"></div>
@@ -467,6 +468,7 @@ function renderDrug() {
   if (!state.recovering) {
     $("v-name").textContent = d.name; $("v-sub").textContent = cap(d.sub);
     $("v-gist").textContent = d.gist; paragraphs($("v-brain"), d.brain); paragraphs($("v-person"), d.person); $("v-time-plain").textContent = TIME[d.id][0]; $("v-time-brain").textContent = TIME[d.id][1];
+    $("v-also").textContent = ALSO[d.id] || ""; $("v-also").hidden = !ALSO[d.id];
     $("k-nt").textContent = SIGNALS[d.nt]; $("k-drug").textContent = SHORT[d.id];
     $("to-rec").textContent = d.after ? "See what happens afterwards" : "See what recovery looks like";
     $("v-hard-box").hidden = !!d.after; if (!d.after) $("v-hard").textContent = WHY_HARD[d.g];

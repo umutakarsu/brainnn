@@ -24,6 +24,27 @@ const MIND_AFTER = [
   "No ongoing effects for most people.",
   "No ongoing effects for most people.",
 ];
+/* The other chemical messengers a substance changes, beyond the one in the picture. */
+const ALSO = {
+  nicotine: "It also releases noradrenaline (norepinephrine) and adrenaline, which is why heart rate and blood pressure rise with every cigarette.",
+  alcohol: "It also raises dopamine and the body's own opioids. At higher amounts it shuts down the parts of the brain that lay down memories, which is what a blackout is.",
+  benzos: "They act almost only on the brake system. That is why they calm without much of a high, and why they are so dangerous alongside alcohol or opioids.",
+  gabapentinoids: "Despite the name, they do not act on the GABA brake system directly.",
+  inhalants: "While they are being breathed they also starve the brain of oxygen, which adds to the damage.",
+  heroin: "The same receptors slow the brainstem centres that drive breathing and shrink the pupils to pinpoints.",
+  fentanyl: "It can also stiffen the muscles of the chest within seconds, which makes breathing harder still.",
+  rxopioids: "Tramadol also raises serotonin and noradrenaline (norepinephrine), which is why large amounts can cause seizures.",
+  kratom: "Its compounds also act on the noradrenaline and serotonin systems, which explains the stimulant feel of small amounts.",
+  cocaine: "It also blocks the clean-up of noradrenaline (norepinephrine) and serotonin. The noradrenaline is what races the heart and narrows the blood vessels.",
+  meth: "It also floods noradrenaline (norepinephrine), which drives the racing heart, the high blood pressure and the days without sleep.",
+  rxstim: "They raise noradrenaline (norepinephrine) as much as dopamine. That is where the focus comes from, and the fast pulse.",
+  mdma: "It also releases noradrenaline (norepinephrine) and the bonding hormone oxytocin, which add the energy and the feeling of closeness.",
+  cathinones: "They also raise noradrenaline (norepinephrine) and serotonin, which adds the racing heart and the overheating.",
+  cannabis: "CBD, another compound in the plant, does not produce a high and partly opposes THC.",
+  lsd: "It also acts on dopamine receivers and on several other serotonin receivers.",
+  ketamine: "Two more things happen. Because ketamine also blocks receivers on the brain's brake cells, the go signal (glutamate) surges elsewhere in the brain; that rebound is thought to be why small medical doses can lift depression. And it raises noradrenaline (norepinephrine) and dopamine, which is why heart rate and blood pressure go up, unlike with most anaesthetics.",
+};
+
 /* What long use does: first as it is lived, then as it happens in the brain. */
 const TIME = {
   nicotine: ["At first a cigarette adds something. After a while it only takes away the discomfort of not having one. The gaps between cigarettes get shorter and the day gets organised around them.",
