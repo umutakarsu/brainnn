@@ -43,7 +43,7 @@
   /* opening */
   #intro { position: relative; color: #fff; background: #111c16 url(forest.jpg) center / cover no-repeat; }
   #intro.on { display: flex; align-items: flex-end; }
-  #forest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #forest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease; }
   #intro::before { content: ""; position: absolute; inset: 0; z-index: 1;
                    background: linear-gradient(180deg, rgba(10, 20, 15, 0) 25%, rgba(10, 20, 15, .55) 62%, rgba(10, 20, 15, .88)); }
   #intro .page { position: relative; z-index: 2; width: 100%; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
@@ -89,6 +89,7 @@
   .warn { border-left: 2px solid var(--warn); padding: 4px 0 4px 18px; margin: 24px 0 8px; color: var(--ink); max-width: 34em; }
   .warn b { display: block; color: var(--warn); font-weight: 500; font-size: 15px; margin-bottom: 4px; }
   h2.sub { font-size: 23px; margin: 30px 0 8px; }
+  .voice { font: italic 400 21px/1.5 var(--serif); color: var(--ink); border-left: 1.5px solid var(--rule); padding-left: 20px; margin: 6px 0 0; }
   .help { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--line); }
   .help h2 { margin-top: 0; }
   .help ul { margin: 0; padding: 0; list-style: none; max-width: 34em; }
@@ -176,6 +177,7 @@
       <div class="rest">
         <h2>What the person feels</h2><div id="v-person"></div>
         <h2>What happens with time</h2><div id="v-course"></div>
+        <div id="v-hard-box"><h2>Why it is so hard to stop</h2><p class="voice" id="v-hard"></p></div>
         <svg class="curve" id="curve" viewBox="0 0 380 190" role="img" aria-label="Sketch of how far the drug pushes the brain from normal, and the swing back afterwards"></svg>
         <p class="fine" style="margin-top:0">A sketch, not a measurement. Solid: the first time. Dotted: after months, when the push is smaller and the drop is the same.</p>
         <div class="actions"><button class="btn" id="to-rec"></button><button class="btn quiet" data-go="#/choose">Look at another</button></div>
@@ -184,8 +186,10 @@
 
     <div class="split" id="rec" hidden>
       <div class="top">
+        <p class="fine" id="r-over" style="margin:0 0 10px;font-size:16px"></p>
         <h1 id="r-name"></h1>
         <p class="lead" id="r-lead"></p>
+        <p id="r-intro"></p>
         <div class="warn" id="r-warn" hidden><b>Before stopping</b><span></span></div>
       </div>
       <div class="media">
@@ -195,6 +199,7 @@
       <div class="rest" aria-live="polite">
         <h2 class="sub" style="margin-top:8px">In the brain and body</h2><p class="lead" id="r-body"></p>
         <h2 class="sub">In the mind</h2><p class="lead" id="r-mind"></p>
+        <div id="r-voice-box"><h2 class="sub">How people describe it</h2><p class="voice" id="r-voice"></p></div>
         <div class="actions"><button class="btn" id="r-next"></button><button class="btn quiet" id="reward" hidden>Try an everyday pleasure</button></div>
         <p class="fine">Timelines vary a great deal from person to person.</p>
         <div class="help">
@@ -213,6 +218,7 @@
 </section>
 
 <script src="core.js"></script>
+<script src="forest.js"></script>
 <script>
 "use strict";
 
@@ -255,7 +261,10 @@ function draw(ctx, sim, labels) {
   // darkness with depth: a faint light from above and a few soft, out-of-focus shapes behind
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const bg = ctx.createRadialGradient(cw * .5, ch * .38, 0, cw * .5, ch * .5, ch * .8);
-  bg.addColorStop(0, "#14211b"); bg.addColorStop(1, "#090e0c"); ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
+  bg.addColorStop(0, "#17261f"); bg.addColorStop(1, "#0a100d"); ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
+  const sunlight = ctx.createRadialGradient(cw * .62, -ch * .1, 0, cw * .62, -ch * .1, ch * .95);   // the same low morning light as the forest
+  sunlight.addColorStop(0, `rgba(255,226,170,${.13 + .02 * Math.sin(sim.t / 160)})`); sunlight.addColorStop(1, "rgba(255,226,170,0)");
+  ctx.fillStyle = sunlight; ctx.fillRect(0, 0, cw, ch);
   for (let k = 0; k < 5; k++) {
     const x = cw * (.12 + .2 * k) + Math.sin(sim.t / 500 + k) * 16 * DPR, y = ch * (.2 + .17 * ((k * 3) % 5)), r = cw * (.16 + .05 * (k % 3));
     const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "rgba(120,175,150,.055)"); g.addColorStop(1, "rgba(120,175,150,0)");
@@ -330,12 +339,16 @@ function draw(ctx, sim, labels) {
       ctx.globalAlpha = 1;
     }
   }
+  for (const q of sim.particles) {                      // ease each dot toward where the model has it, so it floats instead of jittering
+    if (q.dx === undefined) { q.dx = q.x; q.dy = q.y; }
+    q.dx += (q.x - q.dx) * .07; q.dy += (q.y - q.dy) * .07;
+  }
   ctx.globalCompositeOperation = "lighter";             // the signal, luminous: overlapping halos read as density
   ctx.fillStyle = C.glow;
-  for (const q of sim.particles) { ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, 6.283); ctx.fill(); }
+  for (const q of sim.particles) { ctx.beginPath(); ctx.arc(q.dx, q.dy, 13, 0, 6.283); ctx.fill(); }
   ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = C.signal;
-  for (const q of sim.particles) { ctx.beginPath(); ctx.arc(q.x, q.y, 3.3, 0, 6.283); ctx.fill(); }
+  for (const q of sim.particles) { ctx.beginPath(); ctx.arc(q.dx, q.dy, 3.3, 0, 6.283); ctx.fill(); }
 
   // labels, upright, in the picture's own 500 x 528 space
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -374,72 +387,13 @@ function curve(svg, first, months, after, name) {
 }
 
 /* ========================================================== living forest */
-/* The opening photograph, brought to life: the camera drifts, light shafts shift through the canopy,
-   mist moves between the trunks and dust hangs in the beams. Everything is drawn over the photo itself. */
-const forest = (() => {
-  const cv = document.getElementById("forest"), ctx = cv.getContext("2d");
-  const soft = document.createElement("canvas"), sctx = soft.getContext("2d");      // low-resolution layer: upscaling it gives the blur
-  const img = new Image(); img.src = "forest.jpg";
-  const SUN = [.46, .09];                               // where the sun sits in the photograph
-  const rays = Array.from({ length: 11 }, (_, i) => ({ a: -.62 + i * .125 + (i % 3) * .03, w: .035 + (i % 4) * .012, f: .05 + (i % 5) * .017, ph: i * 1.7 }));
-  const mist = Array.from({ length: 6 }, (_, i) => ({ y: .34 + i * .1, r: .34 + (i % 3) * .1, v: (.004 + (i % 4) * .002) * (i % 2 ? 1 : -1), ph: i * .37 }));
-  const motes = Array.from({ length: 90 }, (_, i) => ({ x: (i * .6180339) % 1, y: (i * .3819) % 1, r: .6 + (i % 5) * .35, v: .004 + (i % 7) * .0012, ph: i * 2.1 }));
-  let w = 0, h = 0, raf = 0, on = false, t0 = 0, scale = 1;
-
-  function size() {
-    const cw = cv.clientWidth, ch = cv.clientHeight;
-    scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.5e6 / Math.max(1, cw * ch)));      // at most about 1.5 million pixels
-    w = cv.width = Math.round(cw * scale); h = cv.height = Math.round(ch * scale);
-    soft.width = Math.max(2, Math.round(w / 10)); soft.height = Math.max(2, Math.round(h / 10));
-  }
-  function frame(now) {
-    if (!on) return;
-    const t = (now - t0) / 1000;
-    if (!w) size();
-    if (img.complete && img.naturalWidth) {
-      const zoom = 1.07 + .03 * Math.sin(t / 17), fit = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
-      const iw = img.naturalWidth * fit, ih = img.naturalHeight * fit;
-      const ox = (w - iw) / 2 + Math.sin(t / 23) * w * .012, oy = (h - ih) / 2 + Math.cos(t / 29) * h * .008;
-      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(img, ox, oy, iw, ih);
-      const sx = ox + SUN[0] * iw, sy = oy + SUN[1] * ih, len = Math.hypot(w, h) * 1.1;
-
-      const k = soft.width / w; sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, soft.width, soft.height); sctx.setTransform(k, 0, 0, k, 0, 0);
-      sctx.globalCompositeOperation = "lighter";
-      for (const r of rays) {                           // light shafts
-        const a = Math.PI / 2 + r.a + .05 * Math.sin(t * r.f * .6 + r.ph);
-        const strength = .5 + .5 * Math.sin(t * r.f + r.ph) * Math.sin(t * r.f * .37 + r.ph * 2);
-        const g = sctx.createLinearGradient(sx, sy, sx + Math.cos(a) * len, sy + Math.sin(a) * len);
-        g.addColorStop(0, `rgba(255,244,214,${.34 * strength})`); g.addColorStop(.45, `rgba(255,240,205,${.13 * strength})`); g.addColorStop(1, "rgba(255,240,205,0)");
-        sctx.fillStyle = g; sctx.beginPath(); sctx.moveTo(sx, sy);
-        sctx.lineTo(sx + Math.cos(a - r.w) * len, sy + Math.sin(a - r.w) * len); sctx.lineTo(sx + Math.cos(a + r.w) * len, sy + Math.sin(a + r.w) * len); sctx.fill();
-      }
-      for (const m of mist) {                           // mist between the trunks
-        const x = ((m.ph + t * m.v) % 1.6 + 1.6) % 1.6 - .3, R = m.r * Math.max(w, h);
-        const g = sctx.createRadialGradient(x * w, m.y * h, 0, x * w, m.y * h, R);
-        g.addColorStop(0, "rgba(214,226,214,.10)"); g.addColorStop(1, "rgba(214,226,214,0)");
-        sctx.fillStyle = g; sctx.fillRect(x * w - R, m.y * h - R * .5, 2 * R, R);
-      }
-      ctx.globalCompositeOperation = "screen"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(soft, 0, 0, w, h);
-
-      ctx.globalCompositeOperation = "lighter";         // dust drifting through the light
-      for (const m of motes) {
-        const x = (((m.x + Math.sin(t * .11 + m.ph) * .03 + t * m.v * .4) % 1) + 1) % 1 * w;
-        const y = (((m.y - t * m.v) % 1) + 1) % 1 * h;
-        const lit = Math.max(0, 1 - Math.abs(Math.atan2(y - sy, x - sx) - Math.PI / 2) / .75);
-        ctx.fillStyle = `rgba(255,246,220,${(.10 + .55 * lit) * (.6 + .4 * Math.sin(t * 1.3 + m.ph))})`;
-        ctx.beginPath(); ctx.arc(x, y, m.r * scale, 0, 6.283); ctx.fill();
-      }
-      ctx.globalCompositeOperation = "source-over";
-    }
-    raf = requestAnimationFrame(frame);
-  }
-  return {
-    start() { if (on || REDUCED) return; on = true; size(); t0 = performance.now(); raf = requestAnimationFrame(frame); },
-    stop() { on = false; cancelAnimationFrame(raf); },
-    resize: size,
-  };
-})();
+/* The opening scene is generated in forest.js. If WebGL is unavailable the still photograph behind it shows instead. */
+const scene = Forest(document.getElementById("forest"));
+const forest = {
+  start() { if (!scene) return; document.getElementById("forest").style.opacity = 1; if (REDUCED) scene.still(60); else scene.start(); },
+  stop() { if (scene) scene.stop(); },
+  resize() { if (scene) scene.resize(); },
+};
 
 /* ============================================================= controller */
 const $ = (id) => document.getElementById(id);
@@ -476,10 +430,14 @@ function showRec() {
   const h = i < 4 ? d.h[i] : Math.min(1, d.h[3] + (1 - d.h[3]) * .6);
   sim = settled(condition(d, "recovery", h)); active = "rec";
   buttons($("stops"), STAGES.map((s, k) => [k, s]), i, (v) => { state.stage = v; showRec(); });
-  $("r-tag").textContent = STAGES[i] + (d.after ? " afterwards" : " without " + SHORT[d.id]);
+  const title = d.after ? ["The day after", "Weeks after", "Months after", "A year after", "Two years after"][i] + " " + SHORT[d.id] : STAGES[i] + " without " + SHORT[d.id];
+  $("r-tag").textContent = title; $("r-name").textContent = title;
+  $("r-lead").textContent = (d.after ? STAGE_LEAD_AFTER : STAGE_LEAD)[i];
+  $("r-intro").hidden = i > 0;
+  $("r-voice-box").hidden = !!d.after; if (!d.after) $("r-voice").textContent = VOICES[d.g][i];
   $("r-body").textContent = i < 4 ? d.rec[i] : BODY_TWO[d.g];
   $("r-mind").textContent = named((d.after ? MIND_AFTER : MIND)[i], d);
-  $("cv-rec").style.filter = `saturate(${(.1 + .9 * h).toFixed(2)}) brightness(${(.72 + .28 * h).toFixed(2)})`;   // the early stretch looks as drained as it feels
+  $("cv-rec").style.filter = `saturate(${(.45 + .55 * h).toFixed(2)}) brightness(${(.86 + .14 * h).toFixed(2)})`;   // the early stretch looks as drained as it feels
   $("r-next").textContent = i < last ? "Next: " + STAGES[i + 1].toLowerCase() : "Back to " + (/^[A-Z]{2,}/.test(d.name) ? d.name : d.name.toLowerCase());
   $("r-next").className = i < last ? "btn" : "btn quiet";
 }
@@ -494,11 +452,12 @@ function renderDrug() {
     $("v-gist").textContent = d.gist; paragraphs($("v-brain"), d.brain); paragraphs($("v-person"), d.person); paragraphs($("v-course"), d.course);
     $("k-nt").textContent = SIGNALS[d.nt]; $("k-drug").textContent = SHORT[d.id];
     $("to-rec").textContent = d.after ? "See what happens afterwards" : "See what recovery looks like";
+    $("v-hard-box").hidden = !!d.after; if (!d.after) $("v-hard").textContent = WHY_HARD[d.g];
     curve($("curve"), average(condition(d, "first")), average(condition(d, "chronic")), average(condition(d, "recovery", d.h[0])), SHORT[d.id]);
     showUse();
   } else {
-    $("r-name").textContent = (d.after ? "After " : "Recovering from ") + lower;
-    $("r-lead").textContent = d.after
+    $("r-over").textContent = (d.after ? "After " : "Recovering from ") + lower;
+    $("r-intro").textContent = d.after
       ? "This drug does not cause physical dependence. This is what the days, months and years afterwards tend to look like."
       : named("Stopping is the hardest part. The brain has rebuilt itself around the drug, and it has to rebuild itself again without it. That can take up to two years, and for a while it feels worse before it feels better.", d);
     const w = $("r-warn"); w.hidden = !d.warn; if (d.warn) w.querySelector("span").textContent = d.warn;
@@ -507,9 +466,11 @@ function renderDrug() {
   }
 }
 
+let beat = 0;
 function tick() {
   if (!active) { ticking = false; return; }
-  sim.step(); draw(ctxs[active], sim, active === "basics" || (active === "use" && state.show === "normal"));
+  if (++beat % 2 === 0) sim.step();                      // half speed: the picture should be restful to watch
+  draw(ctxs[active], sim, active === "basics" || (active === "use" && state.show === "normal"));
   if (REDUCED) setTimeout(tick, 200); else requestAnimationFrame(tick);
 }
 
